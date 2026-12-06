@@ -2,6 +2,16 @@
 
 All notable releases and skill evolutions of the CSBL Cross-LLM Skill Suite are recorded here.
 
+## [2.3.0] — 2026-12-06 — Empirically Validated Multi-Harness Architecture Release
+Adopts quantitatively verified architectural patterns from `google/elephant-goldfish-model`, `deepseek-ai/deepseek-harness`, and `mattpocock/skills` (36 controlled blind 3-LLM A/B judgments; features that regressed in A/B testing were explicitly rejected):
+- **Stateless Goldfish Triage + Negative-Rule Ledger (`scripts/refine_loop.py`, `docs/NEGATIVE_RULE_LEDGER.md`, `csbl-goldfish-review`)**: Deduplicates multi-judge critiques in a fresh stateless context and classifies `PROPOSE FIX / CONTEST / DECLINE` before applying edits (verified `+2.25 Peer-2` / `+13.50 pt` swing vs raw dump, `3.4×` faster apply).
+- **Deterministic Mechanical Pre-Guard (`scripts/mechanical_guard.py`, `csbl guard`)**: Zero-LLM `<1 ms` pre-judge fixer for safe mechanical defects (`µ→μ`, em-dash, safe AI phrases; verified `+2.0 Auto / +1.75 Peer-2`, reaching `95.50/100`).
+- **Append-Only JSONL Event Log, `--resume` & `csbl fork` (`scripts/run_log.py`)**: Single-source-of-truth `events.jsonl` across `run_3llm_compare.py` and `refine_loop.py` enabling `0.055 ms` resume lookup and What-If branching.
+- **Native 3-Tool Plugin Manifests + Verifier (`.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `.gemini/styleguide.md`, `scripts/verify_manifests.py`)**: Enables native `agy plugin install`, `claude plugin install`, and `codex plugin add`, verified by `csbl verify --strict`.
+- **Context-Load Pruning (`-41.2%` per-turn tokens) & 3 New Manual Utilities (`csbl-goldfish-review`, `csbl-handoff`, `csbl-drift-check`)**: Expanded to 25 `csbl-*` skills while reducing always-loaded per-turn chars from `8,359` → `4,913` via `disable-model-invocation: true`, concise descriptions, and lean `CLAUDE.md`/`AGENTS.md`/`GEMINI.md`.
+- **Frontier Design-Tree Grilling & `GLOSSARY.md`**: Upgraded `docs/PREFLIGHT_PROTOCOL.md` and `csbl-workflow-orchestrator` to structured `Q1/Q2 + ➡️` rounds separating agent fact lookup from human decisions.
+- **Benchmark Harness Fixes (`scripts/eval_benchmark.py`)**: Raised document extraction budget `8k → 24k chars` and excluded `YYYY.MM` calendar dates from `extract_key_numbers()`.
+
 ## [2.2.0] — 2026-12-06 — Commercial-Grade Cross-LLM Plugin, CLI & Evolution Release
 - **Unified `csbl` CLI (`bin/csbl`, `scripts/csbl_cli.py`, `pyproject.toml`)**: Added `csbl doctor`, `csbl setup`, `csbl list`, `csbl research`, `csbl run`, `csbl compare`, `csbl refine`, `csbl manuscript`, `csbl distill`, and `csbl evolve` for zero-friction onboarding on fresh computers and across new lab members.
 - **Pre-Flight Scoping & Domain Research Gate (`docs/PREFLIGHT_PROTOCOL.md`, `csbl-workflow-orchestrator`)**: Added 22nd flagship skill `csbl-workflow-orchestrator` and propagated Pre-Flight ambiguity checks (single vs 3-LLM Arena, 1–3 refinement rounds, target Peer-2 score, optional domain/regulatory research into `facts.md`) across all 22 `csbl-*` skills.

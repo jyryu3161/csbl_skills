@@ -1,7 +1,7 @@
 {
   "name": "csbl-skills",
-  "version": "2.2.0",
-  "description": "Commercial-grade CSBL cross-LLM skill suite, orchestrator, and CLI (22 csbl-* skills + 4 plugin commands) delivering identical publication-grade quality across Claude Code, OpenAI Codex, and Antigravity (Gemini), with Pre-Flight scoping, domain research, 3-LLM Arena comparison, 2-3 round checklist refinement (>=95), template distillation, and continuous GitHub evolution.",
+  "version": "2.3.0",
+  "description": "CSBL commercial-grade cross-LLM skill suite, orchestrator, and CLI (25 csbl-* skills + 4 plugin commands) with Frontier Grilling, Stateless Goldfish Triage, deterministic mechanical pre-guards, JSONL resumable logs, and continuous GitHub evolution.",
   "author": {
     "name": "Computational Systems Biology Lab (CSBL), Soongsil University",
     "url": "https://github.com/jyryu3161/csbl_skills"

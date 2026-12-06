@@ -23,13 +23,12 @@ csbl doctor
 
 > **Preview before touching home directories:** `bash install.sh --dry-run`
 
-### Optional: Install as a Native Claude Code Plugin
-Inside Claude Code:
-```text
-/plugin marketplace add https://github.com/jyryu3161/csbl_skills
-/plugin install csbl-skills
-```
-This activates all **22 `csbl-*` skills** plus 4 slash commands (`/csbl-skills:csbl-run`, `/csbl-skills:csbl-compare`, `/csbl-skills:csbl-refine`, `/csbl-skills:csbl-evolve`).
+### Optional: Native One-Line Plugin Install (Per Tool)
+- **Antigravity CLI**: `agy plugin install https://github.com/jyryu3161/csbl_skills`
+- **Claude Code**: `claude plugin marketplace add jyryu3161/csbl_skills && claude plugin install csbl-skills@csbl-skills`
+- **Codex CLI**: `codex plugin marketplace add jyryu3161/csbl_skills && codex plugin add csbl-skills@csbl-skills`
+
+These activate all **25 `csbl-*` skills** plus 4 Claude plugin slash commands (`/csbl-skills:csbl-run`, `/csbl-skills:csbl-compare`, `/csbl-skills:csbl-refine`, `/csbl-skills:csbl-evolve`).
 
 ---
 

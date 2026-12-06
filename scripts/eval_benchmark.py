@@ -99,10 +99,13 @@ def count_cliches_and_emdash(text: str) -> tuple[list[str], int]:
 
 
 def extract_key_numbers(facts_txt: str, limit: int = 8) -> list[str]:
-    """Automatically extract salient multi-char decimal/percent numbers from facts_txt."""
+    """Automatically extract salient multi-char decimal/percent metrics (excluding YYYY.MM dates)."""
     cands = re.findall(r"\b\d+\.\d+%?|\b\d{2,4}%\b", facts_txt)
     seen, out = set(), []
     for c in cands:
+        # Skip calendar date strings such as 2022.12, 2025.4, 2026.06
+        if re.fullmatch(r"(?:19|20)\d{2}\.\d{1,2}", c):
+            continue
         if c not in seen:
             seen.add(c)
             out.append(c)
@@ -313,7 +316,7 @@ def auto_audit(kind: str, run_dir: str, facts_path: str) -> dict:
         mds = sorted([p for p in glob.glob(os.path.join(run_dir, "*.md")) if not os.path.basename(p).startswith("_")])
         if mds:
             txt = "\n\n".join(Path(p).read_text(encoding="utf-8", errors="ignore") for p in mds[:3])
-            extracted_parts.append("=== DELIVERABLE DOCUMENT ===\n" + txt[:9000])
+            extracted_parts.append("=== DELIVERABLE DOCUMENT ===\n" + txt[:24000])
             cl_ko, em = count_cliches_and_emdash(txt)
             ai_en = sorted(set(AI_EN_RE.findall(txt)))
             headers = re.findall(r"^#{1,3}\s+.+", txt, re.M)
@@ -370,7 +373,7 @@ def build_judge_prompt(kind: str, candidate_label: str, image_refs: list[str], t
     lines += [
         "## 결과물 추출 텍스트",
         "```",
-        text[:8000].strip(),
+        text[:22000].strip(),
         "```",
         "",
         "## 기준 사실표 / 원자료",

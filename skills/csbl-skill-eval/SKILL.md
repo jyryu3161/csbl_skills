@@ -2,10 +2,8 @@
 name: csbl-skill-eval
 version: "1.0"
 updated_at: "2026-12-06"
-description: >-
-  CSBL 스킬의 버전 변경·통합·신규 작성 시 동일 표준 가상 벤치마크(T1 연구 트랙 / T2 강의 트랙)로
-  2단계 토너먼트(후보 스킬 비교 → 승자 스킬 × Claude·Codex·Gemini 교차 실행)와
-  자동 코드 감사(40점) + 3-LLM 블라인드 채점(60점, 자기 채점 편향 별도 표기)을 수행하는 회귀 평가 스킬.
+disable-model-invocation: true
+description: Run 40-pt deterministic audits and blind 3-LLM regression benchmarks with Self-Bias Δ tracking on CSBL skills.
 ---
 
 # CSBL Skill Regression & Multi-LLM Benchmark Harness (`csbl-skill-eval`)

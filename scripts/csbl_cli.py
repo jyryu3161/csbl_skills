@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""csbl_cli — Commercial-grade unified CLI (`csbl`) for csbl_skills.
-
-Works identically across macOS/Linux and integrates Claude Code, OpenAI Codex, and Antigravity (Gemini).
+"""csbl_cli — Commercial-grade unified CLI (`csbl` v2.3) for csbl_skills.
 
 Commands:
-  csbl doctor      Verify Python packages, rendering tools, Korean fonts, CLIs, and .env
+  csbl doctor      Verify Python packages, rendering tools, Korean fonts, CLIs, manifests, and .env
   csbl setup       One-command fresh-machine setup (.env + 3-tool symlinks + doctor)
-  csbl list        List all 22 csbl-* skills with descriptions
+  csbl verify      Verify all plugin manifests (Claude/Codex/Antigravity), frontmatters, versions & context budget
+  csbl list        List all installed csbl-* skills with invocation mode & description
   csbl research    Compile a verified domain evidence fact-sheet (facts.md) before drafting
-  csbl run         End-to-end pipeline: Single or 3-LLM Arena Compare -> 2-3 Round Refine -> Golden Template Distill
+  csbl guard       Run zero-LLM deterministic mechanical pre-guard (em-dashes, AI clichés, Unicode μ)
+  csbl run         End-to-end pipeline: (Research) -> Single/3-LLM Compare (--resume) -> Goldfish Refine -> Distill
   csbl compare     Run a skill identically across Claude, Codex, and Gemini and pick Peer-2 winner
-  csbl refine      Run checklist-driven 2-3 round refinement loop on an existing deliverable until Peer-2 >= target
+  csbl refine      Run EGM Goldfish Triage + monotonic rollback refinement loop until Peer-2 >= target
+  csbl fork        Fork an existing run (`events.jsonl` + deliverables) into a "What-If" branch
   csbl manuscript  Run 3-LLM KO->EN translation or English manuscript editing + strict stylometric audit
   csbl distill     Extract reusable Golden Template (golden_prompt.md + learned_rules.md + assets)
   csbl evolve      Fold a validated Golden Template back into csbl_skills (+ optional GitHub commit & push)
@@ -30,6 +31,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPTS_DIR.parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 import env_loader  # noqa: E402
+import run_log  # noqa: E402
 
 
 def _run(cmd: list[str]) -> int:
@@ -40,6 +42,28 @@ def cmd_doctor(_args) -> int:
     return _run([sys.executable, str(SCRIPTS_DIR / "doctor.py")])
 
 
+def cmd_verify(args) -> int:
+    cmd = [sys.executable, str(SCRIPTS_DIR / "verify_manifests.py")]
+    if args.strict:
+        cmd.append("--strict")
+    return _run(cmd)
+
+
+def cmd_guard(args) -> int:
+    cmd = [sys.executable, str(SCRIPTS_DIR / "mechanical_guard.py"), args.target]
+    if args.apply:
+        cmd.append("--apply")
+    if args.json:
+        cmd.append("--json")
+    return _run(cmd)
+
+
+def cmd_fork(args) -> int:
+    res = run_log.fork_run(args.from_dir, args.out_dir, label=args.label)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_setup(args) -> int:
     env_p = REPO_ROOT / ".env"
     ex_p = REPO_ROOT / ".env.example"
@@ -48,7 +72,7 @@ def cmd_setup(args) -> int:
         print(f"Created {env_p} from .env.example")
 
     if not args.yes and sys.stdin.isatty():
-        print("\n=== CSBL Skills Interactive Onboarding Setup ===")
+        print("\n=== CSBL Skills Interactive Onboarding Setup (v2.3) ===")
         mode = input("Default execution mode [single/compare] (default: single): ").strip() or "single"
         rounds = input("Default refinement rounds [1/2/3] (default: 2): ").strip() or "2"
         target = input("Default Peer-2 target score [90/93/95] (default: 95.0): ").strip() or "95.0"
@@ -85,8 +109,9 @@ def cmd_list(_args) -> int:
             except Exception:
                 meta = {}
         ver = f"v{meta.get('version', '1.0')}"
+        mode = "[manual]" if meta.get("disable-model-invocation") else "[auto]  "
         desc = re.sub(r"\s+", " ", str(meta.get("description", ""))).strip()
-        print(f"  {d.name:36s} {ver:6s} {desc[:78]}")
+        print(f"  {d.name:34s} {ver:5s} {mode} {desc[:70]}")
     return 0
 
 
@@ -104,6 +129,8 @@ def cmd_compare(args) -> int:
         "--brief", args.brief, "--facts", args.facts,
         "--out-dir", args.out_dir, "--agents", args.agents, "--timeout", str(args.timeout),
     ]
+    if args.resume:
+        cmd.append("--resume")
     return _run(cmd)
 
 
@@ -114,6 +141,8 @@ def cmd_refine(args) -> int:
         "--facts", args.facts, "--generator", args.generator,
         "--max-rounds", str(args.max_rounds), "--target", str(args.target),
     ]
+    if args.no_triage:
+        cmd.append("--no-triage")
     return _run(cmd)
 
 
@@ -155,9 +184,6 @@ def cmd_evolve(args) -> int:
 
 
 def cmd_run(args) -> int:
-    """Flagship end-to-end orchestrator:
-    (Optional Domain Research) -> Single OR 3-LLM Arena Compare -> Multi-Round Refine -> Golden Template Distill.
-    """
     env_loader.load_csbl_env()
     out_root = Path(args.out_dir).resolve()
     out_root.mkdir(parents=True, exist_ok=True)
@@ -175,13 +201,16 @@ def cmd_run(args) -> int:
         raise SystemExit(f"Facts file not found: {facts_path}. Provide --facts or --research-topic.")
 
     agents = "claude,codex,gemini" if args.mode == "compare" else args.agent
-    print(f"[STAGE 2/4] Execution Mode={args.mode} (agents={agents}) | skill={args.skill}")
-    rc = _run([
+    print(f"[STAGE 2/4] Execution Mode={args.mode} (agents={agents}, resume={args.resume}) | skill={args.skill}")
+    cmp_cmd = [
         sys.executable, str(SCRIPTS_DIR / "run_3llm_compare.py"),
         "--skill", args.skill, "--kind", args.kind,
         "--brief", str(Path(args.brief).resolve()), "--facts", str(facts_path),
         "--out-dir", str(out_root), "--agents", agents, "--timeout", str(args.timeout),
-    ])
+    ]
+    if args.resume:
+        cmp_cmd.append("--resume")
+    rc = _run(cmp_cmd)
     if rc != 0:
         return rc
 
@@ -192,13 +221,16 @@ def cmd_run(args) -> int:
     print(f"[STAGE 2 DONE] Selected Winner: `{winner}` ({winner_dir})")
 
     if args.rounds > 1:
-        print(f"[STAGE 3/4] Multi-Round Checklist Refinement (up to {args.rounds} rounds, target Peer-2 >= {args.target})")
-        _run([
+        print(f"[STAGE 3/4] EGM Goldfish Triage + Monotonic Refinement (up to {args.rounds} rounds, target Peer-2 >= {args.target})")
+        ref_cmd = [
             sys.executable, str(SCRIPTS_DIR / "refine_loop.py"),
             "--kind", args.kind, "--run-dir", str(winner_dir),
             "--facts", str(facts_path), "--generator", winner,
             "--max-rounds", str(args.rounds), "--target", str(args.target),
-        ])
+        ]
+        if args.no_triage:
+            ref_cmd.append("--no-triage")
+        _run(ref_cmd)
 
     if args.distill or args.rounds >= 2:
         tpl_dir = out_root / "distilled_template"
@@ -219,20 +251,34 @@ def build_parser() -> argparse.ArgumentParser:
     def_rounds = int(os.environ.get("CSBL_DEFAULT_ROUNDS", "2"))
     def_target = float(os.environ.get("CSBL_DEFAULT_TARGET_SCORE", "95.0"))
 
-    ap = argparse.ArgumentParser(prog="csbl", description="CSBL Cross-LLM Research & Scientific Skill Suite CLI")
+    ap = argparse.ArgumentParser(prog="csbl", description="CSBL Cross-LLM Research & Scientific Skill Suite CLI (v2.3)")
     sub = ap.add_subparsers(dest="command", required=True)
 
-    p_doc = sub.add_parser("doctor", help="Check environment, fonts, rendering tools, CLIs, and .env")
-    p_doc.set_defaults(func=cmd_doctor)
+    sub.add_parser("doctor", help="Check environment, fonts, rendering tools, CLIs, and .env").set_defaults(func=cmd_doctor)
+
+    p_ver = sub.add_parser("verify", help="Verify plugin manifests, SKILL.md frontmatters, versions & context load")
+    p_ver.add_argument("--strict", action="store_true")
+    p_ver.set_defaults(func=cmd_verify)
+
+    p_grd = sub.add_parser("guard", help="Run zero-LLM deterministic mechanical pre-guard on text/HTML/SVG files")
+    p_grd.add_argument("target", help="File or run directory")
+    p_grd.add_argument("--apply", action="store_true", help="Apply safe deterministic fixes in-place")
+    p_grd.add_argument("--json", action="store_true")
+    p_grd.set_defaults(func=cmd_guard)
+
+    p_frk = sub.add_parser("fork", help="Fork an existing run into an isolated What-If branch")
+    p_frk.add_argument("--from-dir", required=True)
+    p_frk.add_argument("--out-dir", required=True)
+    p_frk.add_argument("--label", default="what_if")
+    p_frk.set_defaults(func=cmd_fork)
 
     p_set = sub.add_parser("setup", help="Fresh-machine onboarding setup (.env + symlinks + doctor)")
-    p_set.add_argument("--yes", action="store_true", help="Non-interactive mode using defaults")
-    p_set.add_argument("--dry-run", action="store_true", help="Preview symlinks without modifying home dirs")
-    p_set.add_argument("--pip", action="store_true", help="Install Python requirements.txt")
+    p_set.add_argument("--yes", action="store_true")
+    p_set.add_argument("--dry-run", action="store_true")
+    p_set.add_argument("--pip", action="store_true")
     p_set.set_defaults(func=cmd_setup)
 
-    p_lst = sub.add_parser("list", help="List all installed csbl-* skills")
-    p_lst.set_defaults(func=cmd_list)
+    sub.add_parser("list", help="List all installed csbl-* skills").set_defaults(func=cmd_list)
 
     p_res = sub.add_parser("research", help="Build verified domain fact-sheet (facts.md) before drafting")
     p_res.add_argument("--topic", required=True)
@@ -243,17 +289,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     kinds = ["report_bundle", "proposal_figure", "deck", "interactive_html", "manuscript", "pi_document"]
 
-    p_run = sub.add_parser("run", help="Full pipeline: (Research) -> Single/3-LLM Compare -> 2-3 Round Refine -> Distill")
+    p_run = sub.add_parser("run", help="Full pipeline: (Research) -> Single/3-LLM Compare -> Goldfish Refine -> Distill")
     p_run.add_argument("--skill", required=True)
     p_run.add_argument("--kind", required=True, choices=kinds)
     p_run.add_argument("--brief", required=True)
     p_run.add_argument("--facts", default=None)
-    p_run.add_argument("--research-topic", default=None, help="Run domain research first to generate facts.md")
+    p_run.add_argument("--research-topic", default=None)
     p_run.add_argument("--out-dir", required=True)
     p_run.add_argument("--mode", default=def_mode, choices=["single", "compare"])
     p_run.add_argument("--agent", default="codex", choices=["claude", "codex", "gemini"])
     p_run.add_argument("--rounds", type=int, default=def_rounds)
     p_run.add_argument("--target", type=float, default=def_target)
+    p_run.add_argument("--resume", action="store_true")
+    p_run.add_argument("--no-triage", action="store_true")
     p_run.add_argument("--distill", action="store_true")
     p_run.add_argument("--timeout", type=int, default=480)
     p_run.set_defaults(func=cmd_run)
@@ -265,16 +313,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("--facts", required=True)
     p_cmp.add_argument("--out-dir", required=True)
     p_cmp.add_argument("--agents", default="claude,codex,gemini")
+    p_cmp.add_argument("--resume", action="store_true")
     p_cmp.add_argument("--timeout", type=int, default=480)
     p_cmp.set_defaults(func=cmd_compare)
 
-    p_ref = sub.add_parser("refine", help="Run 2-3 round checklist refinement on an existing run directory")
+    p_ref = sub.add_parser("refine", help="Run Goldfish Triage + monotonic rollback refinement on an existing run")
     p_ref.add_argument("--kind", required=True, choices=kinds)
     p_ref.add_argument("--run-dir", required=True)
     p_ref.add_argument("--facts", required=True)
     p_ref.add_argument("--generator", required=True, choices=["claude", "codex", "gemini"])
     p_ref.add_argument("--max-rounds", type=int, default=3)
     p_ref.add_argument("--target", type=float, default=def_target)
+    p_ref.add_argument("--no-triage", action="store_true")
     p_ref.set_defaults(func=cmd_refine)
 
     p_ms = sub.add_parser("manuscript", help="Run 3-LLM manuscript KO->EN translation or style editing")

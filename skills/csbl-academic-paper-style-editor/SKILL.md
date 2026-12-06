@@ -1,18 +1,10 @@
 ---
 name: csbl-academic-paper-style-editor
+version: "2.3"
+updated_at: "2026-12-06"
 description: >-
-  Domain-agnostic scientific manuscript editor and style-alignment workflow grounded in an empirical
-  111-paper high-impact reference corpus across Sang Yup Lee, Hyun Uk Kim, Dongsoo Yang, and Kyeong Rok Choi
-  (Nature, Nature Biotechnology, Nature Chemical Biology, Nature Communications, PNAS, Genome Biology,
-  Nucleic Acids Research, Molecular Systems Biology, Metabolic Engineering, Briefings in Bioinformatics)
-  stratified by ML/AI, Metabolic Modeling, Metabolic Engineering, and Review tracks. Use when revising
-  English research manuscripts (.docx, .md, .tex), translating Korean manuscript drafts into
-  high-impact journal English (KO->EN with zero translationese), aligning all 8 granular parts (Abstract,
-  Introduction, Results, Discussion, Conclusion, Methods, Figure Legends, Table Captions) via a
-  >=95-score adversarial style-alignment loop, eliminating AI-sounding prose, fixing Introduction result
-  leaks, drafting 1-page prose cover letters, or producing synchronized Clean and Track Changes DOCX
-  submission packages. 논문 영어 교정, 한국어 논문 영어 번역, 한영 번역, 국문 초고 영문 번역, 논문 영작,
-  참고논문 문체 반영, 95점 문체 루프, Figure legend 교정, 인트로 구조 수정, 문단 역할 점검, 커버레터 1페이지 작성, Track Changes/Clean 원고 생성 요청, 또는 $csbl-academic-paper-style-editor 호출에 사용.
+  Scientific manuscript English editor and zero-translationese KO->EN translator grounded in a 111-paper high-impact
+  corpus across all 8 sections, 1-page prose cover letters, and Clean+Tracked DOCX packages. Use for 논문 영어 교정, 한영 번역, 커버레터.
 ---
 
 # Academic Paper Style Editor (Empirical High-Impact Corpus Workflow)

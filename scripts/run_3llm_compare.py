@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """run_3llm_compare — Run ANY csbl-* skill identically across Claude, Codex (OpenAI), and Gemini (Antigravity),
-evaluate all 3 blindly with 3-LLM judging + Self-Bias Δ, and export the winning template!
+apply the deterministic Mechanical Pre-Guard, evaluate all 3 blindly with Self-Bias Δ, and log everything
+to an append-only `events.jsonl` supporting zero-cost `--resume`!
 
 Usage:
-  python3 scripts/run_3llm_compare.py --skill csbl-academic-paper-style-editor \
-      --kind manuscript --brief prompt.md --facts source.md --out-dir ./compare_run
+  python3 scripts/run_3llm_compare.py --skill csbl-grant-rfp-analyzer \
+      --kind pi_document --brief prompt.md --facts source.md --out-dir ./compare_run [--resume]
 """
 from __future__ import annotations
 
@@ -19,6 +20,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import env_loader  # noqa: E402
+import mechanical_guard  # noqa: E402
+import run_log  # noqa: E402
 
 REPO = env_loader.repo_root()
 EVAL_SCRIPT = REPO / "scripts" / "eval_benchmark.py"
@@ -53,11 +56,11 @@ def invoke_agent(agent: str, prompt: str, out_dir: Path, extra_dirs: list[Path] 
         dt = round(time.time() - t0, 1)
         (out_dir / f"_gen_{agent}.stdout.log").write_text(r.stdout or "", encoding="utf-8")
         (out_dir / f"_gen_{agent}.stderr.log").write_text(r.stderr or "", encoding="utf-8")
-        return {"agent": agent, "returncode": r.returncode, "seconds": dt}
+        return {"agent": agent, "returncode": r.returncode, "seconds": dt, "status": "ok" if r.returncode == 0 else "error"}
     except subprocess.TimeoutExpired:
         dt = round(time.time() - t0, 1)
         (out_dir / f"_gen_{agent}.stderr.log").write_text(f"Timeout after {timeout}s", encoding="utf-8")
-        return {"agent": agent, "returncode": 124, "seconds": dt, "timed_out": True}
+        return {"agent": agent, "returncode": 124, "seconds": dt, "timed_out": True, "status": "timed_out"}
 
 
 def main():
@@ -69,6 +72,8 @@ def main():
     ap.add_argument("--facts", required=True, help="Path to ground-truth facts/source file")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--agents", default="claude,codex,gemini")
+    ap.add_argument("--resume", action="store_true", help="Resume from events.jsonl skipping already-succeeded steps")
+    ap.add_argument("--no-guard", action="store_true", help="Skip deterministic mechanical pre-guard before judging")
     ap.add_argument("--timeout", type=int, default=480)
     args = ap.parse_args()
 
@@ -84,30 +89,55 @@ def main():
     )
 
     out_root = Path(args.out_dir).resolve()
+    elog = run_log.EventLog(out_root / "events.jsonl")
+    elog.append("compare/start", {"skill": args.skill, "kind": args.kind, "agents": args.agents, "resume": args.resume})
+
     agents = [a.strip() for a in args.agents.split(",") if a.strip()]
     blind = {"claude": "BLIND-X", "codex": "BLIND-Y", "gemini": "BLIND-Z"}
 
     extra_dirs = [Path(args.facts).resolve().parent, Path(args.brief).resolve().parent]
     gen_meta = {}
+
+    def _gen_one(ag: str):
+        if args.resume:
+            prev = elog.find_completed("gen/done", agent=ag)
+            if prev:
+                print(f"[RESUME] Skipping already completed generation for `{ag}` ({prev.get('seconds')}s)", flush=True)
+                return {**prev, "resumed": True}
+        meta = invoke_agent(ag, full_prompt, out_root / ag, extra_dirs, args.timeout)
+        elog.append("gen/done", meta)
+        print(f"[GEN] {args.skill} / {ag}: rc={meta['returncode']} ({meta['seconds']}s)", flush=True)
+        return meta
+
     with cf.ThreadPoolExecutor(max_workers=len(agents)) as ex:
-        futs = {ex.submit(invoke_agent, ag, full_prompt, out_root / ag, extra_dirs, args.timeout): ag for ag in agents}
+        futs = {ex.submit(_gen_one, ag): ag for ag in agents}
         for f in cf.as_completed(futs):
             ag = futs[f]
             gen_meta[ag] = f.result()
-            print(f"[GEN] {args.skill} / {ag}: rc={gen_meta[ag]['returncode']} ({gen_meta[ag]['seconds']}s)", flush=True)
 
     results = []
     def _eval(ag):
         od = out_root / ag
-        subprocess.run([
-            "python3", str(EVAL_SCRIPT),
-            "--kind", args.kind, "--run-dir", str(od),
-            "--facts", str(Path(args.facts).resolve()),
-            "--generator", ag, "--candidate-label", f"{args.skill}_{blind[ag]}",
-            "--judges", "claude,codex,gemini",
-        ], check=False)
+        if not args.no_guard and args.kind in ("manuscript", "pi_document", "interactive_html"):
+            gres = mechanical_guard.guard_path(od, apply_fixes=True)
+            if gres["total_fixed"]:
+                print(f"  [Pre-Guard/{ag}] Auto-fixed {gres['total_fixed']} mechanical defect(s)", flush=True)
+            elog.append("guard/mechanical", {"agent": ag, "fixed": gres["total_fixed"], "residual": gres["total_residual_flags"], "status": "ok"})
+
         sp = od / "_eval" / "summary.json"
-        data = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {"error": "eval failed"}
+        if args.resume and sp.exists() and elog.find_completed("eval/done", agent=ag):
+            print(f"[RESUME] Reusing cached evaluation for `{ag}`", flush=True)
+            data = json.loads(sp.read_text(encoding="utf-8"))
+        else:
+            subprocess.run([
+                sys.executable, str(EVAL_SCRIPT),
+                "--kind", args.kind, "--run-dir", str(od),
+                "--facts", str(Path(args.facts).resolve()),
+                "--generator", ag, "--candidate-label", f"{args.skill}_{blind.get(ag, ag.upper())}",
+                "--judges", "claude,codex,gemini",
+            ], check=False)
+            data = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {"error": "eval failed", "generator_agent": ag}
+            elog.append("eval/done", {"agent": ag, "auto": data.get("auto_score"), "peer2": data.get("total_peer"), "all3": data.get("total_all3"), "status": "ok" if "error" not in data else "error"})
         data["skill"] = args.skill
         data["gen_meta"] = gen_meta[ag]
         return data
@@ -117,9 +147,10 @@ def main():
             results.append(res)
 
     results.sort(key=lambda r: r.get("total_peer") or 0, reverse=True)
-    winner = results[0]["generator_agent"] if results else None
+    winner = results[0].get("generator_agent") if results else None
     report = {"skill": args.skill, "winner_by_peer2": winner, "results": results}
     (out_root / "compare_summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    elog.append("compare/done", {"winner_by_peer2": winner, "status": "ok"})
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

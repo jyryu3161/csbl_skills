@@ -3,10 +3,8 @@ name: csbl-peer-review-referee
 version: "1.0"
 updated_at: "2026-12-06"
 description: >-
-  국제학술지(Nature 계열, PNAS, Bioinformatics, Briefings in Bioinformatics, Metabolic Engineering 등)
-  논문 심사위원(Referee) 관점에서 원고를 정밀 심사하여 Editorial Decision, Summary, Major/Minor Comments,
-  AI/ML·통계·재현성 감사표, Confidential Comments to Editor를 객관적이고 건설적인 학술 영문으로 작성하는 스킬.
-  Use for 논문 심사평, peer review, referee report, 저널 리뷰 작성, manuscript review, or $csbl-peer-review-referee.
+  국제학술지 논문 심사평(Decision, Summary, Leakage/Reproducibility Audit Matrix, Major/Minor Comments, Editor Note)을
+  학술 영문으로 작성. Use for 논문 심사평, peer review, referee report, 모의 심사.
 ---
 
 # CSBL International Journal Peer-Review Referee (`csbl-peer-review-referee` v1.0)

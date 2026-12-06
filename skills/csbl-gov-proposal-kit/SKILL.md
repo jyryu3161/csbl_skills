@@ -1,6 +1,10 @@
 ---
 name: csbl-gov-proposal-kit
-description: "교육부·과기정통부 등 국가 재정지원사업(국가연구개발·인재양성) 사업계획서에 넣을 도식(SVG·PNG), 그 그림을 설명하는 개조식 본문(HWPX), BK21 회의자료형 발표 슬라이드(PPTX)를 한 벌로 만들고, 자동 검사 40점과 다중 평가자(Claude·Codex·Gemini) 판정 60점으로 95점 이상이 될 때까지 고칠 때 사용한다. Use for 사업계획서 그림, 국가사업 도식, 사업 필요성 그림, 개조식 문안 점검, BK 스타일 발표자료, or $csbl-gov-proposal-kit. 연구재단 개인연구 제안서 그림(신진·세종)은 csbl-proposal-figures 를 쓴다."
+version: "1.1"
+updated_at: "2026-12-06"
+description: >-
+  교육부·과기정통부 등 국가 재정지원사업(BK21·특성화대학) 도식(SVG·PNG), 개조식 HWPX 1쪽, BK21 PPTX를 한 벌로 제작하고
+  자동 40+다중 평가 60으로 95점+까지 고도화. Use for 국가사업 계획서 그림·문안·발표. (개인연구 제안서 도식은 csbl-proposal-figures 사용)
 ---
 
 # 국가사업 사업계획서 그림·문안·발표 키트

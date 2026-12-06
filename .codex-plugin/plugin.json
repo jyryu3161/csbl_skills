@@ -1,0 +1,33 @@
+{
+  "name": "csbl-skills",
+  "version": "2.3.0",
+  "description": "CSBL (Soongsil University) commercial-grade cross-LLM research, manuscript, grant proposal, scientific plotting, teaching, and PI workflow suite (25 csbl-* skills).",
+  "author": {
+    "name": "Computational Systems Biology Lab (CSBL), Soongsil University"
+  },
+  "homepage": "https://github.com/jyryu3161/csbl_skills",
+  "repository": "https://github.com/jyryu3161/csbl_skills",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "CSBL Skills Suite",
+    "shortDescription": "Cross-LLM scientific papers, grants, plots & decks",
+    "longDescription": "25 csbl-* skills delivering identical publication-grade quality across Claude Code, OpenAI Codex, and Antigravity (Gemini), backed by Frontier Design-Tree Grilling, Stateless Goldfish Triage, deterministic mechanical pre-guards, append-only JSONL run logs, and continuous GitHub evolution.",
+    "developerName": "CSBL (Soongsil University)",
+    "brandColor": "#1B365D",
+    "category": "Research & Productivity",
+    "capabilities": [
+      "High-impact English manuscript editing & KO->EN translation",
+      "National R&D proposals (HWPX + PPTX + 16:9 editable SVG figures)",
+      "Nature Genetics Python data plots & interactive HTML lecture notes",
+      "Stateless Goldfish review, 3-LLM Arena comparison & multi-round refinement"
+    ],
+    "defaultPrompt": [
+      "Use csbl-workflow-orchestrator to plan and build a 16:9 grant proposal figure and selection deck.",
+      "Revise or translate this research manuscript using csbl-academic-paper-style-editor.",
+      "Analyze this national R&D grant RFP with csbl-grant-rfp-analyzer."
+    ],
+    "websiteURL": "https://github.com/jyryu3161/csbl_skills",
+    "supportURL": "https://github.com/jyryu3161/csbl_skills/issues"
+  }
+}

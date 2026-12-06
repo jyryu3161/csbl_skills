@@ -1,6 +1,10 @@
 ---
 name: csbl-image-to-pptx
-description: "Reconstructs a given image (infographic, flowchart, diagram, concept map, screenshot of a slide, or scientific figure) as a fully editable PowerPoint slide that matches it as closely as possible — matching exact positions, colors, fonts, shapes, and arrows rather than just producing a similar-looking slide from scratch. Use this whenever the user uploads or references an image and asks to recreate it, copy it, replicate it, reproduce it, or turn it into an editable pptx/slide — phrases like '이 그림이랑 똑같이', '이 이미지 pptx로 만들어줘', '이 다이어그램 재현해줘', '이 스크린샷 편집 가능하게', 'recreate this image as a slide', 'make this editable in PowerPoint'. This is distinct from general presentation creation (the pptx skill's design guidance) — here fidelity to the source image is the goal, not new visual design. Always use this instead of freehand pptxgenjs/python-pptx generation when a reference image needs to be matched, even if the user doesn't mention measurement or precision explicitly."
+version: "1.0"
+updated_at: "2026-12-06"
+description: >-
+  Reconstruct an existing diagram, slide screenshot, or scientific figure as a pixel-measured editable PPTX replica.
+  Use for 이미지 pptx 복원, 다이어그램 재현, 스크린샷 편집 가능 변환.
 ---
 
 # Image → PPTX Replica
