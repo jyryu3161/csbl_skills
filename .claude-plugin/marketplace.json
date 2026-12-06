@@ -1,0 +1,18 @@
+{
+  "name": "csbl-skills-marketplace",
+  "owner": {
+    "name": "CSBL (Soongsil University)"
+  },
+  "metadata": {
+    "description": "Official commercial-grade plugin marketplace for CSBL research, academic writing, proposal figures, teaching, PI workflows, and 3-LLM Arena orchestration.",
+    "version": "2.2.0"
+  },
+  "plugins": [
+    {
+      "name": "csbl-skills",
+      "source": "./",
+      "description": "22 cross-LLM (Claude · Codex · Gemini) csbl-* skills + 4 slash commands + `csbl` CLI with Pre-Flight scoping, domain research, 40-pt code audits, 3-LLM blind Arena judging, 2-3 round refinement (>=95), template distillation, and continuous repo evolution.",
+      "version": "2.2.0"
+    }
+  ]
+}

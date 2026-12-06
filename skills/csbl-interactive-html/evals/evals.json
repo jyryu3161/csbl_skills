@@ -1,0 +1,31 @@
+{
+  "skill_name": "ssu-interactive-lecnote",
+  "evals": [
+    {"id": 0, "name": "pdf-chapter-to-note-undergrad",
+     "prompt": "첨부한 강의용 PDF(분자지문과 유사도 검색, 14쪽)를 학부 전공 수준의 interactive HTML 강의노트로 만들어줘. 슬라이드 대신 이걸 나눠줄 거야.",
+     "assertions": [
+       "본문 글자 수가 14쪽 예산(약 5,600자)의 0.8배 이상",
+       "Tanimoto 계산이 파라미터 조작으로 즉시 갱신되는 위젯으로 구현됨",
+       "fingerprint 비트는 사전 계산 값을 인라인하고 브라우저에서 RDKit을 호출하지 않음",
+       "단일 HTML 파일이며 KaTeX 외 외부 자원 참조가 없음",
+       "모든 위젯에 구체적 조작·관찰 대상을 지정한 .observe 문장이 있음"
+     ]},
+    {"id": 1, "name": "paper-to-note-graduate",
+     "prompt": "이 논문 링크를 대학원 수업용 interactive 강의노트로 바꿔줘. Figure 3의 학습곡선은 하이퍼파라미터를 직접 바꿔볼 수 있게 해줘.",
+     "assertions": [
+       "대상 수준이 대학원으로 표기되고 유도 과정이 접히지 않은 상태로 제시됨",
+       "Figure 수 이상의 위젯이 있고 학습곡선 위젯에 훈련·검증 지표가 동시 표시됨",
+       "축 범위가 파라미터와 무관하게 고정됨",
+       "데이터 출처 절에 원논문과 합성 데이터 여부가 기록됨"
+     ]},
+    {"id": 2, "name": "topic-only-freshman-level",
+     "prompt": "생물정보학 개론 3주차 '서열정렬' 90분 분량을 1학년도 이해할 수 있는 interactive 강의노트로 만들어줘. 숭실대 색상으로.",
+     "assertions": [
+       "section 10개 이상, 위젯 5개 이상",
+       "영문 약어가 최초 등장 시 한글 병기와 함께 정의됨",
+       "DP 행렬 위젯에서 셀 hover 시 계산식이 표시됨",
+       "SSU 지정 3색과 중성색 외의 색상이 사용되지 않음",
+       "단순화한 부분에 단순화 주석이 달림"
+     ]}
+  ]
+}

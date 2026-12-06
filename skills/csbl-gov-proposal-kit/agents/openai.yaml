@@ -1,0 +1,4 @@
+interface:
+  display_name: "CSBL 국가사업 사업계획서 그림·문안·발표"
+  short_description: "Build gov-proposal figure (SVG/PNG), 개조식 HWPX page and BK21-style slide, then score to ≥95"
+  default_prompt: "Use $csbl-gov-proposal-kit to build the figure, A4 HWPX page and slide from content.json, run scripts/evaluate.py with codex as one of the judges, and revise until every artifact scores 95 or more."

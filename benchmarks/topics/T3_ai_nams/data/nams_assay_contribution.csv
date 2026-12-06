@@ -1,0 +1,5 @@
+modality,delta_auroc,cumulative_auroc,category
+Structure (Q)SAR base,0.752,0.752,in silico
++ Transcriptomic tPOD,0.081,0.833,in vitro
++ QIVIVE-PBPK AED,0.049,0.882,in silico
++ In chemico reactivity,0.024,0.906,in chemico

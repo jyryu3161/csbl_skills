@@ -1,0 +1,138 @@
+---
+name: csbl-academic-paper-style-editor
+description: >-
+  Domain-agnostic scientific manuscript editor and style-alignment workflow grounded in an empirical
+  111-paper high-impact reference corpus across Sang Yup Lee, Hyun Uk Kim, Dongsoo Yang, and Kyeong Rok Choi
+  (Nature, Nature Biotechnology, Nature Chemical Biology, Nature Communications, PNAS, Genome Biology,
+  Nucleic Acids Research, Molecular Systems Biology, Metabolic Engineering, Briefings in Bioinformatics)
+  stratified by ML/AI, Metabolic Modeling, Metabolic Engineering, and Review tracks. Use when revising
+  English research manuscripts (.docx, .md, .tex), translating Korean manuscript drafts into
+  high-impact journal English (KO->EN with zero translationese), aligning all 8 granular parts (Abstract,
+  Introduction, Results, Discussion, Conclusion, Methods, Figure Legends, Table Captions) via a
+  >=95-score adversarial style-alignment loop, eliminating AI-sounding prose, fixing Introduction result
+  leaks, drafting 1-page prose cover letters, or producing synchronized Clean and Track Changes DOCX
+  submission packages. 논문 영어 교정, 한국어 논문 영어 번역, 한영 번역, 국문 초고 영문 번역, 논문 영작,
+  참고논문 문체 반영, 95점 문체 루프, Figure legend 교정, 인트로 구조 수정, 문단 역할 점검, 커버레터 1페이지 작성, Track Changes/Clean 원고 생성 요청, 또는 $csbl-academic-paper-style-editor 호출에 사용.
+---
+
+# Academic Paper Style Editor (Empirical High-Impact Corpus Workflow)
+
+Revise research manuscripts and cover letters in **any scientific domain** (bioinformatics, AI/ML, drug discovery, biology, chemistry, materials, clinical science, engineering) to match the crisp, direct, human prose of top-tier scientific journals—enforced through empirical reference-corpus patterns, 4-gate checklists, parallel subagent audits, and automated stylometric verification.
+
+## Reference Library (Load On Demand)
+
+- **Empirical 111-Paper Style Profile (Bundled & Portable)**: All quantitative benchmarks, discourse moves, verb lexicons, and KO→EN translation rules distilled from 111 high-impact papers (4 professors, 4 genre tracks, 8 sections) are bundled directly in `references/*.md` so every user gets full out-of-the-box quality. Optionally set `CSBL_PAPER_CORPUS_DIR` in `.env` if you have a local `exemplar_bank/<genre_track>/<section>.json` folder.
+- **Empirical Corpus Targets (v2.1)**: [references/corpus_style_profile.md](./references/corpus_style_profile.md) — quantitative benchmarks from 111 published papers across all 8 sections (including Figure Legends & Table Captions) stratified by `ML_AI`, `Metabolic_Modeling`, and `Metabolic_Engineering`.
+- **Section-by-Section Discourse Patterns**: [references/section_patterns_and_moves.md](./references/section_patterns_and_moves.md) — paragraph roles, moves, and exact sentence templates for Abstract, Introduction, Materials and Methods, Results, Discussion, Limitations, Conclusion, Key Points, Figure Legends, Table Captions, and 1-page prose Cover Letters.
+- **Verbs, Transitions & Anti-AI Lexicon**: [references/verb_and_syntax_lexicon.md](./references/verb_and_syntax_lexicon.md) — high-frequency reporting/method/interpretive verbs, preferred transitions, banned AI-default diction replacements, and 6 before→after syntactic rewrite patterns.
+- **4-Gate Editorial Checklists & Multi-Agent Protocol**: [references/revision_checklists.md](./references/revision_checklists.md) — parallel 3-subagent audit roles and pass/fail gates for IMRaD structure, reference style, factual/numerical fidelity, and DOCX/PDF QA.
+- **Granular ≥95-Score 3-Axis Adversarial Style-Alignment Loop (v2.2)**: [references/adversarial_95_loop_protocol.md](./references/adversarial_95_loop_protocol.md) + [scripts/adversarial_95_workflow.py](./scripts/adversarial_95_workflow.py) — parallel per-unit & per-paragraph 3-Axis Judge (**Sentence Style × Intra-Paragraph Cohesion & Flow × Meaning Preservation vs. Original Anchor**, weakest-link `min() >= 95` gate) → Holistic Reviser → Deterministic Fidelity Gate → Safe Best-Round Checkpointing → Final Semantic-Drift Auditor covering all 8 manuscript parts with Genre-Track Routing, Clean-English Guard, and optional Korean-source back-check (`source_korean`).
+- **Korean → English Manuscript Translation Guide**: [references/korean_to_english_translation_guide.md](./references/korean_to_english_translation_guide.md) — proposition-first KO→EN drafting rules, 20+ Korean academic translationese replacements, hedge calibration, `유의미한` statistical guard, and KO→EN + ≥95-score alignment integration.
+
+---
+
+## Core Invariants (Non-Negotiable)
+
+1. **100% Scientific & Numerical Fidelity**: Never alter, round inconsistently, invent, or drop any experimental metric, sample size, statistical value, threshold, grant number, or methodological caveat. Never upgrade weak claims (`known drugs` ≠ `known approved drugs`; `capped` ≠ `winsorized`).
+2. **Strict Introduction Boundary (Zero Result Leaks)**: Introduction P1–P(N-1) present background, bottleneck, prior work, and unresolved gap only. **Exactly ONE** final paragraph (`Here, we...` or `In this study, we...`) summarizes the study design and objectives with zero leaked results or ablation winners.
+3. **Zero Em-Dashes (`—`) & Crisp Rhythm**: Author prose uses **0 em-dashes** (retain en-dashes `–` solely for numeric ranges and compound modifiers), **0 independent-clause explanatory colons**, minimal clause-splicing semicolons, and **20–27 word mean sentence length**.
+4. **Anti-AI Lexicon Discipline**: Eliminate non-corpus LLM defaults (`versus` in prose → `compared with`/`respectively`; `attained` → `achieved`/`showed`; `lowered` → `reduced`/`decreased`; `surpassed` → `exceeded`/`outperformed`; `benchmarked` → `compared`/`evaluated`; `conferred` → `provided`; `underscored` → `revealed`/`highlighted`; `Critically,` → `Notably,`; `Nevertheless,` → `However,`; `albeit` → `although`; `precluded`/`amortizing`/`indispensable`/`merit consideration`).
+5. **1-Page Bullet-Free Cover Letters**: Always write cover letters as **4 cohesive prose paragraphs** (~300–350 body words, zero `1. 2. 3.` numbered/bulleted lists) fitting cleanly on **1 single page** with verified journal editor salutation (`Editor-in-Chief` vs `Editors-in-Chief`) and all mandatory disclosures.
+6. **Never Modify Source Originals**: Always read source manuscripts and journal templates read-only; emit revised outputs into a fresh dated submission folder.
+
+---
+
+## 5-Stage Execution Workflow
+
+### Mode B: Korean → English Manuscript Translation (When Input Is Korean)
+When the user provides a Korean manuscript draft, outline, section prose, Figure legends, or Cover Letter notes for English translation:
+1. Read [references/korean_to_english_translation_guide.md](./references/korean_to_english_translation_guide.md) first.
+2. **Lock a Bilingual Terminology Glossary** for recurring domain terms before drafting so terminology stays 100% uniform across all 8 sections and Figures/Tables.
+3. **Translate Directly into the Target Genre Track** (`ML_AI`, `Metabolic_Modeling`, `Hybrid_ML_GEM`, `Metabolic_Engineering`, or `Review`)—decomposing Korean propositions into exact English IMRaD moves (eliminating translationese, removing Intro result leaks, converting Methods to past passive `we < 2%`, converting `그림 X는 ~을 보여준다` to finding-first + `(Fig. X)`, and calibrating Korean hedges accurately).
+4. **Flag Ambiguities Explicitly**: Never guess unstated *p*-values behind colloquial `유의미한`, missing `n`, or unspecified error bars; list them in a concise **Translator Verification Table**.
+5. **Run Stage 3.5 (≥95-Score Loop) & Stage 5 (Audit)** with `"source_korean"` populated in `units.json` so the post-convergence **Semantic-Drift Auditor** back-checks the final ≥95-score English directly against the original Korean meaning!
+
+### Stage 1: Baseline Diagnostic & Optional Custom Corpus Profiling
+1. Run the bundled stylometric auditor on the draft manuscript to establish baseline defects before editing:
+   ```bash
+   python3 <skill_dir>/scripts/audit_manuscript_style.py <draft_manuscript>
+   ```
+2. **If the user provides their own folder of reference papers** (different journal or lab style), mine that folder first and use its metrics alongside [references/corpus_style_profile.md](./references/corpus_style_profile.md):
+   ```bash
+   python3 <skill_dir>/scripts/extract_corpus_style.py <reference_papers_dir>
+   ```
+
+### Stage 2: Parallel Multi-Agent Audit (Full Manuscripts >2,500 Words)
+Invoke **3 read-only audit passes** (in parallel via subagents when supported by Claude Code, Codex, or Antigravity, or sequentially) following [references/revision_checklists.md](./references/revision_checklists.md):
+1. **Structural & IMRaD Role Auditor** — checks Intro result leaks, Methods leaks, misplaced quantitative sensitivity analyses, orphan paragraphs, redundant mini-summaries, and word-count balance.
+2. **Reference-Style Copyeditor** — audits every paragraph against [references/section_patterns_and_moves.md](./references/section_patterns_and_moves.md) and [references/verb_and_syntax_lexicon.md](./references/verb_and_syntax_lexicon.md) (verbs, passive/active voice, `To [verb]..., we...` openers, parenthetical `(Figure X)`/`(Table X)` callouts, sentence length, em-dash and AI-diction elimination).
+3. **Factual, Citation & Supplementary Consistency Auditor** — verifies every number across text/tables/figures/supplementary material, sequential citations `[1]–[N]`, symbol alignment with figure diagrams, and semantic precision.
+
+*(For short single-section edits or cover letters alone, perform the 4-gate checklist directly without spawning subagents unless requested.)*
+
+### Stage 3: Section-by-Section Revision & 1-Page Cover Letter
+1. Reconcile all subagent findings prioritizing: **Factual/Numerical Fidelity > IMRaD Structure > Reference-Corpus Style**.
+2. Revise each section strictly by its discourse template in [references/section_patterns_and_moves.md](./references/section_patterns_and_moves.md):
+   - **Abstract**: 5-move linear arc (~180–265 words), fits on Page 1 with Title + Authors + Keywords.
+   - **Introduction**: 4–6 paragraph funnel; collapse any trailing result paragraphs into **one** closing `"Here, we..."` / `"In this study, we..."` design paragraph (mark removed paragraphs as tracked deletions in Tracked DOCX).
+   - **Materials and Methods**: Past passive procedural sentences (`we` < 2%), present tense for equations, all datasets/metrics defined before Results.
+   - **Results**: 4-move arc (`To [verb]..., we...` → `compared with`/`respectively` report → parenthetical `(Table X)` → understated takeaway); split >220-word paragraphs cleanly.
+   - **Discussion & Limitations**: Open with `"In this study, we investigated..."`; calm causal framing (`One possible explanation...`, `may be attributed to`); plain limitations paired with concrete future steps; delete pre-conclusion summaries.
+   - **Conclusion**: ~95–140 words without re-listing raw metrics; close with `"Taken together, ..."`.
+   - **Figure Legends & Table Captions**: Self-contained bold title + sequential panel descriptions (`a,` / `(A)`), 0% `we/our`, explicit boxplot/error-bar/`n` definitions, semicolon-separated legend keys, zero Discussion overflow.
+   - **Cover Letter**: 4 cohesive prose paragraphs (no numbered lists), 1 page max (use a 2-column borderless signature table for dual co-corresponding authors).
+
+### Stage 3.5: Cross-LLM Granular ≥95-Score Adversarial Style-Alignment Loop (Claude · OpenAI Codex · Gemini)
+This workflow runs **identically across Claude Code, OpenAI Codex, and Antigravity (Gemini)**:
+- **Universal 3-LLM CLI Runner (Works in ALL 3 tools)**: Run [scripts/run_3llm_manuscript_loop.py](./scripts/run_3llm_manuscript_loop.py) to execute KO→EN translation or English manuscript editing identically across `claude`, `codex`, and `gemini`, automatically run `audit_manuscript_style.py --strict`, and perform 3-LLM blind cross-scoring + Self-Bias Δ comparison so you can select the highest-scoring draft as your submission template:
+  ```bash
+  python3 <skill_dir>/scripts/run_3llm_manuscript_loop.py \
+      --mode translate|revise --input <draft.md|docx> \
+      --track ML_AI|Hybrid_ML_GEM|Metabolic_Modeling|Metabolic_Engineering|Review \
+      --agents claude,codex,gemini --out-dir <out_dir>
+  ```
+- **Antigravity Native Parallel Workflow**: Inside Antigravity, you may also run [scripts/adversarial_95_workflow.py](./scripts/adversarial_95_workflow.py) via `run_workflow` across all 8 granular parts (`abstract`, `introduction`, `results`, `discussion`, `conclusion`, `methods`, `figure_legends`, `table_captions`) following [references/adversarial_95_loop_protocol.md](./references/adversarial_95_loop_protocol.md).
+- Route exemplars by manuscript track (`ML_AI`, `Metabolic_Modeling`, `Hybrid_ML_GEM`, or `Metabolic_Engineering`) from bundled `references/*.md` (plus optional `$CSBL_PAPER_CORPUS_DIR/exemplar_bank/` if configured in `.env`).
+- Enforce the **Clean-English Guard** (never imitate L2 typos/dropped articles), **Best-Round Checkpointing**, **Cross-Unit Journal Word Budget**, and **Mandatory Post-Convergence Semantic-Drift Audit** before generating final DOCX files.
+
+## Cross-Tool Usage (Claude Code · OpenAI Codex · Antigravity/Gemini)
+| Tool | Invocation | Recommended Model (`.env`) | Notes |
+|---|---|---|---|
+| **Claude Code** | `/csbl-academic-paper-style-editor` or natural request | `CSBL_CLAUDE_MODEL=sonnet` | Uses bundled references + `audit_manuscript_style.py`; zero platform lock-in |
+| **OpenAI Codex** | `$csbl-academic-paper-style-editor` or natural request | default Codex CLI model | Uses identical references, glossary lock, and `audit_manuscript_style.py --strict` |
+| **Antigravity (Gemini)** | `/csbl-academic-paper-style-editor` or natural request | `CSBL_GEMINI_GEN_MODEL=gemini-4-neon-high` | Supports both `run_3llm_manuscript_loop.py` and native `run_workflow` |
+
+### Stage 4: Build Synchronized Clean & Track Changes Outputs (When Delivering DOCX)
+- Preserve target journal typography, margins, heading styles, landscape/portrait table orientation, reference hyperlink formatting, and TIFF figure specs from any provided template package.
+- Strip template residue (`word/media/`, `customXml/`, template `<w:docVars>`).
+- Generate **both** Clean (`*_clean.docx`: no `<w:trackRevisions/>`, 0 `<w:ins>`/`<w:del>`, 0 review comments) and Tracked (`*_tracked.docx`: `<w:trackRevisions/>` enabled, word/token-level `<w:ins>`/`<w:del>`, full-paragraph deletions marked with `pPr/rPr/w:del`, preserving original author review comments).
+
+### Stage 5: Automated Gate Audit & Visual PDF QA
+1. Run the automated stylometric, number-preservation, and Track Changes auditor in strict mode:
+   ```bash
+   python3 <skill_dir>/scripts/audit_manuscript_style.py <clean_manuscript.docx> \
+       --orig <original_manuscript.docx> \
+       --tracked <tracked_manuscript.docx> \
+       --strict
+   python3 <skill_dir>/scripts/audit_manuscript_style.py <cover_letter.docx> --cover-letter --strict
+   ```
+2. Convert updated DOCX deliverables to PDF via LibreOffice using an isolated profile (`soffice -env:UserInstallation=file:///tmp/lo_profile --headless --convert-to pdf ...`), verify exact page counts (`pdfinfo`), render key pages with `pdftoppm -png -r 105`, and visually inspect:
+   - Cover Letter = **1 page** with balanced whitespace and clean signature block.
+   - Manuscript Page 1 = Title + Authors + Abstract (+ Keywords).
+   - Tracked DOCX deleted paragraphs render cleanly struck-through.
+   - Landscape tables and embedded supplementary figures fit cleanly without overflow.
+
+## Completion Report Checklist
+Report concisely to the user:
+- Before vs. after stylometric metrics (em-dashes, mean/max sentence length, semicolons, word counts by section).
+- Structural & IMRaD fixes applied (especially Introduction consolidation and section relocations).
+- Verification results (`audit_manuscript_style.py` hard errors = 0, Clean == Accept-All(Tracked), sequential citations, 0 lost numbers, Cover Letter = 1 page).
+- Clickable `file://` links to all generated deliverables.
+
+## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
+
+작업 착수 전 요청이 불명확하거나 핵심 조건이 빠져 있으면 바로 작성하지 말고 **1회의 간결한 사전 확인**을 수행한다(상세 규격: `docs/PREFLIGHT_PROTOCOL.md`, 통합 지휘: `csbl-workflow-orchestrator`):
+1. **도메인 지식·최신 자료 조사**: 제공 원자료만 쓸지, 최신 문헌·규제(FDA/OECD/식약처·법안 계류 현황)·경쟁 기술을 사전 조사해 출처 기반 `facts.md`를 먼저 확정할지 확인한다.
+2. **실행 엔진 선택**: 현재 툴 단독 실행(`single`) vs Claude·Codex·Gemini 3-LLM 동시 비교 후 Peer-2 우승안 선택(`csbl run --mode compare`).
+3. **반복 라운드 & 목표 점수**: 1회 초안 vs 2–3라운드 자동 체크리스트 고도화(`csbl refine --max-rounds 3 --target 95.0`, `Auto High = 0`).
+4. **템플릿 추출 & 저장소 진화**: 95점+ 달성 결과물·프롬프트를 `csbl distill`로 템플릿화하고, 재사용 가치가 높으면 `csbl evolve --skill csbl-academic-paper-style-editor --from-template <dir> --apply`로 `csbl_skills`에 반영한다.

@@ -1,0 +1,33 @@
+---
+name: csbl-project-deck
+version: "2.0"
+updated_at: "2026-12-06"
+description: >-
+  연구과제 선정평가·연차계획·연구성과발표회(국문) 발표자료 PPTX를 v2.0 모던 네이비 프로그래매틱 빌더(`NavyDeck`)와
+  Nature Genetics 직접 그래프(`ng_plot_kit`)로 제작하고 렌더링·시각 검수까지 마치는 CSBL v2.0 스킬.
+---
+
+# CSBL Project & Research Showcase Deck v2.0 (국문 과제·성과발표회 PPTX)
+
+1단계 벤치마크에서 `starter.pptx` 자리표시자 방식(59.7~68.7점) 대비 +11~14점 앞선 `NavyDeck` 프로그래매틱 빌더를 v2.0으로 업그레이드해 연구과제 발표와 연구성과발표회(국문)에 공통 적용한다.
+
+## 표준 6~7장 구성 (평가자 중심)
+1. **표지 (`add_cover`)**: 제목 2줄 이내(24자/줄 이하), 핵심 성과 부제, 4열 하단 메타(기간·범위·핵심지표·수행기관).
+2. **핵심 성과 및 KPI 달성 현황**: `add_facts_strip()` (4열 KPI 띠) + 네이티브 표(`지표 | 승인 목표 | 확인 실적 | 달성률 | 판정 | 증빙·단서`). 부분달성/미달 항목을 정직하게 명시.
+3. **연구 배경·설계 및 다중 모달 아키텍처**: 정책·과학적 근거 + 데이터 분할(개발군/외부군) + 3축 통합 설계.
+4. **정량 모델 비교 및 직접 작도 결과 그림**: `ng_plot_kit.py`로 원자료 CSV에서 직접 그린 Nature Genetics 스타일 다중 패널 그래프(`fig_result.png` + `.svg`) 크게 배치 + 우측 핵심 수치·통계 검정 해석.
+5. **기전·불확실성·적용범위 심층 분석**: 모달리티 기여도/경로/등각 예측(보류율·확정 정확도) 네이티브 표 + 해석.
+6. **한계 진단 및 2차년도 후속 계획**: 현재 한계(소표본·미완료 링테스트·적용범위 외)와 2차년도 구체 대응·마일스톤 표.
+
+## v2.0 품질 게이트 (종료 전 필수)
+- 모든 본문 슬라이드: 한 줄 결론형 헤드메시지 + 간결한 개조식(`~임/~함`), AI 상투어·줄표(`—`) 0건.
+- 모든 수치는 사실표·CSV·JSON과 100% 일치 (미제정 법률 시행일·없는 수치 창작 금지).
+- `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check> 120` 실행 후 슬라이드 PNG를 직접 열어 텍스트 겹침·표지 잘림·그림 가독성 확인 후 0결함일 때만 종료한다.
+
+## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
+
+작업 착수 전 요청이 불명확하거나 핵심 조건이 빠져 있으면 바로 작성하지 말고 **1회의 간결한 사전 확인**을 수행한다(상세 규격: `docs/PREFLIGHT_PROTOCOL.md`, 통합 지휘: `csbl-workflow-orchestrator`):
+1. **도메인 지식·최신 자료 조사**: 제공 원자료만 쓸지, 최신 문헌·규제(FDA/OECD/식약처·법안 계류 현황)·경쟁 기술을 사전 조사해 출처 기반 `facts.md`를 먼저 확정할지 확인한다.
+2. **실행 엔진 선택**: 현재 툴 단독 실행(`single`) vs Claude·Codex·Gemini 3-LLM 동시 비교 후 Peer-2 우승안 선택(`csbl run --mode compare`).
+3. **반복 라운드 & 목표 점수**: 1회 초안 vs 2–3라운드 자동 체크리스트 고도화(`csbl refine --max-rounds 3 --target 95.0`, `Auto High = 0`).
+4. **템플릿 추출 & 저장소 진화**: 95점+ 달성 결과물·프롬프트를 `csbl distill`로 템플릿화하고, 재사용 가치가 높으면 `csbl evolve --skill csbl-project-deck --from-template <dir> --apply`로 `csbl_skills`에 반영한다.

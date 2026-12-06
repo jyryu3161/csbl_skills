@@ -1,0 +1,49 @@
+---
+name: csbl-proposal-figures
+version: "2.1"
+updated_at: "2026-12-06"
+description: >-
+  식약처·신진·중견 등 연구개발과제 제안서 도식을 **16:9 와이드 비율(기본 2240×1260 px)**의
+  추후 글자 수정 가능한 SVG(`aria-label` + `data-role` + `<text>`)와 고해상도 PNG(Chrome headless)로
+  동시 제작하는 CSBL v2.1 제안서 그림 스킬.
+  문서(HWPX)와 발표자료(16:9 PPTX) 모두에 자연스럽게 들어가며, A4 150mm 삽입 시 ≥6pt 인쇄 가독성과
+  데이터 미니 차트·KPI 상태 배지·한계 바를 표준 지원한다.
+---
+
+# CSBL Proposal Figures v2.0 — 식약처형 편집가능 SVG + PNG 규격
+
+1·2단계 3-LLM 벤치마크 1위(최고 Peer-2 93.8점) 스킬의 v2.0 업그레이드판이다.
+
+## v2.0 핵심 업그레이드 (95점+ 달성 규격)
+
+1. **16:9 와이드 비율 + A4(150mm) 인쇄 가독성 보장**:
+   - **기본 캔버스 `2240 × 1260 px` (정확한 16:9 비율)** 사용 — 16:9 발표 슬라이드와 A4 보고서(150mm 폭 삽입 시 379 dpi) 모두에 여백 낭비 없이 자연스럽게 배치된다.
+   - 150mm 폭 삽입 시 `30 px = 5.7 pt`, `32 px = 6.1 pt`, `36 px = 6.8 pt`.
+   - **절대 금지**: `29 px` 미만 텍스트(작은 배지·각주 포함 모든 텍스트 ≥ `30 px` 유지 → 자동 감사 `min_print_font_pt` 만점 확보).
+   - 가로가 넉넉하므로 핵심 연구 흐름(3~4열 좌→우 전개)을 상단 주 영역에 넓게 배치하고, 하단에는 요약 KPI/로드맵 띠와 적용 한계 띠를 컴팩트하게 배치한다.
+2. **텍스트 나열 금지 → 시각화 우선 설계**:
+   - 불릿 5줄 나열 대신 `svg_figure_kit.py` v2.0의 시각 부품 활용:
+     - `add_hbar_row()` — 모델 성능(AUROC 등) 수평 비교 막대
+     - `add_kpi_pill()` — `초과달성`(청록) / `달성`(진청) / `부분달성`(슬레이트) 상태 배지
+     - `add_metric_card()` — 큰 핵심 수치(36–42px) + 1줄 설명
+     - `add_limitation_strip()` — 하단 한계·적용범위 명시 띠
+   - **서사 흐름**: 좌→우(1단계 문제·데이터 → 2단계 통합 모델·기전 → 3단계 외부 검증·성능) + 하단(KPI 달성표 + 2차년도 로드맵 + 한계 띠).
+3. **추후 100% 텍스트 수정 가능 구조**:
+   - 모든 문구는 `<g id="..." aria-label="문구" data-role="역할"><text ...>문구</text></g>`로 감싸 `svg_figure_kit.py edit` 또는 Illustrator/Figma에서 글자만 즉시 수정 가능.
+4. **색채 절제 & 용어·사실 100% 정합**:
+   - 흰 바탕 `#FFFFFF`, 연청 패널 `#F3F7FB`/`#E3EDF6`, 진청 헤더 `#1C5488`(그라데이션 `#2682BC→#4687B7`), 청록 성과 강조 `#157A6E`, 남색 본문 `#23384D`. 원색 빨강 금지.
+   - 사실표 외 수치 창작 금지, 미제정 법률 시행 표기 금지, AI 상투어·줄표(`—`) 금지.
+
+## 필수 자가 검수 루프 (종료 전 반드시 실행)
+
+1. `svg_figure_kit.py`의 `save_and_render(svg_path, png_path)`로 SVG + PNG 동시 저장.
+2. `python3 <skill_dir>/scripts/svg_figure_kit.py audit <fig_editable.svg> <fig.png>` → **40/40 (issues 0)** 확인.
+3. 렌더링된 PNG를 이미지 읽기 도구로 직접 열어 모든 패널의 텍스트 잘림·경계 침범·막대-숫자 겹침·가독성을 눈으로 검증하고 결함 발견 시 즉시 수정·재렌더한다.
+
+## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
+
+작업 착수 전 요청이 불명확하거나 핵심 조건이 빠져 있으면 바로 작성하지 말고 **1회의 간결한 사전 확인**을 수행한다(상세 규격: `docs/PREFLIGHT_PROTOCOL.md`, 통합 지휘: `csbl-workflow-orchestrator`):
+1. **도메인 지식·최신 자료 조사**: 제공 원자료만 쓸지, 최신 문헌·규제(FDA/OECD/식약처·법안 계류 현황)·경쟁 기술을 사전 조사해 출처 기반 `facts.md`를 먼저 확정할지 확인한다.
+2. **실행 엔진 선택**: 현재 툴 단독 실행(`single`) vs Claude·Codex·Gemini 3-LLM 동시 비교 후 Peer-2 우승안 선택(`csbl run --mode compare`).
+3. **반복 라운드 & 목표 점수**: 1회 초안 vs 2–3라운드 자동 체크리스트 고도화(`csbl refine --max-rounds 3 --target 95.0`, `Auto High = 0`).
+4. **템플릿 추출 & 저장소 진화**: 95점+ 달성 결과물·프롬프트를 `csbl distill`로 템플릿화하고, 재사용 가치가 높으면 `csbl evolve --skill csbl-proposal-figures --from-template <dir> --apply`로 `csbl_skills`에 반영한다.

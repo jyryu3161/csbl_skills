@@ -1,0 +1,50 @@
+{
+  "project_title": "AI 기반 다중 신규접근법(AI NAMs) 통합 안전성 예측 및 불확실성 정량화 플랫폼 구축 (NAMs-AI)",
+  "period": "1차년도 (2026.03.01 ~ 2026.11.30)",
+  "kpis": [
+    {
+      "id": "KPI-1",
+      "metric": "외부 평가군(n=28) 통합 안전성 분류 균형 정확도",
+      "unit": "Balanced Accuracy",
+      "target": "≥ 0.820",
+      "actual": "0.869 (AUROC 0.906)",
+      "achievement_pct": 106.0,
+      "status": "초과달성",
+      "evidence": "data/nams_model_benchmark.csv",
+      "caveat": "Bemis-Murcko scaffold 비중복 외부군 n=28 기준"
+    },
+    {
+      "id": "KPI-2",
+      "metric": "QIVIVE-PBPK 예측 AED–인체 기준 POD 상관계수",
+      "unit": "Pearson r (log10 mg/kg/day)",
+      "target": "≥ 0.800",
+      "actual": "0.858 (RMSE 0.52, P=5.4e-9)",
+      "achievement_pct": 107.3,
+      "status": "초과달성",
+      "evidence": "data/ivive_pod_validation.csv",
+      "caveat": "경구 노출 참조 물질 28종 기준"
+    },
+    {
+      "id": "KPI-3",
+      "metric": "등각 예측(α=0.10) 경험적 신뢰 포함률",
+      "unit": "% (포함 물질 / 28종)",
+      "target": "≥ 90.0%",
+      "actual": "92.9% (26/28, 보류율 14.3%)",
+      "achievement_pct": 103.2,
+      "status": "달성",
+      "evidence": "conformal_calibration_log.json",
+      "caveat": "난용성·고휘발성 4종은 적용범위 외 판정보류 처리"
+    },
+    {
+      "id": "KPI-4",
+      "metric": "다기관 링테스트 재현성 평가 완료 물질 수",
+      "unit": "종 (3개 기관)",
+      "target": "12종",
+      "actual": "9종 완료 (3종 진행 중)",
+      "achievement_pct": 75.0,
+      "status": "부분달성",
+      "evidence": "ringtest_interim_qc.tsv",
+      "caveat": "시약 수급 지연으로 잔여 3종은 2026.12 말 완료 예정"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# OS & Python
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Temporary benchmark / preview / self-check artifacts
+_preview/
+_self_check/
+_eval/
+_build/
+*.log
+.codex_judge_*.txt
+.codex_last*.txt
+benchmarks/runs/

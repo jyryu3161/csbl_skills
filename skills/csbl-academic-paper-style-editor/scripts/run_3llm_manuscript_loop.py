@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""run_3llm_manuscript_loop — Portable 3-LLM (Claude Code · OpenAI Codex · Antigravity/Gemini)
+manuscript translation (KO->EN) and English style-alignment runner + stylometric gate + 3-LLM blind scoring.
+
+Works identically across all 3 AI coding agents with zero platform lock-in.
+
+Usage:
+  python3 run_3llm_manuscript_loop.py --mode translate|revise \
+      --input draft.md --track ML_AI --agents claude,codex,gemini --out-dir ./ms_compare
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures as cf
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+SKILL_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = SKILL_DIR.parent.parent
+SCRIPTS_DIR = REPO_ROOT / "scripts"
+sys.path.insert(0, str(SCRIPTS_DIR))
+import env_loader  # noqa: E402
+
+AUDIT_SCRIPT = SKILL_DIR / "scripts" / "audit_manuscript_style.py"
+EVAL_SCRIPT = SCRIPTS_DIR / "eval_benchmark.py"
+
+
+def build_prompt(mode: str, track: str, src_path: Path, out_dir: Path) -> str:
+    mode_desc = (
+        "Korean -> Publication-Grade High-Impact Journal English Translation (Mode B: zero translationese, "
+        "proposition-first IMRaD drafting, locked bilingual glossary, Translator Verification Table if any "
+        "ambiguities exist)"
+        if mode == "translate"
+        else "High-Impact Journal English Style Revision (Stage 1-5: 111-paper empirical corpus cadence, "
+        "zero em-dashes, zero AI diction, strict IMRaD boundaries, parenthetical Fig./Table callouts)"
+    )
+    out_md = out_dir / "revised_manuscript.md"
+    notes_md = out_dir / "editorial_notes.md"
+    return f"""You are executing the CSBL Academic Paper Style Editor (`csbl-academic-paper-style-editor`) identically across Claude, Codex, and Gemini.
+
+First read these bundled references inside `{SKILL_DIR}`:
+- `{SKILL_DIR}/SKILL.md`
+- `{SKILL_DIR}/references/corpus_style_profile.md`
+- `{SKILL_DIR}/references/section_patterns_and_moves.md`
+- `{SKILL_DIR}/references/verb_and_syntax_lexicon.md`
+{"- `" + str(SKILL_DIR) + "/references/korean_to_english_translation_guide.md`" if mode == "translate" else ""}
+
+Task Mode: {mode_desc}
+Target Genre Track: {track}
+Input Draft (READ-ONLY): `{src_path}`
+Output Files (MUST write inside `{out_dir}`):
+1. `{out_md}` — Complete, publication-ready English manuscript matching all sections of the input draft (preserving EVERY exact number, sample size n, P-value, citation, equation, and scientific hedge).
+2. `{notes_md}` — Concise bilingual terminology glossary (for KO->EN), before/after stylometric metrics, structural fixes made, and any Translator Verification items.
+
+NON-NEGOTIABLE GATES (self-audit BEFORE finishing):
+1. ZERO em-dashes (`—`). Use en-dashes (`–`) ONLY for numeric ranges and compound modifiers.
+2. ZERO banned AI diction (`attained`, `surpassed`, `lowered`, `benchmarked`, `conferred`, `underscored`, `precluded`, `amortizing`, `indispensable`, `albeit`, `Critically,`, `Nevertheless,`, `delve`, `tapestry`, `paramount`, `holistic`, `leveraging`, prose `versus`).
+3. Parenthetical callouts (`(Fig. 1)`, `(Table 1)`) — NEVER `Fig. 1 shows...` or `Table 1 demonstrates...`.
+4. Strict voice discipline: Methods = past passive (`we/our/us` = 0%), Figure Legends & Table Captions = 0% `we/our/us` with explicit n/error-bar/stat definitions, Introduction = zero leaked results (1 closing `Here, we...` / `In this study, we...` design paragraph only).
+5. Run `python3 {AUDIT_SCRIPT} {out_md} --strict` and fix EVERY single hard error and warning before exiting!
+"""
+
+
+def run_agent(agent: str, prompt: str, out_dir: Path, src_dir: Path, timeout: int) -> dict:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    add_dirs = ["--add-dir", str(REPO_ROOT), "--add-dir", str(out_dir.parent), "--add-dir", str(src_dir)]
+    try:
+        if agent == "claude":
+            model = os.environ.get("CSBL_CLAUDE_MODEL", "sonnet")
+            cmd = ["claude", "-p", "--model", model, "--dangerously-skip-permissions", *add_dirs, "--output-format", "text"]
+            r = subprocess.run(cmd, input=prompt, cwd=str(out_dir), text=True, capture_output=True, timeout=timeout, check=False)
+        elif agent == "codex":
+            cmd = ["codex", "exec", "--skip-git-repo-check", "--dangerously-bypass-approvals-and-sandbox",
+                   "--ephemeral", "-C", str(out_dir), "-o", str(out_dir / "_codex_last.txt"), "-"]
+            r = subprocess.run(cmd, input=prompt, cwd=str(out_dir), text=True, capture_output=True, timeout=timeout, check=False)
+        elif agent == "gemini":
+            cli = env_loader.find_gemini_cli() or "agy"
+            model = os.environ.get("CSBL_GEMINI_GEN_MODEL", "gemini-4-neon-high")
+            if os.path.basename(cli) == "agy":
+                cmd = [cli, "--model", model, "--dangerously-skip-permissions", "--disable-slash-commands",
+                       "--output-format", "text", *add_dirs, "-p", prompt]
+            else:
+                cmd = [cli, "-p", prompt]
+            r = subprocess.run(cmd, cwd=str(out_dir), text=True, capture_output=True, timeout=timeout, check=False)
+        else:
+            raise ValueError(agent)
+        dt = round(time.time() - t0, 1)
+        (out_dir / f"_gen_{agent}.stdout.log").write_text(r.stdout or "", encoding="utf-8")
+        (out_dir / f"_gen_{agent}.stderr.log").write_text(r.stderr or "", encoding="utf-8")
+        return {"agent": agent, "returncode": r.returncode, "seconds": dt}
+    except subprocess.TimeoutExpired:
+        dt = round(time.time() - t0, 1)
+        (out_dir / f"_gen_{agent}.stderr.log").write_text(f"Timeout after {timeout}s", encoding="utf-8")
+        return {"agent": agent, "returncode": 124, "seconds": dt, "timed_out": True}
+
+
+def main():
+    env_loader.load_csbl_env()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", choices=["translate", "revise"], default="translate")
+    ap.add_argument("--input", required=True, help="Source Korean or English manuscript (.md/.txt/.docx)")
+    ap.add_argument("--track", default="ML_AI", choices=["ML_AI", "Hybrid_ML_GEM", "Metabolic_Modeling", "Metabolic_Engineering", "Review"])
+    ap.add_argument("--agents", default="claude,codex,gemini")
+    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--timeout", type=int, default=420)
+    args = ap.parse_args()
+
+    src = Path(args.input).resolve()
+    out_root = Path(args.out_dir).resolve()
+    out_root.mkdir(parents=True, exist_ok=True)
+    agents = [a.strip() for a in args.agents.split(",") if a.strip()]
+    blind = {"claude": "MS-BLIND-A", "codex": "MS-BLIND-B", "gemini": "MS-BLIND-C"}
+
+    gen_meta = {}
+    with cf.ThreadPoolExecutor(max_workers=len(agents)) as ex:
+        futs = {}
+        for ag in agents:
+            od = out_root / ag
+            p = build_prompt(args.mode, args.track, src, od)
+            futs[ex.submit(run_agent, ag, p, od, src.parent, args.timeout)] = ag
+        for f in cf.as_completed(futs):
+            ag = futs[f]
+            gen_meta[ag] = f.result()
+            print(f"[MS-GEN] {ag}: rc={gen_meta[ag]['returncode']} ({gen_meta[ag]['seconds']}s)", flush=True)
+
+    results = []
+    def _eval(ag):
+        od = out_root / ag
+        subprocess.run([
+            sys.executable, str(EVAL_SCRIPT),
+            "--kind", "manuscript", "--run-dir", str(od),
+            "--facts", str(src), "--generator", ag,
+            "--candidate-label", blind.get(ag, ag.upper()),
+            "--judges", "claude,codex,gemini",
+        ], check=False)
+        sp = od / "_eval" / "summary.json"
+        data = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {"error": "eval failed", "generator_agent": ag}
+        data["gen_meta"] = gen_meta[ag]
+        return data
+
+    with cf.ThreadPoolExecutor(max_workers=len(agents)) as ex:
+        for res in ex.map(_eval, agents):
+            results.append(res)
+
+    results.sort(key=lambda r: r.get("total_peer") or 0, reverse=True)
+    report = {
+        "mode": args.mode,
+        "track": args.track,
+        "input": str(src),
+        "winner_by_peer2": results[0].get("generator_agent") if results else None,
+        "results": results,
+    }
+    (out_root / "manuscript_compare_summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

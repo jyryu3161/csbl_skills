@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- SSU Interactive Lecture Note
+     원자료: {{SOURCE}}
+     분량 예산: {{BUDGET}}   (예: 원본 PDF 18쪽 → 본문 7,200자, section 12, 위젯 7)
+     대상 수준: {{LEVEL}}    (학부 저학년 / 학부 전공 / 대학원)
+     생성일: {{DATE}}
+     사용법: 이 파일 하나만 배포함. CSS·JS·데이터를 모두 인라인할 것. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{COURSE}} — {{TITLE}}</title>
+
+<!-- KaTeX 만 CDN 허용. 로드 실패 시 Tex() 가 monospace fallback 으로 표시함. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+<style>
+/* ssu-theme.css 전문을 여기에 인라인함 */
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="toc" aria-label="목차">
+    <div class="toc-list">
+      <a href="#goals">학습목표</a>
+      <a href="#s1">1. {{SECTION_1}}</a>
+      <a href="#s2">2. {{SECTION_2}}</a>
+      <a href="#summary">요약</a>
+      <a href="#glossary">용어</a>
+      <a href="#quiz">확인문제</a>
+      <a href="#sources">데이터 출처</a>
+    </div>
+  </nav>
+
+  <main>
+    <header class="note-head">
+      <!-- 아래 kicker/meta 줄은 원자료·요청에 실제로 정보가 있을 때만 채움.
+           과목명·회차·담당·이메일 등을 메모리나 추측으로 채우지 말 것 — 없으면 통째로 생략함. -->
+      <div class="kicker">{{COURSE_CODE}} · {{WEEK}}주차</div>  <!-- 정보 없으면 이 줄째 삭제 -->
+      <h1>{{TITLE}}</h1>
+      <div class="meta"><span>대상 {{LEVEL}}</span></div>  <!-- DEPT/INSTRUCTOR는 정보 있을 때만 <span> 추가 -->
+    </header>
+
+    <section class="goals" id="goals">
+      <h2>학습목표</h2>
+      <ul>
+        <li>{{GOAL_1}}</li>
+        <li>{{GOAL_2}}</li>
+        <li>{{GOAL_3}}</li>
+      </ul>
+    </section>
+
+    <section id="s1">
+      <h2><span class="num">01</span>{{SECTION_1}}</h2>
+
+      <p>개념 진술 — 무엇을 판정·계산·설명하는 개념인지 한 문장으로 씀.</p>
+
+      <div class="defn">
+        <span class="term">정의</span>
+        <p>정식 정의를 진술함.</p>
+        <div class="eq" id="eq-1"></div>
+      </div>
+
+      <details>
+        <summary>유도 과정</summary>
+        <p>대학원 노트에서는 펼친 상태(<code>open</code>)를 기본으로 함.</p>
+      </details>
+
+      <figure class="widget" id="w1">
+        <div class="widget-controls"><!-- Slider/Select/Toggle + 초기값 버튼 주입 --></div>
+        <div class="widget-view"></div>
+        <div class="readout"><!-- 파생 지표를 숫자로 표시 --></div>
+        <figcaption>
+          <b>그림 1.</b> 캡션 — 무엇을 그린 것인지.
+          <span class="observe">파라미터 A를 x → y 로 움직이며 Z 가 어떻게 변하는지 확인할 것.</span>
+        </figcaption>
+      </figure>
+
+      <p>해석 — 조작 결과가 왜 그렇게 나오는지, 실제 연구·산업에서 어떤 의미인지 서술함.</p>
+
+      <p class="simplify">여기서는 ~을 생략함. 실제로는 ~을 추가로 고려해야 함.</p>
+    </section>
+
+    <section id="summary">
+      <h2><span class="num">요약</span>핵심 명제</h2>
+      <ul><li>…</li></ul>
+    </section>
+
+    <section id="glossary">
+      <h2><span class="num">용어</span>용어 정리</h2>
+      <table>
+        <thead><tr><th>영문</th><th>한글</th><th>정의</th></tr></thead>
+        <tbody><tr><td></td><td></td><td></td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="quiz">
+      <h2><span class="num">확인</span>확인문제</h2>
+      <div class="quiz">
+        <p class="q">1. …</p>
+        <details><summary>정답 및 해설</summary><p>…</p></details>
+      </div>
+    </section>
+
+    <section id="sources">
+      <h2><span class="num">출처</span>데이터 출처</h2>
+      <ul>
+        <li>원자료: {{SOURCE}}</li>
+        <li>합성 데이터: 생성 규칙 · 시드 · 교육용이며 실측이 아님을 명시</li>
+        <li>사전 계산 격자: 도구 · 버전 · 파라미터 범위</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<script>
+/* lecnote.js 전문을 여기에 인라인한 뒤, 위젯별 IIFE 를 이어서 작성함 */
+</script>
+</body>
+</html>

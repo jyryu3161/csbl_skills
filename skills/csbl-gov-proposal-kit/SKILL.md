@@ -1,0 +1,60 @@
+---
+name: csbl-gov-proposal-kit
+description: "교육부·과기정통부 등 국가 재정지원사업(국가연구개발·인재양성) 사업계획서에 넣을 도식(SVG·PNG), 그 그림을 설명하는 개조식 본문(HWPX), BK21 회의자료형 발표 슬라이드(PPTX)를 한 벌로 만들고, 자동 검사 40점과 다중 평가자(Claude·Codex·Gemini) 판정 60점으로 95점 이상이 될 때까지 고칠 때 사용한다. Use for 사업계획서 그림, 국가사업 도식, 사업 필요성 그림, 개조식 문안 점검, BK 스타일 발표자료, or $csbl-gov-proposal-kit. 연구재단 개인연구 제안서 그림(신진·세종)은 csbl-proposal-figures 를 쓴다."
+---
+
+# 국가사업 사업계획서 그림·문안·발표 키트
+
+참고 양식은 「첨단산업 특성화대학 재정지원사업(바이오) 사업계획서」와 그 발표자료, 그리고 4·5단계 BK21 회의자료 덱이다.
+이 양식으로 **그림 1장 + 본문 1쪽 + 발표 1장**을 같은 `content.json`에서 만든다. 자동 검사와 다중 평가자로 채점하고, 95점 이상이 될 때까지 고친다.
+
+이 문서의 경로는 모두 **키트 폴더**(이 SKILL.md가 있는 폴더) 기준이다. 스킬 폴더가 링크로 설치돼 있으면 `realpath`로 실제 위치를 확인하고, 명령은 그 절대 경로로 실행한다. 완성 예시는 키트 실제 위치 옆의 `examples/동물대체시험법_필요성/`에 있다.
+
+## 먼저 볼 자료
+- [참고 양식 요약](references/style_brief.md): 평가자에게도 그대로 주는 기준이다. 처음 한 번은 [참고자료 검토](references/reference_review.md)도 읽는다.
+- 그림을 만들기 전에 [그림 설계 기준](references/figure_design_standard.md)과 [디자인 토큰](tokens/style.json)을 확인한다.
+- 문안은 [문체 기준](references/writing_standard.md), 발표는 [발표 기준](references/deck_standard.md)을 따른다.
+- 채점·반복 방법과 Claude·Codex·Gemini 명령은 [평가 체계](references/evaluation.md)에 있다.
+- 래스터 일러스트가 꼭 필요할 때만 [이미지 에셋 프롬프트](references/image_asset_prompts.md)를 쓴다. 외부 도구는 [외부 도구 조사](references/external_tools.md)를 본다.
+- 새 주제는 `python3 <키트>/scripts/new_topic.py <새 주제 폴더>`로 시작한다. 완성 예시를 복사하고 빌드 스크립트의 키트 경로를 고정하므로 어느 프로젝트 폴더에서든 빌드된다.
+
+## 작업 순서
+1. **사실부터 확인한다.** 수치·연도·제도명을 출처와 함께 `facts.md`에 적는다. 확인되지 않은 값은 `○○`로 두고 단정하지 않는다(예: 법안 계류를 '시행'으로 쓰지 않음).
+2. **`content.json`을 쓴다.** `figure`(보고서용 150 mm), `figure_deck`(발표용 가로 305×114 mm), `document`(A4 1쪽), `deck`(슬라이드) 절에 같은 메시지를 매체에 맞는 길이로 나눠 적는다.
+3. **빌드한다.** `build_figure.py`, `build_figure_deck.py`, `build_doc.py`, `build_deck.py`를 차례로 실행한다(예시 폴더 참고).
+   그림은 `.svg`(글자 편집 가능, 부분 글꼴 내장), `_outline.svg`(글자를 윤곽선으로 바꿔 어디서나 같게 보임), `.png`, `.layout.json`(자동 검사용)으로 나온다.
+4. **평가 라운드를 돌린다.**
+   `python3 <키트>/scripts/evaluate.py <주제 폴더> --round N --judges claude,codex,gemini`
+   빌드, 미리보기(HWPX→kordoc, PPTX→Keynote/LibreOffice), 자동 검사, 평가자 판정, 합산이 한 번에 돈다. 결과는 `평가/roundN/report.md`에 남는다.
+5. **고친다.** `report.md`의 미통과 사유와 High·Med 지적을 `content.json`이나 빌드 스크립트에서 고친다. 판정이 엇갈리면 사실표와 참고 양식을 근거로 정하고, 반박하는 경우 그 사유를 보고서에 적는다.
+6. **통과 조건을 확인한다.** 그림·문안·발표가 각각 합계 95점 이상이어야 한다. 판정 항목마다 평균이 상한의 80 % 이상이고, 자동 High 결함이 없고, 평가자가 2명 이상이어야 한다. 통과하면 `out/`의 파일을 넘긴다.
+
+## 지킬 것
+- 그림 글자는 삽입 크기 기준으로 문서 6.8 pt 이상, 슬라이드 11 pt 이상이어야 한다. 보고서용 그림을 슬라이드에 줄여 넣지 말고 발표용 변형을 따로 만든다.
+- 색은 토큰 팔레트만 쓴다. 주황은 문제 수치에만 쓰고, 그림 1장에 3곳 이하로 둔다.
+- 본문은 개조식(~임·~함·~음)으로 쓰고, `❑ → • (키워드) → -` 위계를 따른다. 한 항목은 2줄(약 64자) 이내로 쓰며, 넘치는 근거는 `-` 아래로 내린다.
+- AI 상투어(혁신적·획기적·극대화…)와 줄표(—)는 쓰지 않는다. 결재·제출용은 `kordoc lint --munche --slop`을 통과시킨다.
+- HWPX는 `kordoc validate`를 통과해야 한다. kordoc 미리보기는 근사 렌더이므로 최종 쪽 넘김은 한컴에서 한 번 확인한다.
+- 평가 지시문과 결과물에 개인 정보(이름·연락처·이메일)를 넣지 않는다. 외부 평가자(Codex·Gemini)에게는 결과물 그림과 글자만 보낸다.
+
+## 3-LLM 동일 실행 · 비교 · 교차 평가 (Claude Code · OpenAI Codex · Antigravity/Gemini)
+| 도구 | 부르는 법 | 평가자 조합 |
+|---|---|---|
+| **Claude Code** | `/csbl-gov-proposal-kit` 또는 자연어 요청 (`CSBL_CLAUDE_MODEL=sonnet` 권장) | `--judges claude,codex,gemini` |
+| **OpenAI Codex** | `$csbl-gov-proposal-kit` 또는 자연어 요청 | `--judges claude,codex,gemini` |
+| **Antigravity (Gemini)** | `/csbl-gov-proposal-kit` 또는 자연어 요청 (`agy` / `gemini` CLI 자동 감지) | `--judges claude,codex,gemini` |
+
+- **3개 LLM 동시 생성·비교 후 최고안 선택**:
+  1. 각 LLM에 동일한 `facts.md`와 프롬프트를 주어 `new_topic.py` → `content.json` → `build_*.py`를 독립 실행하거나, 저장소 루트의 `python3 scripts/run_3llm_compare.py --skill csbl-gov-proposal-kit ...`을 사용한다.
+  2. `scripts/judge.py`는 `.env`의 `CSBL_CLAUDE_MODEL`, `CSBL_GEMINI_CLI`, `CSBL_GEMINI_JUDGE_MODEL`을 자동 로드하므로 세 도구에서 완전히 동일한 채점 파이프라인이 동작한다.
+  3. 지금 쓰는 도구가 평가자 중 하나면 그 판정만으로 통과시키지 않고 반드시 타 LLM 평가자(Peer-2)와 함께 95점 이상을 확인한다.
+  4. 래스터 일러스트가 필요한 경우에만 `.env`에 `OPENAI_API_KEY`를 설정하고 저장소 루트의 `scripts/image_asset_gen.py`로 투명 PNG 에셋을 생성해 SVG에 합성한다.
+- 전체 설치는 저장소 루트의 `bash install.sh` 한 번으로 Claude Code(`~/.claude/skills`), Codex(`~/.codex/skills`, `~/.agents/skills`), Antigravity(`~/.gemini/config/skills`)에 동일 연결된다.
+
+## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
+
+작업 착수 전 요청이 불명확하거나 핵심 조건이 빠져 있으면 바로 작성하지 말고 **1회의 간결한 사전 확인**을 수행한다(상세 규격: `docs/PREFLIGHT_PROTOCOL.md`, 통합 지휘: `csbl-workflow-orchestrator`):
+1. **도메인 지식·최신 자료 조사**: 제공 원자료만 쓸지, 최신 문헌·규제(FDA/OECD/식약처·법안 계류 현황)·경쟁 기술을 사전 조사해 출처 기반 `facts.md`를 먼저 확정할지 확인한다.
+2. **실행 엔진 선택**: 현재 툴 단독 실행(`single`) vs Claude·Codex·Gemini 3-LLM 동시 비교 후 Peer-2 우승안 선택(`csbl run --mode compare`).
+3. **반복 라운드 & 목표 점수**: 1회 초안 vs 2–3라운드 자동 체크리스트 고도화(`csbl refine --max-rounds 3 --target 95.0`, `Auto High = 0`).
+4. **템플릿 추출 & 저장소 진화**: 95점+ 달성 결과물·프롬프트를 `csbl distill`로 템플릿화하고, 재사용 가치가 높으면 `csbl evolve --skill csbl-gov-proposal-kit --from-template <dir> --apply`로 `csbl_skills`에 반영한다.

@@ -1,0 +1,44 @@
+---
+name: csbl-research-report
+version: "2.0"
+updated_at: "2026-12-06"
+description: >-
+  연구과제 연차·단계·최종 결과보고서를 모던 네이비 1:1 매칭 HWPX(평서체) + PPTX(개조식) +
+  Nature Genetics 스타일 Python 직접 그래프(300dpi PNG + 편집가능 SVG) + 9열 증빙 성과표로
+  동시 제작하고 자동 감사·시각 검수까지 마치는 CSBL 통합 결과보고 스킬 (v2.0).
+---
+
+# CSBL Research Report v2.0 (HWPX + PPTX + Nature Genetics Direct Plots)
+
+1단계·2단계 벤치마크 우승 스킬(`csbl-matched-report-pptx-hwpx`)에 `research-results-report`의 9열 증빙 성과표 규격과 `csbl-nature-plots` 직접 그래프 모듈을 결합하고, 3-LLM 평가에서 지적된 모든 조판 결함을 패치한 v2.0 정식 규격이다.
+
+## 핵심 규칙 (v2.0 품질 게이트)
+
+1. **사실·증빙 100% 정합**: 제공된 사실표·CSV·JSON에 없는 수치·기관명·법령 시행일을 절대 지어내지 않는다. 미달/부분달성 지표와 한계(caveat)를 숨기지 않고 명시한다.
+2. **PPTX ↔ HWPX 1:1 구조 일치**: 장 번호(`01`~`0N`), 핵심 수치, KPI 표, 삽입 그림 집합이 두 파일에서 완전히 일치해야 한다.
+3. **Nature Genetics 직접 그래프 필수 (`ng_plot_kit.py`)**:
+   - 모든 데이터 그래프는 원자료 CSV/JSON에서 Python matplotlib으로 직접 계산·작도한다(AI 이미지 생성 금지).
+   - `apply_ng_style()` 적용, 4패널(`a, b, c, d`) 또는 2~3패널 구성, 상·우 스파인 제거, Okabe-Ito 색맹안전 팔레트, 표본 수 `n`·*P*값·*R*²·오차막대 명시, 범례는 막대/데이터와 겹치지 않는 여백 배치, TeX 수식 위첨자(`$\mathrm{...}$`) 사용(글리프 경고 0), **300 dpi PNG + `svg.fonttype='none'` 편집가능 SVG 동시 저장**.
+4. **매체별 문체 분리 & 탈-AI**:
+   - **HWPX**: 문서 전체를 학술 평서체(`~이다 / ~한다 / ~하였다`)로 통일 (`~임/~함` 혼용 0건).
+   - **PPTX**: 한 줄 결론형 헤드메시지 + 간결한 개조식(`~임 / ~함`).
+   - 공통 금지: `혁신적`, `획기적`, `극대화`, `압도적`, `선도적`, `패러다임 전환`, em-dash(`—`).
+5. **조판 안전 규칙 (v2.0 패치 내장)**:
+   - 표지 제목은 2줄 이내 권장(3줄 시 자동 축소되나 24자/줄 이내 유지), 하단 메타 항목은 4개 이내 간결 문구.
+   - `add_facts_strip()` 각 셀은 라벨 1줄 + 값·단위 1줄로 제한.
+   - `NavyHwpxReport.add_figure_grid(..., cols=1)`은 A4 전폭(최대 가독성)으로 삽입하며 캡션에 `"그림 1."` 중복 접두어를 쓰지 않아도 자동 번호 부여.
+   - KPI 성과표에는 `지표 | 승인 목표 | 확인 실적 | 달성률 | 판정 | 증빙·단서`를 모두 포함한다.
+
+## 필수 자가 검수 루프 (종료 전 반드시 실행)
+
+1. `python3 <skill_dir>/scripts/validate_hwpx.py <report.hwpx> --check-modern --pptx <deck.pptx>` → **PASS** 확인.
+2. `python3 <skill_dir>/../csbl-nature-plots/scripts/audit_plot.py <fig.png> <fig.svg>` → **40/40** 확인.
+3. `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check_pptx> 120` 및 `kordoc render <report.hwpx> --format png -d <_self_check_hwpx>` 실행 후, 생성된 PNG(그래프·슬라이드·HWPX 1쪽)를 이미지 읽기 도구로 직접 눈으로 확인해 텍스트 겹침·잘림·범례 충돌이 1건이라도 있으면 즉시 코드 수정 후 재생성한다.
+
+## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
+
+작업 착수 전 요청이 불명확하거나 핵심 조건이 빠져 있으면 바로 작성하지 말고 **1회의 간결한 사전 확인**을 수행한다(상세 규격: `docs/PREFLIGHT_PROTOCOL.md`, 통합 지휘: `csbl-workflow-orchestrator`):
+1. **도메인 지식·최신 자료 조사**: 제공 원자료만 쓸지, 최신 문헌·규제(FDA/OECD/식약처·법안 계류 현황)·경쟁 기술을 사전 조사해 출처 기반 `facts.md`를 먼저 확정할지 확인한다.
+2. **실행 엔진 선택**: 현재 툴 단독 실행(`single`) vs Claude·Codex·Gemini 3-LLM 동시 비교 후 Peer-2 우승안 선택(`csbl run --mode compare`).
+3. **반복 라운드 & 목표 점수**: 1회 초안 vs 2–3라운드 자동 체크리스트 고도화(`csbl refine --max-rounds 3 --target 95.0`, `Auto High = 0`).
+4. **템플릿 추출 & 저장소 진화**: 95점+ 달성 결과물·프롬프트를 `csbl distill`로 템플릿화하고, 재사용 가치가 높으면 `csbl evolve --skill csbl-research-report --from-template <dir> --apply`로 `csbl_skills`에 반영한다.
