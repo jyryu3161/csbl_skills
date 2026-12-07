@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""csbl_cli — Commercial-grade unified CLI (`csbl` v2.7) for csbl_skills.
+"""csbl_cli — Commercial-grade unified CLI (`csbl` v2.8) for csbl_skills.
 
 Commands:
   csbl doctor            Verify Python packages, rendering tools, Korean fonts, CLIs, manifests, and .env
   csbl setup             One-command fresh-machine setup (.env + 3-tool symlinks + doctor)
   csbl verify            Verify all plugin manifests (Claude/Codex/Antigravity), frontmatters, versions & proof tests
   csbl sync              Cross-project skill sync: symlink audit, PII/leak guard, --lesson patcher, --pull & --push
+  csbl correct           pstack /correct engine: mine recurring mistakes, audit RULE_ENFORCEMENT_TABLE, record & scaffold rules
   csbl list              List all installed csbl-* skills with invocation mode & description
   csbl research          Compile a verified domain evidence fact-sheet (facts.md) before drafting
   csbl guard             Run zero-LLM deterministic EN+KO mechanical pre-guard (verbs, redundancy, structure, --parity)
@@ -66,6 +67,28 @@ def cmd_guard(args) -> int:
         cmd.append("--apply")
     if args.json:
         cmd.append("--json")
+    return _run(cmd)
+
+
+def cmd_correct(args) -> int:
+    cmd = [sys.executable, str(SCRIPTS_DIR / "correct_engine.py"), args.subcmd]
+    if args.subcmd == "audit":
+        if args.table:
+            cmd += ["--table", args.table]
+        if args.json:
+            cmd.append("--json")
+    elif args.subcmd == "mine":
+        cmd += ["--repo", args.repo, "--limit", str(args.limit)]
+        if args.json:
+            cmd.append("--json")
+    elif args.subcmd == "record":
+        cmd += ["--mistake", args.mistake, "--tier", str(args.tier), "--enforcer", args.enforcer, "--proof", args.proof, "--recurrences", str(args.recurrences), "--exception", args.exception]
+        if args.rule_id:
+            cmd += ["--id", args.rule_id]
+        if args.verify_proof:
+            cmd.append("--verify-proof")
+    elif args.subcmd == "scaffold":
+        cmd += ["--rule-id", args.rule_id, "--target", args.target, "--mistake", args.mistake, "--fix", args.fix]
     return _run(cmd)
 
 
@@ -338,7 +361,7 @@ def build_parser() -> argparse.ArgumentParser:
     def_rounds = int(os.environ.get("CSBL_DEFAULT_ROUNDS", "2"))
     def_target = float(os.environ.get("CSBL_DEFAULT_TARGET_SCORE", "95.0"))
 
-    ap = argparse.ArgumentParser(prog="csbl", description="CSBL Cross-LLM Research & Scientific Skill Suite CLI (v2.7)")
+    ap = argparse.ArgumentParser(prog="csbl", description="CSBL Cross-LLM Research & Scientific Skill Suite CLI (v2.8)")
     sub = ap.add_subparsers(dest="command", required=True)
 
     sub.add_parser("doctor", help="Check environment, fonts, rendering tools, CLIs, and .env").set_defaults(func=cmd_doctor)
@@ -359,6 +382,37 @@ def build_parser() -> argparse.ArgumentParser:
     p_syn.add_argument("-m", "--message", default="", help="Custom git commit message")
     p_syn.add_argument("--no-rebase", action="store_true")
     p_syn.set_defaults(func=cmd_sync)
+
+    p_cor = sub.add_parser("correct", help="pstack /correct engine: mine recurring mistakes, audit rules, record & scaffold checks")
+    c_sub = p_cor.add_subparsers(dest="subcmd", required=True)
+    pc_aud = c_sub.add_parser("audit", help="Verify RULE_ENFORCEMENT_TABLE.md & expired exceptions")
+    pc_aud.add_argument("--table", default="")
+    pc_aud.add_argument("--json", action="store_true")
+    pc_aud.set_defaults(func=cmd_correct)
+
+    pc_min = c_sub.add_parser("mine", help="Mine git history & LEARNED_RULES.md for repeated mistake classes")
+    pc_min.add_argument("--repo", default=str(REPO_ROOT))
+    pc_min.add_argument("--limit", type=int, default=60)
+    pc_min.add_argument("--json", action="store_true")
+    pc_min.set_defaults(func=cmd_correct)
+
+    pc_rec = c_sub.add_parser("record", help="Record or update a rule in RULE_ENFORCEMENT_TABLE.md")
+    pc_rec.add_argument("--id", dest="rule_id", default="")
+    pc_rec.add_argument("--mistake", required=True)
+    pc_rec.add_argument("--tier", type=int, required=True, choices=[1, 2, 3, 4, 5])
+    pc_rec.add_argument("--enforcer", default="None")
+    pc_rec.add_argument("--proof", default="None")
+    pc_rec.add_argument("--recurrences", type=int, default=1)
+    pc_rec.add_argument("--exception", default="None")
+    pc_rec.add_argument("--verify-proof", action="store_true")
+    pc_rec.set_defaults(func=cmd_correct)
+
+    pc_scf = c_sub.add_parser("scaffold", help="Generate lint + regression proof test scaffold")
+    pc_scf.add_argument("--rule-id", required=True)
+    pc_scf.add_argument("--target", default="ko_guard", choices=["ko_guard", "ref_check", "fig_audit", "manuscript", "manifest"])
+    pc_scf.add_argument("--mistake", required=True)
+    pc_scf.add_argument("--fix", required=True)
+    pc_scf.set_defaults(func=cmd_correct)
 
     p_grd = sub.add_parser("guard", help="Run zero-LLM deterministic EN+KO mechanical pre-guard on text/HTML/SVG files")
     p_grd.add_argument("target", help="File or run directory")

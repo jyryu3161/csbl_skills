@@ -36,7 +36,8 @@ Antigravity(Gemini), Claude Code, OpenAI Codex **어느 도구에서 시작하�
 | 인터랙티브 HTML 강의노트 · 의사결정 분석 HTML | `csbl-interactive-html`, `csbl-analysis-report` | `interactive_html` |
 | RFP 전략 분석 · 학술지 심사평 · 실라버스/시험 · 특허 | `csbl-grant-rfp-analyzer`, `csbl-peer-review-referee`, `csbl-course-syllabus-quiz`, `csbl-patent-disclosure` | `pi_document` |
 | 리버틀 · 회의록 · ML 재현성 감사 · 개념 설명 영상 | `csbl-rebuttal-letter`, `csbl-lab-meeting-minutes`, `csbl-ml-reproducibility-audit`, `csbl-explainer-video` | `pi_document` |
-| 수동 유틸리티 (컨텍스트 0 부하) | `/csbl-goldfish-review`, `/csbl-handoff`, `/csbl-drift-check`, `/csbl-skill-eval` | — |
+| 반복 실수 구조적 근절 (`pstack /correct`) | `csbl-correct` (`csbl correct mine\|scaffold\|record\|audit`) | — |
+| 수동 유틸리티 (컨텍스트 0 부하) | `/csbl-goldfish-review`, `/csbl-handoff`, `/csbl-drift-check`, `/csbl-skill-eval`, `/csbl-sync` | — |
 
 ## 3. 실행 워크플로우 (`csbl` CLI v2.3)
 

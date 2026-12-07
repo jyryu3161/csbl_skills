@@ -115,11 +115,12 @@ def main() -> int:
         if SECRET_RE.search(txt):
             errors.append(f"Potential secret/phone detected in {p.relative_to(REPO)}")
 
-    # 4. Run bundled behavioral guard tests (EN manuscript + KO report + reference existence guards)
+    # 4. Run bundled behavioral guard tests (EN manuscript + KO report + reference existence + pstack /correct)
     proof_tests = [
         REPO / "skills" / "csbl-academic-paper-style-editor" / "scripts" / "test_style_guards.py",
         REPO / "scripts" / "test_korean_report_guards.py",
         REPO / "scripts" / "test_verify_references.py",
+        REPO / "scripts" / "test_correct_engine.py",
     ]
     passed_suites = 0
     failed_suites = 0
@@ -132,6 +133,13 @@ def main() -> int:
             else:
                 passed_suites += 1
     guard_tests_ok = "FAILED" if failed_suites else (f"PASS ({passed_suites} suites)" if passed_suites else "skipped")
+
+    # 5. Enforce pstack `/correct` structural rule table & expired exception audit
+    ce_script = REPO / "scripts" / "correct_engine.py"
+    if ce_script.is_file():
+        cr = subprocess.run([sys.executable, str(ce_script), "audit", "--json"], capture_output=True, text=True, check=False)
+        if cr.returncode != 0:
+            errors.append(f"pstack /correct rule audit failed:\n{cr.stdout[-400:]}{cr.stderr[-200:]}")
 
     global_chars = sum(len((REPO / f).read_text(encoding="utf-8")) for f in ("CLAUDE.md", "AGENTS.md", "GEMINI.md") if (REPO / f).is_file())
     print("=== CSBL Manifest, Frontmatter & Context-Load Verifier ===")

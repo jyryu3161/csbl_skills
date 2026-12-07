@@ -54,3 +54,4 @@ Before drafting on an underspecified request, map ambiguity as a **design tree**
 Once `Peer-2 >= target` and `Auto High = 0`:
 1. `csbl distill` extracts `golden_prompt.md`, `learned_rules.md`, `winning_checklist.md`, `provenance.json`, and reusable builder assets.
 2. `csbl evolve --skill <csbl-*> --from-template <dir> [--apply] [--push]` runs automated secret/PII/path/syntax hygiene checks and commits validated improvements back to `https://github.com/jyryu3161/csbl_skills`.
+3. **Structural Mistake Elimination (`csbl-correct` / `pstack /correct`)**: Whenever the user corrects a recurring mistake (`>= 2` occurrences), NEVER stop at a passive doc line. Run `csbl correct` (`mine` → `scaffold` → implement Tier 1–4 Architecture/Schema/Lint/Proof Test → prove it fails on a real past mistake → `record --verify-proof`) so `docs/RULE_ENFORCEMENT_TABLE.md` and `csbl verify --strict` make the mistake permanently impossible.

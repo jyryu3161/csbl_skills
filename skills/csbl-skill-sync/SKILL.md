@@ -30,6 +30,8 @@ description: Capture skill bugs or improvements discovered in another project se
      (`skills/csbl-<스킬명>/LEARNED_RULES.md`에 안전하게 누적 기록; 전역 금지 규칙은 `--scope ledger`로 `docs/NEGATIVE_RULE_LEDGER.md`에 기록)
    - **경로 B — `SKILL.md` 또는 헬퍼 Python 스크립트 직접 수정**:
      - 중앙 저장소의 `skills/csbl-<스킬명>/` 파일을 직접 편집한다(`SKILL.md` frontmatter `description`은 360자 이하 유지).
+   - **경로 C — 반복 실수(2회 이상)의 구조적 근절 (`csbl-correct` / `pstack /correct` 권장)**:
+     - 같은 실수가 2회 이상 반복되었다면 문서 메모(Tier 5)에 머물지 말고 `csbl-correct`(`/csbl-correct`, `csbl correct scaffold` + `record --verify-proof`)로 아키텍처·스키마·린트·회귀 테스트(Tier 1–4)에 반영해 `docs/RULE_ENFORCEMENT_TABLE.md`와 `csbl verify --strict`로 자동 차단한다.
 3. **사전 감사 (Dry-Run — 누수·심볼릭 링크·매니페스트 검증)**:
    ```bash
    csbl sync

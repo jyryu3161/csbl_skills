@@ -245,6 +245,13 @@ def apply_lesson(skill_name: str, lesson: str, fix: str, scope: str, project_tag
     if project_tag:
         entry += f"\n  - **Context**: {sanitize_snippet(project_tag)}"
     target.write_text(header + entry + "\n", encoding="utf-8")
+    existing_count = header.count("Issue / Pitfall")
+    if existing_count >= 1:
+        print(
+            f"  TIP (pstack /correct): `{skill_name}` now has {existing_count + 1} logged lessons. "
+            "For any mistake repeating >= 2x, escalate from docs (Tier 5) into a structural check via "
+            "`csbl correct scaffold` + `csbl correct record`."
+        )
     return target
 
 

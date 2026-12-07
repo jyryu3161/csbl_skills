@@ -3,8 +3,8 @@
 > **Commercial-Grade Cross-LLM Research, Manuscript, Grant Proposal, Teaching & PI Operating Suite**  
 > Identical, publication-grade output quality across **Antigravity (Gemini)**, **Claude Code**, and **OpenAI Codex**.
 
-![Version](https://img.shields.io/badge/version-2.7.0-1B365D)
-![Skills](https://img.shields.io/badge/skills-30%20csbl--*-0072B2)
+![Version](https://img.shields.io/badge/version-2.8.0-1B365D)
+![Skills](https://img.shields.io/badge/skills-31%20csbl--*-0072B2)
 ![Compatibility](https://img.shields.io/badge/plugins-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-009E73)
 ![Benchmarks](https://img.shields.io/badge/blind%20judgments-368%20verified-D97706)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
@@ -12,7 +12,7 @@
 
 [30-Second Install](#30-second-native-install--openai-image-api-setup) &ensp;·&ensp;
 [OpenAI Image Key Setup](#openai-image-api-key-env-설정-안내) &ensp;·&ensp;
-[30 Skills Guide (역할·호출 예시)](#complete-catalog--30-csbl--skills-역할--자연어-호출-가이드) &ensp;·&ensp;
+[31 Skills Guide (역할·호출 예시)](#complete-catalog--31-csbl--skills-역할--자연어-호출-가이드) &ensp;·&ensp;
 [Cross-Project Sync (`csbl sync`)](#타-프로젝트-세션에서-스킬-수정-반영-csbl-sync) &ensp;·&ensp;
 [Benchmarks (368 Judgments)](#empirical-benchmark-evidence-368-blind-3-llm-judgments) &ensp;·&ensp;
 [CLI Reference](#daily-playbook--csbl-cli-reference)
@@ -62,7 +62,7 @@ agy plugin install https://github.com/jyryu3161/csbl_skills
 </details>
 
 <details open>
-<summary><strong>Claude Code</strong> (30 skills + 5 slash commands: <code>/csbl-skills:csbl-run</code>, <code>compare</code>, <code>refine</code>, <code>evolve</code>, <code>sync</code>)</summary>
+<summary><strong>Claude Code</strong> (31 skills + 6 slash commands: <code>/csbl-skills:csbl-run</code>, <code>compare</code>, <code>refine</code>, <code>evolve</code>, <code>sync</code>, <code>correct</code>)</summary>
 
 ```bash
 claude plugin marketplace add jyryu3161/csbl_skills
@@ -140,14 +140,15 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
 
 ---
 
-## Complete Catalog — 30 `csbl-*` Skills (역할 · 자연어 호출 가이드)
+## Complete Catalog — 31 `csbl-*` Skills (역할 · 자연어 호출 가이드)
 
-설치 후 **자동(`auto`, 25종)** 스킬은 자연어로 설명하면 AI가 알아서 선택하며, **수동(`manual`, 5종)** 유틸리티는 상시 토큰 절감(`4,787 chars / ~1.6k tokens`)을 위해 `/스킬명`으로 직접 호출합니다.
+설치 후 **자동(`auto`, 26종)** 스킬은 자연어로 설명하면 AI가 알아서 선택하며, **수동(`manual`, 5종)** 유틸리티는 상시 토큰 절감(`~1.7k tokens`)을 위해 `/스킬명`으로 직접 호출합니다.
 
-### 1. 워크플로우 지휘 · 독립 리뷰 · 세션/저장소 동기화 유틸리티 (6)
+### 1. 워크플로우 지휘 · 구조적 실수 근절(`pstack /correct`) · 독립 리뷰 · 동기화 유틸리티 (7)
 | 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
 |---|---|---|---|---|
 | [`csbl-workflow-orchestrator`](skills/csbl-workflow-orchestrator/SKILL.md) | `auto` | 사전 스코핑(Frontier Grilling) → 도메인 조사 → 단일/3-LLM 비교 → Goldfish 2–3라운드(≥95) → 템플릿 추출·진화 일괄 지휘 | *"이 주제로 자료조사부터 3-LLM 비교, 95점 이상 3라운드 개선까지 해줘"* | `facts.md`, 우승 산출물, `distilled_template/` |
+| [`csbl-correct`](skills/csbl-correct/SKILL.md) | `auto` | **`pstack /correct` 구조적 실수 근절 엔진**: 반복되는 AI·스킬 실수를 문서 메모가 아닌 최상위 계층(아키텍처→스키마→린트→실패 증명 회귀 테스트)으로 반영하고 `RULE_ENFORCEMENT_TABLE.md` 및 `csbl verify --strict`로 영구 차단 | *"방금 이 실수 pstack correct로 반영해줘"*, *"/csbl-correct 자주 실수하는 거 구조적으로 막아줘"* | 강제 린트/테스트 코드, `docs/RULE_ENFORCEMENT_TABLE.md` |
 | [`csbl-goldfish-review`](skills/csbl-goldfish-review/SKILL.md) | `manual` | 이전 대화 없는 독립 Goldfish 리뷰 + `PROPOSE FIX/CONTEST/DECLINE` 트리아지 (과수정 방지) | `/csbl-goldfish-review draft.md facts.md` | `goldfish_review_report.md` |
 | [`csbl-handoff`](skills/csbl-handoff/SKILL.md) | `manual` | Antigravity ↔ Claude Code ↔ Codex 간 작업 이어받기용 타임스탬프·PII 제거 핸드오프 문서 생성 | `/csbl-handoff 다음엔 Codex로 PPTX 마무리할 거야` | `$TMPDIR/csbl_handoff_*.md` |
 | [`csbl-drift-check`](skills/csbl-drift-check/SKILL.md) | `manual` | 최신 `facts.md`·CSV 데이터와 논문·HWPX·PPTX 간 수치·정책 불일치(Drift) 자동 검출 | `/csbl-drift-check ./report_dir ./facts.md` | `YYYY-MM-DD_DRIFT_REPORT.md` |
@@ -253,13 +254,14 @@ csbl distill --run-dir ./work/project_deck_arena/codex --skill csbl-project-deck
 csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mfds_gold_v1 --apply --push
 ```
 
-### Complete `csbl` CLI Reference (17 Commands)
+### Complete `csbl` CLI Reference (18 Commands)
 | Command | Purpose |
 |---|---|
-| `csbl setup [--pip] [--yes] [--dry-run]` | Fresh-machine onboarding (`.env`, 30 skill + 5 command symlinks across 3 tools, `csbl` CLI, `doctor`) |
+| `csbl setup [--pip] [--yes] [--dry-run]` | Fresh-machine onboarding (`.env`, 31 skill + 6 command symlinks across 3 tools, `csbl` CLI, `doctor`) |
 | `csbl doctor` | Verifies Python packages, LibreOffice, Poppler, Chrome, `kordoc`, Korean fonts, CLIs, `.env` |
-| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 30 `SKILL.md` frontmatters, 56 Python scripts, 3 proof test suites (EN+KO+Ref), and context budget |
+| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 31 `SKILL.md` frontmatters, 58 Python scripts, 4 proof test suites (EN+KO+Ref+Correct), `RULE_ENFORCEMENT_TABLE.md`, and context budget |
 | `csbl sync [--relink] [--lesson "..." --fix "..."] [--push] [--pull]` | Cross-project skill sync from any directory: symlink/drift audit, PII/secret/blocklist leak guard, lesson patcher, `pull --rebase` & push |
+| `csbl correct audit\|mine\|record\|scaffold` | **`pstack /correct` engine**: mines git history & `LEARNED_RULES.md` for recurring mistakes, scaffolds lint + failing-then-passing proof tests, registers rules in `docs/RULE_ENFORCEMENT_TABLE.md`, and blocks repeated Tier-5 docs-only rules or expired exceptions |
 | `csbl list` | Displays all 30 `csbl-*` skills with version, `[auto]`/`[manual]` mode, and summary |
 | `csbl research --topic "..." --out facts.md` | Compiles a citation-anchored domain & regulatory fact-sheet (`facts.md`) before drafting |
 | `csbl guard <file_or_dir> [--apply] [--parity <en.md>] [--json]` | Zero-LLM `<4 ms` EN+KO mechanical pre-guard (`µ→μ`, em-dash, Korean contractions `됐다→되었다`/`했다→하였다`, anti-AI-slop v2.1 lint, structural refs & KO↔EN parity) |
@@ -274,7 +276,7 @@ csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mf
 | `csbl distill --run-dir ... --skill ... --out-dir ...` | Extracts `golden_prompt.md`, `learned_rules.md`, `winning_checklist.md`, `provenance.json`, and assets |
 | `csbl evolve --skill ... --from-template ... [--apply] [--push]` | Hygiene-checked promotion of Golden Templates into `skills/<skill>/templates/`, `LEARNED_RULES.md`, `CHANGELOG.md` & GitHub |
 
-**Claude Code Plugin Slash Commands (`commands/`):** `/csbl-skills:csbl-run` · `/csbl-skills:csbl-compare` · `/csbl-skills:csbl-refine` · `/csbl-skills:csbl-evolve` · `/csbl-skills:csbl-sync`
+**Claude Code Plugin Slash Commands (`commands/`):** `/csbl-skills:csbl-run` · `/csbl-skills:csbl-compare` · `/csbl-skills:csbl-refine` · `/csbl-skills:csbl-evolve` · `/csbl-skills:csbl-sync` · `/csbl-skills:csbl-correct`
 
 ---
 
@@ -378,13 +380,15 @@ csbl_skills/
 ├── .agents/plugins/         # Native Codex marketplace manifest
 ├── .gemini/                 # Review styleguide & Negative-Rule Ledger hook
 ├── bin/csbl                 # Unified CLI entrypoint (`~/.local/bin/csbl`)
-├── commands/                # 5 Claude Code plugin slash commands (`/csbl-skills:csbl-*`)
-├── skills/                  # 30 `csbl-*` skills (25 auto-invoked + 5 zero-context manual utilities)
-├── scripts/                 # `csbl_cli.py`, `verify_references.py`, `sync_skills.py`, `ko_report_guard.py`,
-│                            # `template_fidelity.py`, `run_3llm_compare.py`, `refine_loop.py`, `benchmark_efforts.py`,
-│                            # `eval_benchmark.py`, `mechanical_guard.py`, `run_log.py`, `distill_template.py`,
-│                            # `evolve_skill.py`, `domain_research.py`, `verify_manifests.py`, `doctor.py`, `image_asset_gen.py`
-├── docs/                    # `PREFLIGHT_PROTOCOL.md`, `NEGATIVE_RULE_LEDGER.md`, `ONBOARDING.md`, `EVOLUTION_GUIDE.md`
+├── commands/                # 6 Claude Code plugin slash commands (`/csbl-skills:csbl-*`)
+├── skills/                  # 31 `csbl-*` skills (26 auto-invoked + 5 zero-context manual utilities)
+├── scripts/                 # `csbl_cli.py`, `correct_engine.py`, `verify_references.py`, `sync_skills.py`,
+│                            # `ko_report_guard.py`, `template_fidelity.py`, `run_3llm_compare.py`, `refine_loop.py`,
+│                            # `benchmark_efforts.py`, `eval_benchmark.py`, `mechanical_guard.py`, `run_log.py`,
+│                            # `distill_template.py`, `evolve_skill.py`, `domain_research.py`, `verify_manifests.py`,
+│                            # `doctor.py`, `image_asset_gen.py`
+├── docs/                    # `RULE_ENFORCEMENT_TABLE.md`, `PREFLIGHT_PROTOCOL.md`, `NEGATIVE_RULE_LEDGER.md`,
+│                            # `ONBOARDING.md`, `EVOLUTION_GUIDE.md`
 ├── benchmarks/              # Calibrated AI NAMs benchmark topic pack (`T3_ai_nams`) & 7-kind rubrics
 ├── GLOSSARY.md              # Canonical CSBL scientific & harness vocabulary
 ├── CLAUDE.md / AGENTS.md / GEMINI.md   # Lean tool-specific navigation pointers

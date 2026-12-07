@@ -2,6 +2,13 @@
 
 All notable releases and skill evolutions of the CSBL Cross-LLM Skill Suite are recorded here.
 
+## [2.8.0] — 2026-12-07 — `pstack /correct` Structural Mistake-Elimination Engine (`csbl-correct` & `csbl correct`)
+- **Native `pstack /correct` Engine (`scripts/correct_engine.py`, `csbl correct`, `skills/csbl-correct/SKILL.md`, `commands/csbl-correct.md` — 31 skills + 6 slash commands)**: Adopts Lauren Tan's `pstack /correct` structural enforcement methodology natively across Claude Code, OpenAI Codex, and Antigravity (Gemini):
+  - **5-Tier Enforcement Ladder**: Forces recurring agent mistakes (`>= 2` occurrences) up the hierarchy from passive docs to **Tier 1 (Architecture/SSOT) → Tier 2 (Schema/Contract) → Tier 3 (Lint/Guard whose error names the exact fix) → Tier 4 (Behavioral Proof Test) → Tier 5 (Docs, last resort)**.
+  - **Machine-Verified Rule Enforcement Ledger (`docs/RULE_ENFORCEMENT_TABLE.md`, 12 enforced rules `R01–R12`)**: Hooked directly into `csbl verify --strict` via `csbl correct audit` — automatically FAILS CI if any `Tier 5 (Docs)` rule reaches `Recurrences >= 2`, if any enforcer or proof-test file is missing, or if any inline `# csbl-ignore: Rxx reason="..." expires=YYYY-MM-DD approved=...` exception expires.
+  - **Git & Lesson Miner + Scaffold + Proof Recorder**: `csbl correct mine` scans recent commits & `LEARNED_RULES.md` to cluster recurring mistakes; `csbl correct scaffold` generates lint + failing-then-passing regression proof test templates; `csbl correct record --verify-proof` executes the proof test before writing to the rule table.
+  - **Automated Proof Test Suite (`scripts/test_correct_engine.py`)**: 7 behavioral proof tests hooked into `csbl verify --strict` (4 proof test suites total), plus auto-escalation reminder inside `csbl sync --lesson`.
+
 ## [2.7.0] — 2026-12-07 — Mandatory Reference Existence Verifier (`csbl ref-check`) & Anti-AI-Slop v2.1 Cross-Audit
 - **Programmatic Reference Existence & Citation Integrity Verifier (`scripts/verify_references.py`, `csbl ref-check`)**: Zero-API-key, multi-format (`.md`, `.bib`, `.tex`, `.html`, `.docx`, `.hwpx`, `.pptx`, or directory) reference auditor querying live **Crossref REST API**, **NCBI PubMed E-utilities**, **OpenAlex API**, **DataCite API** (Zenodo/Figshare/OECD), **arXiv Atom API**, and **NCBI PMC ID Converter** in parallel:
   - Catches fabricated/non-existent DOIs, PMIDs, PMCIDs, arXiv IDs, and free-text papers (`NOT_FOUND`).
