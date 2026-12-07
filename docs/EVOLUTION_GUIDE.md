@@ -66,6 +66,31 @@ What `--apply` updates inside `csbl_skills`:
 
 ---
 
+## Fast Cross-Project Updates From Any Session (`csbl sync`)
+
+You do **not** need a full Golden Template (`csbl distill`) when you discover a bug, missing edge case, or new guardrail while working inside **another project folder**:
+
+1. Because `~/.claude/skills/csbl-*`, `~/.agents/skills/csbl-*`, and `~/.gemini/config/skills/csbl-*` are **symlinks** into `csbl_skills/skills/csbl-*`, editing a skill via its symlink immediately updates all 3 tools.
+2. **Never leak confidential project details** (private strain/grant names, PII, local paths). Optionally list confidential terms in `.env` (`CSBL_PRIVATE_BLOCKLIST=term1,term2`) so `csbl sync` automatically blocks accidental pushes.
+3. From **any project directory**:
+   ```bash
+   # Append a sanitized 1-line lesson without bloating SKILL.md context:
+   csbl sync --skill csbl-proposal-figures \
+     --lesson "Physical units (mm/pt) on SVG width caused float cast failure" \
+     --fix "Parse viewBox width first and strip units in svg_figure_kit.py"
+
+   # Audit 3-tool symlinks, detect detached project copies, scan leaks & run verify --strict:
+   csbl sync
+
+   # Commit, pull --rebase (conflict-safe across lab PCs), and push to GitHub:
+   csbl sync --push -m "fix(csbl-proposal-figures): handle physical SVG units"
+
+   # On another Mac / student workstation, pull latest & auto-link any new skills:
+   csbl sync --pull
+   ```
+
+---
+
 ## Governance & Privacy Rules for Team Contributions
 
 - **Never commit confidential or personal data**: Keep student roster/expense admin spreadsheets, unpublished raw clinical/patient identifiers, API keys (`.env`), and copyrighted full-text PDFs outside this public repository.

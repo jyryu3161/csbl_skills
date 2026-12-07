@@ -2,6 +2,16 @@
 
 All notable releases and skill evolutions of the CSBL Cross-LLM Skill Suite are recorded here.
 
+## [2.4.0] — 2026-12-07 — Tier-1 PI & Bio-Pipeline Skills (30 Total) + Cross-Project `csbl sync`
+- **Cross-Project / Multi-Session Skill Sync (`scripts/sync_skills.py`, `csbl sync`, `csbl-skill-sync`, `commands/csbl-sync.md`)**: Callable from any project directory to audit 3-tool symlinks & detached local copies, scan for PII/secrets/hardcoded paths/`CSBL_PRIVATE_BLOCKLIST`, append sanitized lessons into `LEARNED_RULES.md` or `docs/NEGATIVE_RULE_LEDGER.md`, run `csbl verify --strict`, and safely `git pull --rebase` + commit + push (`--push`) or pull + relink on other PCs (`--pull`).
+- **4 New Tier-1 PI & Bio-Pipeline Skills (30 `csbl-*` skills total: 25 auto + 5 manual)**:
+  - `csbl-grant-narrative-writer`: Rubric-mapped Korean national R&D grant proposal narrative writer bridging `csbl-grant-rfp-analyzer` and `csbl-proposal-figures`.
+  - `csbl-literature-radar`: PubMed/bioRxiv/PDF weekly radar, Journal Club deep-dive cards, 3 CSBL lab application ideas (2-week pilots), and zero-hallucination BibTeX.
+  - `csbl-student-mentoring-review`: Constructive advisor review for student drafts/slides (3 strengths, Top 5 logic/leakage gaps, figure/slide fixes, P0–P2 DoD action plan).
+  - `csbl-gem-omics-pipeline`: Organism-agnostic SOP covering GEM curation (HiGHS, dual EGC scan, memote, KO 4 gates), Bulk RNA-seq isoform switches (DTE vs DTU, DRIMSeq+stageR, causal GWAS/eQTL), and TF driver discovery (decoupleR ULM + mandatory expression cross-check).
+- **Suite E 3-LLM Benchmark (12 Runs / 36 Blind Judgments, Round 1 `medium` Effort)**: Verified all 4 Tier-1 skills (100% completion, 0 High defects, 0 AI clichés, 0 em-dashes): `csbl-literature-radar` **Codex 96.25**, `csbl-student-mentoring-review` **Codex 92.92**, `csbl-grant-narrative-writer` **Codex 90.50**, `csbl-gem-omics-pipeline` **Claude 87.50** (Codex Judge 51.0/60). Folded auto-audit findings directly back into `SKILL.md`.
+- **Installer Upgrade (`install.sh`)**: Automatically symlinks all 5 Claude plugin slash commands (`commands/csbl-*.md`) into `~/.claude/commands/` alongside all 30 skills across Claude Code, Codex, and Antigravity.
+
 ## [2.3.1] — 2026-12-07 — 5-Domain Model × Effort Benchmark (60 Cells / 180 Judgments) & README Overhaul
 - **New `csbl benchmark-efforts` CLI (`scripts/benchmark_efforts.py`) & `--effort` Support**: Added end-to-end reasoning-effort control (`low`, `medium`, `high`, `xhigh`) across Claude Code (`--effort`), OpenAI Codex (`model_reasoning_effort`), and Antigravity (`gemini-4-neon-<effort>`).
 - **60-Cell / 180-Judgment 5-Domain Effort Benchmark**: Tested all 3 models × 4 effort tiers across `csbl-peer-review-referee`, `csbl-academic-paper-style-editor` (KO→EN), `csbl-proposal-figures` (16:9), `csbl-gov-proposal-kit` (`gov_bundle`), and `csbl-research-report` (`report_bundle`). All 3 models peaked at `medium` on 5-domain mean Peer-2 (`Codex 89.96`, `Gemini 88.93`, `Claude 88.70`), raising mean quality `+1.75 pts` while cutting latency `-32.2%` vs `high`. Updated `.env.example` defaults accordingly.

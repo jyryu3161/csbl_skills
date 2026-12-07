@@ -1,7 +1,7 @@
 {
   "name": "csbl-skills",
-  "version": "2.3.1",
-  "description": "CSBL (Soongsil University) commercial-grade cross-LLM research, manuscript, grant proposal, scientific plotting, teaching, and PI workflow suite (25 csbl-* skills).",
+  "version": "2.4.0",
+  "description": "CSBL (Soongsil University) commercial-grade cross-LLM research, manuscript, grant proposal, scientific plotting, GEM/omics, teaching, and PI workflow suite (30 csbl-* skills).",
   "author": {
     "name": "Computational Systems Biology Lab (CSBL), Soongsil University"
   },
@@ -12,7 +12,7 @@
   "interface": {
     "displayName": "CSBL Skills Suite",
     "shortDescription": "Cross-LLM scientific papers, grants, plots & decks",
-    "longDescription": "25 csbl-* skills delivering identical publication-grade quality across Claude Code, OpenAI Codex, and Antigravity (Gemini), backed by Frontier Design-Tree Grilling, Stateless Goldfish Triage, deterministic mechanical pre-guards, append-only JSONL run logs, and continuous GitHub evolution.",
+    "longDescription": "30 csbl-* skills delivering identical publication-grade quality across Claude Code, OpenAI Codex, and Antigravity (Gemini), backed by Frontier Design-Tree Grilling, Stateless Goldfish Triage, deterministic mechanical pre-guards, append-only JSONL run logs, cross-project csbl sync, and continuous GitHub evolution.",
     "developerName": "CSBL (Soongsil University)",
     "brandColor": "#1B365D",
     "category": "Research & Productivity",

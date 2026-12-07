@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""csbl_cli — Commercial-grade unified CLI (`csbl` v2.3) for csbl_skills.
+"""csbl_cli — Commercial-grade unified CLI (`csbl` v2.4) for csbl_skills.
 
 Commands:
-  csbl doctor      Verify Python packages, rendering tools, Korean fonts, CLIs, manifests, and .env
-  csbl setup       One-command fresh-machine setup (.env + 3-tool symlinks + doctor)
-  csbl verify      Verify all plugin manifests (Claude/Codex/Antigravity), frontmatters, versions & context budget
-  csbl list        List all installed csbl-* skills with invocation mode & description
-  csbl research    Compile a verified domain evidence fact-sheet (facts.md) before drafting
-  csbl guard       Run zero-LLM deterministic mechanical pre-guard (em-dashes, AI clichés, Unicode μ)
-  csbl run         End-to-end pipeline: (Research) -> Single/3-LLM Compare (--resume) -> Goldfish Refine -> Distill
-  csbl compare     Run a skill identically across Claude, Codex, and Gemini and pick Peer-2 winner
-  csbl refine      Run EGM Goldfish Triage + monotonic rollback refinement loop until Peer-2 >= target
-  csbl fork        Fork an existing run (`events.jsonl` + deliverables) into a "What-If" branch
-  csbl manuscript  Run 3-LLM KO->EN translation or English manuscript editing + strict stylometric audit
-  csbl distill     Extract reusable Golden Template (golden_prompt.md + learned_rules.md + assets)
-  csbl evolve      Fold a validated Golden Template back into csbl_skills (+ optional GitHub commit & push)
+  csbl doctor            Verify Python packages, rendering tools, Korean fonts, CLIs, manifests, and .env
+  csbl setup             One-command fresh-machine setup (.env + 3-tool symlinks + doctor)
+  csbl verify            Verify all plugin manifests (Claude/Codex/Antigravity), frontmatters, versions & context budget
+  csbl sync              Cross-project skill sync: symlink audit, PII/leak guard, --lesson patcher, --pull & --push
+  csbl list              List all installed csbl-* skills with invocation mode & description
+  csbl research          Compile a verified domain evidence fact-sheet (facts.md) before drafting
+  csbl guard             Run zero-LLM deterministic mechanical pre-guard (em-dashes, AI clichés, Unicode μ)
+  csbl run               End-to-end pipeline: (Research) -> Single/3-LLM Compare (--resume) -> Goldfish Refine -> Distill
+  csbl compare           Run a skill identically across Claude, Codex, and Gemini and pick Peer-2 winner
+  csbl benchmark-efforts Benchmark Model x Reasoning Effort (low/medium/high/xhigh) speed vs Peer-2 quality
+  csbl refine            Run EGM Goldfish Triage + monotonic rollback refinement loop until Peer-2 >= target
+  csbl fork              Fork an existing run (`events.jsonl` + deliverables) into a "What-If" branch
+  csbl manuscript        Run 3-LLM KO->EN translation or English manuscript editing + strict stylometric audit
+  csbl distill           Extract reusable Golden Template (golden_prompt.md + learned_rules.md + assets)
+  csbl evolve            Fold a validated Golden Template back into csbl_skills (+ optional GitHub commit & push)
 """
 from __future__ import annotations
 
@@ -184,6 +186,31 @@ def cmd_benchmark_efforts(args) -> int:
     return _run(cmd)
 
 
+def cmd_sync(args) -> int:
+    cmd = [sys.executable, str(SCRIPTS_DIR / "sync_skills.py")]
+    if args.pull:
+        cmd.append("--pull")
+    if args.relink:
+        cmd.append("--relink")
+    if args.skill:
+        cmd += ["--skill", args.skill]
+    if args.lesson:
+        cmd += ["--lesson", args.lesson]
+    if args.fix:
+        cmd += ["--fix", args.fix]
+    if args.scope != "skill":
+        cmd += ["--scope", args.scope]
+    if args.context:
+        cmd += ["--context", args.context]
+    if args.push:
+        cmd.append("--push")
+    if args.message:
+        cmd += ["-m", args.message]
+    if args.no_rebase:
+        cmd.append("--no-rebase")
+    return _run(cmd)
+
+
 def cmd_evolve(args) -> int:
     cmd = [
         sys.executable, str(SCRIPTS_DIR / "evolve_skill.py"),
@@ -268,7 +295,7 @@ def build_parser() -> argparse.ArgumentParser:
     def_rounds = int(os.environ.get("CSBL_DEFAULT_ROUNDS", "2"))
     def_target = float(os.environ.get("CSBL_DEFAULT_TARGET_SCORE", "95.0"))
 
-    ap = argparse.ArgumentParser(prog="csbl", description="CSBL Cross-LLM Research & Scientific Skill Suite CLI (v2.3)")
+    ap = argparse.ArgumentParser(prog="csbl", description="CSBL Cross-LLM Research & Scientific Skill Suite CLI (v2.4)")
     sub = ap.add_subparsers(dest="command", required=True)
 
     sub.add_parser("doctor", help="Check environment, fonts, rendering tools, CLIs, and .env").set_defaults(func=cmd_doctor)
@@ -276,6 +303,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_ver = sub.add_parser("verify", help="Verify plugin manifests, SKILL.md frontmatters, versions & context load")
     p_ver.add_argument("--strict", action="store_true")
     p_ver.set_defaults(func=cmd_verify)
+
+    p_syn = sub.add_parser("sync", help="Cross-project skill sync: symlink audit, leak guard, --lesson patcher, --pull & --push")
+    p_syn.add_argument("--pull", action="store_true", help="Pull latest from GitHub & refresh 3-tool symlinks")
+    p_syn.add_argument("--relink", action="store_true", help="Repair/create symlinks across Claude, Codex, Antigravity")
+    p_syn.add_argument("--skill", default="", help="Target csbl-* skill for --lesson")
+    p_syn.add_argument("--lesson", default="", help="Generalized pitfall/issue learned in another project session")
+    p_syn.add_argument("--fix", default="", help="Concrete prevention/fix paired with --lesson")
+    p_syn.add_argument("--scope", default="skill", choices=["skill", "ledger"])
+    p_syn.add_argument("--context", default="", help="Optional sanitized domain tag")
+    p_syn.add_argument("--push", action="store_true", help="Verify, leak-check, rebase, commit & push to GitHub")
+    p_syn.add_argument("-m", "--message", default="", help="Custom git commit message")
+    p_syn.add_argument("--no-rebase", action="store_true")
+    p_syn.set_defaults(func=cmd_sync)
 
     p_grd = sub.add_parser("guard", help="Run zero-LLM deterministic mechanical pre-guard on text/HTML/SVG files")
     p_grd.add_argument("target", help="File or run directory")

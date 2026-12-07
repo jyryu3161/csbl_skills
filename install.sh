@@ -3,7 +3,7 @@
 # plus the unified `csbl` CLI (`~/.local/bin/csbl`).
 #
 # Usage:
-#   bash install.sh                  # Symlink all 22 csbl-* skills (3 tools) + `csbl` CLI + create .env
+#   bash install.sh                  # Symlink all csbl-* skills (3 tools) + Claude commands + `csbl` CLI + .env
 #   bash install.sh --dry-run        # Preview all links without modifying home directories
 #   bash install.sh --claude         # Install to Claude Code (~/.claude/skills) only
 #   bash install.sh --codex          # Install to Codex (~/.agents/skills) only
@@ -56,7 +56,7 @@ if [ ! -f "$REPO/.env" ] && [ -f "$REPO/.env.example" ] && [ "$DRY_RUN" -eq 0 ] 
   echo "Created $REPO/.env from .env.example (edit optional API keys/defaults anytime)."
 fi
 
-echo "=== CSBL Skills Installer v2.2 (repo=$REPO, dry_run=$DRY_RUN, remove=$REMOVE) ==="
+echo "=== CSBL Skills Installer v2.4 (repo=$REPO, dry_run=$DRY_RUN, remove=$REMOVE) ==="
 COUNT=0
 for skill_dir in "$SKILLS_DIR"/csbl-*; do
   [ -d "$skill_dir" ] || continue
@@ -106,6 +106,30 @@ if [ "$INSTALL_CLI" -eq 1 ] && [ -f "$REPO/bin/csbl" ]; then
     fi
   fi
 fi
+
+# Symlink slash commands (`commands/csbl-*.md`) into `~/.claude/commands` when Claude target is enabled
+for tdir in "${TARGETS[@]}"; do
+  if [ "$tdir" = "$HOME/.claude/skills" ] && [ -d "$REPO/commands" ]; then
+    cmd_dir="$HOME/.claude/commands"
+    for cmd_file in "$REPO/commands"/csbl-*.md; do
+      [ -f "$cmd_file" ] || continue
+      cname="$(basename "$cmd_file")"
+      cdest="$cmd_dir/$cname"
+      if [ "$REMOVE" -eq 1 ]; then
+        if [ -L "$cdest" ]; then
+          echo "  UNLINK $cdest"
+          [ "$DRY_RUN" -eq 0 ] && rm "$cdest"
+        fi
+      else
+        echo "  CMD    $cdest -> $cmd_file"
+        if [ "$DRY_RUN" -eq 0 ]; then
+          mkdir -p "$cmd_dir"
+          ln -sfn "$cmd_file" "$cdest"
+        fi
+      fi
+    done
+  fi
+done
 
 echo ""
 echo "Processed $COUNT csbl-* skills across ${#TARGETS[@]} tool target(s)."
