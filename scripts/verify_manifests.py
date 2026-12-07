@@ -11,6 +11,7 @@ import argparse
 import json
 import py_compile
 import re
+import subprocess
 import sys
 from pathlib import Path
 import yaml
@@ -106,13 +107,24 @@ def main() -> int:
     for p in REPO.rglob("*"):
         if not p.is_file() or ".git" in p.parts:
             continue
-        if p.name in ("verify_manifests.py", "distill_template.py", "evolve_skill.py"):
+        if p.name in ("verify_manifests.py", "distill_template.py", "evolve_skill.py", "sync_skills.py"):
             continue
         if p.suffix.lower() not in {".md", ".py", ".json", ".yaml", ".yml", ".sh", ".toml", ".txt", ".css", ".html"}:
             continue
         txt = p.read_text(encoding="utf-8", errors="ignore")
         if SECRET_RE.search(txt):
             errors.append(f"Potential secret/phone detected in {p.relative_to(REPO)}")
+
+    # 4. Run bundled behavioral guard tests (proves style/lint checks fail on real past mistakes)
+    guard_test = REPO / "skills" / "csbl-academic-paper-style-editor" / "scripts" / "test_style_guards.py"
+    guard_tests_ok = "skipped"
+    if guard_test.is_file():
+        tr = subprocess.run([sys.executable, str(guard_test)], capture_output=True, text=True, check=False)
+        if tr.returncode != 0:
+            errors.append(f"Style guard proof tests failed ({guard_test.relative_to(REPO)}):\n{tr.stderr[-400:]}")
+            guard_tests_ok = "FAILED"
+        else:
+            guard_tests_ok = "PASS"
 
     global_chars = sum(len((REPO / f).read_text(encoding="utf-8")) for f in ("CLAUDE.md", "AGENTS.md", "GEMINI.md") if (REPO / f).is_file())
     print("=== CSBL Manifest, Frontmatter & Context-Load Verifier ===")
@@ -121,6 +133,7 @@ def main() -> int:
     print(f"  Always-loaded desc : {always_loaded_chars:,} chars (~{always_loaded_chars // 3:,} tokens est.)")
     print(f"  Global steering    : {global_chars:,} chars total ({global_chars // 3:,} chars/tool avg)")
     print(f"  Python scripts OK  : {len(py_files)}")
+    print(f"  Style guard tests  : {guard_tests_ok}")
     print(f"  Errors / Warnings  : {len(errors)} / {len(warnings)}")
     for w in warnings:
         print(f"  WARN  {w}")

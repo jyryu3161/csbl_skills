@@ -1,7 +1,7 @@
 ---
 name: csbl-academic-paper-style-editor
-version: "2.3"
-updated_at: "2026-12-06"
+version: "2.4"
+updated_at: "2026-12-07"
 description: >-
   Scientific manuscript English editor and zero-translationese KO->EN translator grounded in a 111-paper high-impact
   corpus across all 8 sections, 1-page prose cover letters, and Clean+Tracked DOCX packages. Use for 논문 영어 교정, 한영 번역, 커버레터.
@@ -28,9 +28,10 @@ Revise research manuscripts and cover letters in **any scientific domain** (bioi
 1. **100% Scientific & Numerical Fidelity**: Never alter, round inconsistently, invent, or drop any experimental metric, sample size, statistical value, threshold, grant number, or methodological caveat. Never upgrade weak claims (`known drugs` ≠ `known approved drugs`; `capped` ≠ `winsorized`).
 2. **Strict Introduction Boundary (Zero Result Leaks)**: Introduction P1–P(N-1) present background, bottleneck, prior work, and unresolved gap only. **Exactly ONE** final paragraph (`Here, we...` or `In this study, we...`) summarizes the study design and objectives with zero leaked results or ablation winners.
 3. **Zero Em-Dashes (`—`) & Crisp Rhythm**: Author prose uses **0 em-dashes** (retain en-dashes `–` solely for numeric ranges and compound modifiers), **0 independent-clause explanatory colons**, minimal clause-splicing semicolons, and **20–27 word mean sentence length**.
-4. **Anti-AI Lexicon Discipline**: Eliminate non-corpus LLM defaults (`versus` in prose → `compared with`/`respectively`; `attained` → `achieved`/`showed`; `lowered` → `reduced`/`decreased`; `surpassed` → `exceeded`/`outperformed`; `benchmarked` → `compared`/`evaluated`; `conferred` → `provided`; `underscored` → `revealed`/`highlighted`; `Critically,` → `Notably,`; `Nevertheless,` → `However,`; `albeit` → `although`; `precluded`/`amortizing`/`indispensable`/`merit consideration`).
-5. **1-Page Bullet-Free Cover Letters**: Always write cover letters as **4 cohesive prose paragraphs** (~300–350 body words, zero `1. 2. 3.` numbered/bulleted lists) fitting cleanly on **1 single page** with verified journal editor salutation (`Editor-in-Chief` vs `Editors-in-Chief`) and all mandatory disclosures.
-6. **Never Modify Source Originals**: Always read source manuscripts and journal templates read-only; emit revised outputs into a fresh dated submission folder.
+4. **Anti-AI Lexicon & Formal Register Discipline**: Eliminate non-corpus LLM defaults (`versus` in prose → `compared with`/`respectively`; `attained` → `achieved`/`showed`; `lowered` → `reduced`/`decreased`; `surpassed` → `exceeded`/`outperformed`; `benchmarked` → `compared`/`evaluated`; `conferred` → `provided`; `underscored` → `revealed`/`highlighted`; `Critically,` → `Notably,`; `Nevertheless,` → `However,`; `albeit` → `although`; `precluded`/`amortizing`/`indispensable`/`merit consideration`; informal/sports verbs `trailed`/`trailing`/`pinpoint`/`roughly`/`outpaced`/`bolstered`/`showcased`).
+5. **Zero Inanimate Possessives (`'s`) & Zero Telegraphic Compression**: Never use inanimate `'s`/`’s` (`compound's`, `model's`, `endpoint's`, `subset's` → write `the X of Y`; reserve `'s` strictly for named eponyms such as `Student's t-test` and `manufacturer's`). Under strict journal word limits, compress by cutting genuinely redundant clauses—never by writing `~15%`, prose `>3,000`, `(0.37 rat; 0.39 mouse)`, `[ACR]` inside parens, dropped articles before singular `from-scratch ...`, or casual `, so ` splices. Enforced deterministically by `scripts/style_rules.py` and `audit_manuscript_style.py --strict`.
+6. **1-Page Bullet-Free Cover Letters**: Always write cover letters as **4 cohesive prose paragraphs** (~300–350 body words, zero `1. 2. 3.` numbered/bulleted lists) fitting cleanly on **1 single page** with verified journal editor salutation (`Editor-in-Chief` vs `Editors-in-Chief`) and all mandatory disclosures.
+7. **Never Modify Source Originals & Zero Post-Loop Manual Prose Edits**: Always read source manuscripts and journal templates read-only into a fresh dated submission folder. Emit final DOCX prose directly from the converged ≥95 workflow output and verify via `--require-converged <workflow_output.json> --strict` (never hand-edit prose after convergence without re-running the loop).
 
 ---
 
@@ -105,6 +106,7 @@ This workflow runs **identically across Claude Code, OpenAI Codex, and Antigravi
    python3 <skill_dir>/scripts/audit_manuscript_style.py <clean_manuscript.docx> \
        --orig <original_manuscript.docx> \
        --tracked <tracked_manuscript.docx> \
+       --require-converged <adversarial_95_output.json> \
        --strict
    python3 <skill_dir>/scripts/audit_manuscript_style.py <cover_letter.docx> --cover-letter --strict
    ```

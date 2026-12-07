@@ -29,20 +29,20 @@ v2.2 Key Upgrades (3-Axis Multi-Granular Scoring & In-Loop Meaning Anchor):
 import json
 import os
 import re
+import sys
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = Path(__file__).resolve().parent
+SKILL_DIR = SCRIPT_DIR.parent
 DEFAULT_CORPUS = os.environ.get("CSBL_PAPER_CORPUS_DIR", "")
+sys.path.insert(0, str(SCRIPT_DIR))
+import style_rules  # noqa: E402
 
-BANNED_AI_RE = re.compile(
-    r"\b(attained|surpassed|lowered|benchmarked|conferred|underscored|precluded|"
-    r"amortiz\w*|indispensable|albeit|delve|tapestry|paramount|holistic|"
-    r"multifaceted|leveraging|Critically,|Nevertheless,|merit consideration)\b"
-)
+BANNED_AI_RE = style_rules.BANNED_AI_RE
 WE_RE = re.compile(r"\b(we|our|us)\b", re.I)
 NUM_RE = re.compile(r"(?<![A-Za-z_])(?:\d+(?:[.,]\d+)?%?(?:\s*[–-]\s*\d+(?:[.,]\d+)?%?)?)(?![A-Za-z_])")
-CITE_RE = re.compile(r"(\^\{[0-9,\-–]+\}|\[\d+(?:[,\-–]\d+)*\])")
-CALLOUT_RE = re.compile(r"\b((?:Supplementary\s+)?(?:Figs?\.|Figures?|Tables?|Methods|Data)\s*\d+[a-z]?)\b")
+CITE_RE = re.compile(r"(\^\{[0-9,\-–]+\}|\[\d+(?:[,\s–\-]+\d+)*\])")
+CALLOUT_RE = re.compile(r"\b((?:Supplementary\s+)?(?:Figs?\.|Figures?|Tables?|Methods|Text|Data)\s*S?\d+[a-z]?)\b")
 
 JUDGE_3AXIS_SCHEMA = {
     "type": "object",
@@ -221,9 +221,25 @@ def check_fidelity(orig_paras, new_paras, section, abs_min, abs_max, max_exp_pct
 
     if "—" in new_plain:
         errors.append("Contains forbidden em-dash (—).")
-    banned = set(BANNED_AI_RE.findall(new_plain))
+    banned = sorted({m.lower() for m in BANNED_AI_RE.findall(new_plain)})
     if banned:
-        errors.append(f"Contains disallowed AI diction: {sorted(banned)}")
+        errors.append(f"Contains disallowed AI/informal diction: {banned}")
+    poss_hits = style_rules.find_inanimate_possessives(new_plain)
+    if poss_hits:
+        errors.append(
+            "Contains forbidden inanimate possessive(s): "
+            + "; ".join(f"{h['token']} ({h['advice']})" for h in poss_hits)
+        )
+    tele_hits = style_rules.find_telegraphic_slips(new_plain)
+    if tele_hits:
+        errors.append(
+            "Contains telegraphic/clipped phrasing: "
+            + "; ".join(f"{h['rule']}: {h['advice']}" for h in tele_hits)
+        )
+    if style_rules.PROSE_VERSUS_RE.search(new_plain):
+        errors.append("Contains prose 'versus' (use 'compared with' or keep hyphenated 'observed-versus-predicted').")
+    if style_rules.SEMICOLON_CLAUSE_RE.search(new_plain):
+        errors.append("Contains clause-splicing semicolon before conjunctive adverb (split into two sentences).")
     if section in ("methods", "figure_legends", "table_captions"):
         we_hits = WE_RE.findall(new_plain)
         if we_hits:
@@ -247,7 +263,7 @@ def check_fidelity(orig_paras, new_paras, section, abs_min, abs_max, max_exp_pct
     if section == "abstract":
         if not (abs_min <= nw <= abs_max):
             errors.append(f"Abstract word count {nw} outside [{abs_min}, {abs_max}]")
-    elif section in ("introduction", "results", "discussion", "conclusion"):
+    elif section in ("introduction", "methods", "results", "discussion", "conclusion"):
         cap = int(ow * (1.0 + max_exp_pct / 100.0)) + 8
         if nw > cap:
             errors.append(f"Unit expanded too much: {ow}w -> {nw}w (cap {cap}w to protect journal Main Text limit)")
@@ -296,6 +312,7 @@ PASSAGE TO EVALUATE (ORIGINAL immutable scientific anchor vs. CURRENT text):
 
 SCORE ALL 3 AXES INDEPENDENTLY (0-100) FOR THE UNIT AND FOR EACH PARAGRAPH P1..P{len(cur_paras)}:
 1. `sentence_style_score` (0-100): Sentence-level alignment with reference exemplars (cadence, voice, verb repertoire, punctuation, anti-AI diction, parenthetical figure anchoring, panel/stat conventions for legends).
+   - STRICT FORMAL ACADEMIC ENGLISH: Flag ANY inanimate possessive (`'s`/`’s` such as `compound's`, `model's`, `endpoint's`; require `the X of Y`, eponyms like `Student's` only), ANY telegraphic/clipped compression shorthand (`~15%`, prose `>3,000`, `(0.3671 rat; 0.3850 mouse)`, `[MLP]` inside parentheses, bare `from-scratch` missing a determiner, casual `, so ` splices), and ANY informal/sports verbs (`trailed`, `trailing`, `pinpoint`, `roughly`, `outpaced`, `bolstered`, `showcased`).
    - CLEAN-ENGLISH GUARD: NEVER penalize clean native grammar and NEVER request L2 article drops or typos.
 2. `paragraph_cohesion_score` (0-100): INTRA-PARAGRAPH sentence-to-sentence flow, logical progression (opener -> evidence -> contrast -> takeaway), transition naturalness, and pronoun/antecedent clarity (e.g., ensure modifying one sentence does not break flow with its neighbors or create ambiguous antecedents like 'the classifier' right after 'classifier guidance').
 3. `meaning_preservation_score` (0-100): Exact scientific meaning & intra-paragraph logical-scope fidelity of CURRENT compared with ORIGINAL (and SOURCE_KOREAN if provided). Penalize ANY factual drift, scope narrowing/widening, lost methodological qualifier (e.g., 'frozen', 'Without distance control', 'point estimates'), altered hedge strength, shifted Fig./Table/citation scope, or conflated models/classifiers. (If CURRENT == ORIGINAL and no Korean source differs, meaning_preservation_score = 100.)
@@ -377,7 +394,7 @@ HARD CONSTRAINTS (NON-NEGOTIABLE):
 2. PARAGRAPH-SCOPE LOCK (CRITICAL): NEVER edit a sentence in isolation AND NEVER shuffle propositions across paragraph boundaries—each paragraph P_i MUST preserve the exact thematic scope and role of ORIGINAL P_i while ensuring smooth inter-sentence transitions and unambiguous pronouns/antecedents within P_i.
 3. Fix ALL `meaning_drift_issues` first by restoring exact ORIGINAL qualifiers, caveats, comparison scopes, and Fig./Table/citation anchors.
 4. Preserve every number, citation markup (`^{{...}}` / `[...]`), inline `*italic*`/`**bold**`/`_{{sub}}`, and Fig./Table/Supplementary callout.
-5. CLEAN-ENGLISH GUARD: Write flawless academic English—never imitate L2 article drops or typos. Zero em-dashes (`—`), zero banned AI diction.
+5. CLEAN-ENGLISH GUARD: Write flawless formal academic English—never imitate L2 article drops or typos. ZERO em-dashes (`—`), ZERO inanimate possessives (`'s`/`’s` -> `the X of Y`; eponyms only), ZERO telegraphic compression shorthands (`~N`, prose `>N`, `(0.xx rat; ...)`, `[ACR]` in parens, casual `, so `), ZERO clause-splicing semicolons, ZERO prose `versus`, and ZERO banned AI/informal diction (`Critically,`, `Nevertheless,`, `trailed`, `trailing`, `pinpoint`, `roughly`, etc.).
 6. For `methods`, `figure_legends`, and `table_captions`: ZERO first-person pronouns (`we`, `our`, `us`).
 7. {word_rule}"""
             r_res = await agent(rev_prompt, schema=REVISER_SCHEMA, role=f"3-Axis Reviser {uid} R{rnd}.{attempt+1}")

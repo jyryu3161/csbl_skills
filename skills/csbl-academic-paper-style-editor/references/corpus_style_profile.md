@@ -40,7 +40,7 @@ Even within the same KAIST/Korea Univ. research lineage, computational/ML manusc
 
 ---
 
-## 3. Five Defining Signatures of This Writing Style
+## 3. Six Defining Signatures of This Writing Style
 
 1. **Zero Em-Dashes (`—`) in Author Prose**
    - Em-dashes occur at **0.00–0.11 per 1,000 words** across all 8 sections (virtually exclusively inside cited reference titles or table N/A cells).
@@ -64,6 +64,10 @@ Even within the same KAIST/Korea Univ. research lineage, computational/ML manusc
    - Put scientific findings in the grammatical subject and anchor visual evidence parenthetically:
      - **Preferred**: `The one-hot SVM achieved the highest MCC (0.8660; Table 1).`
      - **Avoid**: `Table 1 shows that the one-hot SVM achieved...` (<0.2% of corpus callouts).
+
+6. **Zero Inanimate Possessives (`'s`) & Full Formal English Under Word Limits**
+   - Across 423,566 cleaned words of the reference corpus, `'s` appears at only **0.20 per 1,000 words** and is restricted almost exclusively to named eponyms (`Student's t-test`, `Young's modulus`, `Dulbecco's`) and `manufacturer's`.
+   - Always rewrite inanimate `'s` (`A compound's profile`, `each endpoint's space`) as formal `of`-phrases (`The profile of a compound`, `the space of each endpoint`), and never trade grammatical completeness (`~15%`, prose `>3,000`, dropped articles) to hit a journal word budget.
 
 ---
 

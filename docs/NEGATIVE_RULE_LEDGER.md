@@ -7,6 +7,7 @@ Used by `scripts/refine_loop.py` (**EGM Stateless Goldfish Triage**), `csbl-gold
 2. **No Hedge Distortion**: NEVER artificially weaken or strengthen the original author's scientific claims beyond faithful high-impact journal English equivalence.
 3. **Preserve Paired Anti-AI Copyedit Rules**: Empirically verified (`Exp 2`, `+0.83 pts` Peer-2): keep explicit `banned → replacement` pairs (`attained → achieved`, `surpassed → exceeded`, etc.) in `csbl-academic-paper-style-editor` rather than removing banned lists.
 4. **No Fabricated Data**: NEVER invent missing *p*-values, units, sample sizes, or baselines to satisfy a reviewer comment.
+5. **Preserve Eponymous `'s` While Banning Inanimate `'s`**: Do NOT flag named scientific eponyms (`Student's t-test`, `Dulbecco's`, `Akaike's criterion`) or `manufacturer's`; DO flag inanimate possessives (`compound's`, `model's`, `endpoint's`) as hard errors requiring `of`-phrase rewrites (`scripts/style_rules.py`).
 
 ## 2. Figures, Reports & Decks Rules
 5. **16:9 Widescreen Default (`csbl-proposal-figures`)**: `2240 × 1260 px` (379 dpi @ 150 mm) is intentional for dual reuse in A4 proposals and 16:9 selection decks. Do not flag as non-A4.

@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """
-Automated stylometric, IMRaD-gate, number-preservation, and DOCX Track Changes auditor
-for the csbl-academic-paper-style-editor skill.
+Automated stylometric, IMRaD-gate, number-preservation, converged-workflow lock,
+and DOCX Track Changes auditor for the csbl-academic-paper-style-editor skill.
 
 Usage:
   python3 audit_manuscript_style.py <manuscript.docx|md|txt>
       [--orig <original.docx|md|txt>]
+      [--extra <table_or_supp.docx> ...]
       [--tracked <tracked.docx>]
+      [--require-converged <adversarial_95_output.json>]
       [--cover-letter]
       [--max-sent 45]
       [--strict]
 """
 
 import argparse
+import json
 import re
 import statistics
 import sys
@@ -20,32 +23,11 @@ import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import style_rules  # noqa: E402
+
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 W = f"{{{W_NS}}}"
-
-AI_REPLACEMENTS = [
-    ("em_dash", r"—", "Replace with commas, parentheses, relative clause, or split sentence"),
-    ("versus_prose", r"(?<!-)\bversus\b(?!-)", "Use 'compared with' or 'and ..., respectively' (keep 'observed-versus-predicted')"),
-    ("attained", r"\battained\b", "Use 'achieved', 'reached', or 'showed'"),
-    ("surpassed", r"\bsurpassed\b", "Use 'exceeded' or 'outperformed'"),
-    ("lowered", r"\blowered\b", "Use 'reduced' or 'decreased'"),
-    ("benchmarked", r"\bbenchmarked\b", "Use 'compared' or 'evaluated'"),
-    ("conferred", r"\bconferred\b", "Use 'provided' or 'yielded'"),
-    ("underscored", r"\bunderscored\b", "Use 'revealed', 'highlighted', or 'indicated'"),
-    ("precluded", r"\bprecluded\b", "Use 'prevented' or 'was not possible'"),
-    ("amortizing", r"\bamortiz\w*\b", "Use 'reducing the need to repeat'"),
-    ("indispensable", r"\bindispensable\b", "Use 'necessary' or 'essential'"),
-    ("albeit", r"\balbeit\b", "Use 'although'"),
-    ("Critically,", r"\bCritically,", "Use 'Notably,'"),
-    ("Nevertheless,", r"\bNevertheless,", "Use 'However,'"),
-    ("merit_consideration", r"\bmerit(?:s)?\s+consideration\b", "Use 'of this study should be noted'"),
-    ("delve", r"\bdelve[sd]?\b", "Use 'examine' or 'investigate'"),
-    ("tapestry", r"\btapestry\b", "Remove or use concrete noun"),
-    ("paramount", r"\bparamount\b", "Use 'important' or 'key'"),
-    ("holistic", r"\bholistic\b", "Use 'comprehensive' or 'integrated'"),
-    ("leveraging", r"\bleveraging\b", "Use 'using'"),
-    ("micro_U00B5", "\u00b5", "Normalize U+00B5 micro sign to U+03BC Greek mu (μ)"),
-]
 
 SECTION_PATTERNS = [
     ("abstract", re.compile(r"^(?:#+\s*)?abstract\b", re.I)),
@@ -61,13 +43,21 @@ SECTION_PATTERNS = [
 ]
 
 
+def strip_markup(text: str) -> str:
+    t = re.sub(r"\*\*\*([^*]+)\*\*\*", r"\1", text)
+    t = re.sub(r"\*\*([^*]+)\*\*", r"\1", t)
+    t = re.sub(r"\*([^*]+)\*", r"\1", t)
+    t = re.sub(r"\^\{([^}]+)\}", r"\1", t)
+    t = re.sub(r"_\{([^}]+)\}", r"\1", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def read_docx_paragraphs(path: Path, accept_tracked: bool = False):
     """Extract paragraph strings from DOCX; optionally simulate Word Accept-All."""
     with zipfile.ZipFile(path, "r") as z:
         root = ET.fromstring(z.read("word/document.xml"))
     paras = []
     for p in root.iter(f"{W}p"):
-        # Skip deleted paragraph marks when accepting tracked changes
         if accept_tracked:
             ppr = p.find(f"{W}pPr")
             if ppr is not None:
@@ -75,6 +65,7 @@ def read_docx_paragraphs(path: Path, accept_tracked: bool = False):
                 if rpr is not None and rpr.find(f"{W}del") is not None:
                     continue
             parts = []
+
             def walk(el):
                 tag = el.tag
                 if tag == f"{W}del" or tag == f"{W}delText":
@@ -83,6 +74,7 @@ def read_docx_paragraphs(path: Path, accept_tracked: bool = False):
                     parts.append(el.text)
                 for ch in el:
                     walk(ch)
+
             walk(p)
             txt = "".join(parts).strip()
         else:
@@ -97,7 +89,6 @@ def read_text_paragraphs(path: Path):
     if ext == ".docx":
         return read_docx_paragraphs(path, accept_tracked=False)
     raw = path.read_text(encoding="utf-8", errors="ignore")
-    # Remove markdown fenced code blocks and tables
     raw = re.sub(r"```.*?```", "", raw, flags=re.S)
     blocks = [b.strip() for b in re.split(r"\n\s*\n", raw) if b.strip()]
     out = []
@@ -129,7 +120,6 @@ def classify_sections(paras):
         if re.match(r"^(?:#+\s*)?keywords?\s*:", p, re.I):
             buckets["keywords"].append(p)
             continue
-        # Heading heuristic: short line matching a known top-level section
         if len(p.split()) <= 6:
             matched = None
             for name, pat in SECTION_PATTERNS:
@@ -139,7 +129,6 @@ def classify_sections(paras):
             if matched:
                 cur = matched
                 continue
-        # Strip standalone N/A table cells ("—")
         if p == "—":
             continue
         buckets[cur].append(p)
@@ -147,22 +136,18 @@ def classify_sections(paras):
 
 
 def split_sentences(text):
-    # Protect common abbreviations before splitting
     safe = re.sub(r"\b(et al|Fig|Figs|Eq|Eqs|Dr|Prof|No|nos|vs|e\.g|i\.e|v\d)\.", r"\1<DOT>", text)
     raw = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\(])", safe)
     return [s.replace("<DOT>", ".").strip() for s in raw if len(s.split()) >= 4]
 
 
 def extract_numbers(text):
-    # Remove citation brackets and 4-digit publication years
-    s = re.sub(r"\[[\d,\s–\-]+\]", "", text)
-    s = re.sub(r"\([^)]*(?:19|20)\d\d[a-z]?[^)]*\)", "", s)
-    s = re.sub(r"\b(?:19|20)\d\d[a-z]?\b", "", s)
-    return set(re.findall(r"\b\d+(?:,\d+)*(?:\.\d+)?%?\b", s))
+    return style_rules.extract_data_numbers(text)
 
 
 def audit_docx_track_changes(clean_path: Path, tracked_path: Path):
     issues = []
+
     def inspect(p: Path):
         with zipfile.ZipFile(p) as z:
             doc = ET.fromstring(z.read("word/document.xml"))
@@ -201,17 +186,56 @@ def audit_docx_track_changes(clean_path: Path, tracked_path: Path):
     return issues
 
 
+def audit_converged_lock(target_paras: list[str], extra_paths: list[Path], converged_json: Path) -> list[str]:
+    """Verify ZERO post-loop manual edits: every converged workflow paragraph matches the emitted output."""
+    issues = []
+    data = json.loads(converged_json.read_text(encoding="utf-8"))
+    units = data.get("units", [])
+    if not units:
+        return [f"--require-converged: no units found in {converged_json}"]
+
+    all_doc_paras = {re.sub(r"\s+", " ", p).strip() for p in target_paras}
+    for ex in extra_paths:
+        for p in read_text_paragraphs(ex):
+            all_doc_paras.add(re.sub(r"\s+", " ", p).strip())
+
+    print("\n=== CONVERGED WORKFLOW LOCK (ZERO POST-LOOP MANUAL EDITS) ===")
+    mismatches = 0
+    unpassed = 0
+    for u in units:
+        uid = u.get("id", "unknown")
+        if not u.get("passed", False):
+            unpassed += 1
+            issues.append(
+                f"Converged lock failed: unit '{uid}' did NOT pass >=target gate "
+                f"(scores={u.get('best_scores')}, issues={u.get('best_total_issues')}). Re-run adversarial_95_workflow.py."
+            )
+        for pi, fp in enumerate(u.get("final_paragraphs", []), 1):
+            norm = strip_markup(fp)
+            if norm not in all_doc_paras:
+                mismatches += 1
+                issues.append(
+                    f"Post-loop manual edit detected: {uid} P{pi} does not match emitted output verbatim: '{norm[:90]}...'. "
+                    "Re-run adversarial_95_workflow.py instead of editing prose after convergence."
+                )
+    if unpassed == 0 and mismatches == 0:
+        print(f"  [LOCK VERIFIED] All {len(units)} converged units passed >=target and match emitted output verbatim!")
+    return issues
+
+
 def main():
     ap = argparse.ArgumentParser(description="Audit manuscript against empirical top-journal reference style.")
     ap.add_argument("target", type=Path, help="Revised manuscript or cover letter (.docx, .md, or .txt)")
     ap.add_argument("--orig", type=Path, default=None, help="Original manuscript for global number-preservation check")
-    ap.add_argument("--extra", type=Path, nargs="*", default=[], help="Additional split files (tables/supp) to include in number-preservation check")
+    ap.add_argument("--extra", type=Path, nargs="*", default=[], help="Additional split files (tables/supp) to include in number-preservation and converged-lock checks")
     ap.add_argument("--tracked", type=Path, default=None, help="Tracked DOCX paired with clean DOCX target")
+    ap.add_argument("--require-converged", type=Path, default=None, help="JSON output from adversarial_95_workflow.py to prove zero post-loop manual edits")
     ap.add_argument("--cover-letter", action="store_true", help="Apply 1-page prose Cover Letter checks")
     ap.add_argument("--max-sent", type=int, default=45, help="Flag sentences exceeding this word count (default: 45)")
     ap.add_argument("--strict", action="store_true", help="Exit with code 1 if any hard-gate error is found")
     args = ap.parse_args()
 
+    is_docx = args.target.suffix.lower() == ".docx"
     paras = read_text_paragraphs(args.target)
     hard_errors = []
     warnings = []
@@ -237,7 +261,6 @@ def main():
         print(f"  {'Section':14s} | {'Paras':>5s} | {'Words':>5s} | {'Mean':>5s} | {'Med':>5s} | {'Max':>4s} | {'Em':>3s} | {'Semi':>4s} | {'We%':>5s} | {'(Fig):Subj':>10s}")
         print("  " + "-" * 86)
         prose_keys = ["abstract", "intro", "methods", "results", "discussion", "conclusion", "keypoints"]
-        # Fallback if unstructured document (no standard IMRaD headings)
         if sum(len(buckets[k]) for k in prose_keys) == 0:
             prose_blocks = {"body": paras}
             prose_keys = ["body"]
@@ -265,7 +288,6 @@ def main():
             if k == "methods" and we_pct > 10.0:
                 warnings.append(f"Methods uses first-person we/our in {we_pct:.1f}% of sentences (corpus benchmark: <2%)")
             if k == "intro":
-                # Check for >1 "Here, we" / "In this study" closing paragraph or result-leak patterns
                 pivot_paras = [
                     i + 1
                     for i, p in enumerate(plist)
@@ -275,19 +297,19 @@ def main():
                     warnings.append(f"Introduction has {len(pivot_paras)} study-pivot/summary paragraphs (paras {pivot_paras}); keep ONLY the final paragraph")
                 elif pivot_paras and pivot_paras[0] != len(plist):
                     warnings.append(f"Introduction study-pivot appears at para {pivot_paras[0]} of {len(plist)} (should be the final paragraph only)")
-                # Check for numeric result leaks in Intro
                 for i, p in enumerate(plist, 1):
                     if re.search(r"\b(?:achieved|reached|outperformed|reduced\s+\w+\s+to|R²\s*=|AUC\s*=|p\s*[<≤=])\b", p):
                         warnings.append(f"Possible result leak in Intro P{i}: {p[:110]}...")
 
-    # Scan all prose blocks for AI diction, clause-splicing colons, and >max-sent sentences
-    print("\n=== DICTION, PUNCTUATION & LONG-SENTENCE DIAGNOSTICS ===")
+    # Scan all prose blocks using Single Source of Truth (style_rules.py)
+    print("\n=== DICTION, POSSESSIVE, TELEGRAPHIC, MARKUP & PUNCTUATION DIAGNOSTICS ===")
     diction_hits = 0
     long_sents = []
     colon_splices = []
     for sec, plist in prose_blocks.items():
         for pi, p in enumerate(plist, 1):
-            for name, pat, advice in AI_REPLACEMENTS:
+            # 1. Anti-AI / informal diction & em-dash / micro-sign
+            for name, pat, advice, is_hard in style_rules.AI_WORD_REPLACEMENTS:
                 for m in re.finditer(pat, p):
                     ctx = p[max(0, m.start() - 25) : min(len(p), m.end() + 25)]
                     if name == "versus_prose" and "observed versus predicted" in ctx.lower():
@@ -295,22 +317,57 @@ def main():
                     diction_hits += 1
                     msg = f"[{sec} P{pi}] {name}: '...{ctx}...' -> {advice}"
                     print("  [FLAG]", msg)
-                    if name in ("em_dash", "micro_U00B5"):
+                    if is_hard:
                         hard_errors.append(msg)
                     else:
                         warnings.append(msg)
-            # Explanatory independent-clause colons (heuristic: ': because/this/each/these/it/the/they')
+
+            # 2. Inanimate possessives ('s / ’s) — HARD ERROR
+            for hit in style_rules.find_inanimate_possessives(p):
+                diction_hits += 1
+                msg = f"[{sec} P{pi}] inanimate_possessive ({hit['token']}): '...{hit['context']}...' -> {hit['advice']}"
+                print("  [FLAG]", msg)
+                hard_errors.append(msg)
+
+            # 3. Telegraphic / clipped compression slips
+            for hit in style_rules.find_telegraphic_slips(p):
+                diction_hits += 1
+                msg = f"[{sec} P{pi}] {hit['rule']} ({hit['token']}): '...{hit['context']}...' -> {hit['advice']}"
+                print("  [FLAG]", msg)
+                if hit["hard"]:
+                    hard_errors.append(msg)
+                else:
+                    warnings.append(msg)
+
+            # 4. Clause-splicing semicolons ('; however,' etc.) — HARD ERROR
+            for m in style_rules.SEMICOLON_CLAUSE_RE.finditer(p):
+                diction_hits += 1
+                ctx = p[max(0, m.start() - 20) : min(len(p), m.end() + 25)]
+                msg = f"[{sec} P{pi}] semicolon_clause: '...{ctx}...' -> Split into two sentences instead of splicing with semicolon."
+                print("  [FLAG]", msg)
+                hard_errors.append(msg)
+
+            # 5. Leaked inline markdown markup in rendered DOCX — HARD ERROR
+            if is_docx:
+                for hit in style_rules.find_docx_stray_markup(p):
+                    diction_hits += 1
+                    msg = f"[{sec} P{pi}] docx_stray_markup ({hit['token']}): '...{hit['context']}...' -> {hit['advice']}"
+                    print("  [FLAG]", msg)
+                    hard_errors.append(msg)
+
+            # 6. Explanatory independent-clause colons
             for m in re.finditer(r":\s+(?:because|this|these|those|each|it|they|however|whereas)\b", p):
                 ctx = p[max(0, m.start() - 25) : min(len(p), m.end() + 30)]
                 colon_splices.append(f"[{sec} P{pi}] Explanatory colon: '...{ctx}...'")
-            # Long sentences
+
+            # 7. Long sentences
             for s in split_sentences(p):
                 sw = len(s.split())
                 if sw > args.max_sent:
                     long_sents.append((sec, pi, sw, s[:110]))
 
     if diction_hits == 0:
-        print("  [OK] 0 em-dashes and 0 disallowed AI-diction hits!")
+        print("  [OK] 0 em-dashes, 0 inanimate possessives, 0 telegraphic slips, 0 stray DOCX markup, and 0 disallowed AI/informal hits!")
     if colon_splices:
         print(f"  [WARN] {len(colon_splices)} possible independent-clause explanatory colon(s):")
         for c in colon_splices[:10]:
@@ -348,6 +405,10 @@ def main():
             hard_errors.append("--tracked requires both target and --tracked to be .docx files")
         else:
             hard_errors.extend(audit_docx_track_changes(args.target, args.tracked))
+
+    # Converged workflow lock check (prevents post-loop manual edits)
+    if args.require_converged:
+        hard_errors.extend(audit_converged_lock(paras, args.extra, args.require_converged))
 
     print("\n=== AUDIT SUMMARY ===")
     print(f"  Hard errors: {len(hard_errors)} | Warnings: {len(warnings)}")

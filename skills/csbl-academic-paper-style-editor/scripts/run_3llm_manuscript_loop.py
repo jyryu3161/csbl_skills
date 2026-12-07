@@ -58,10 +58,12 @@ Output Files (MUST write inside `{out_dir}`):
 
 NON-NEGOTIABLE GATES (self-audit BEFORE finishing):
 1. ZERO em-dashes (`—`). Use en-dashes (`–`) ONLY for numeric ranges and compound modifiers.
-2. ZERO banned AI diction (`attained`, `surpassed`, `lowered`, `benchmarked`, `conferred`, `underscored`, `precluded`, `amortizing`, `indispensable`, `albeit`, `Critically,`, `Nevertheless,`, `delve`, `tapestry`, `paramount`, `holistic`, `leveraging`, prose `versus`).
-3. Parenthetical callouts (`(Fig. 1)`, `(Table 1)`) — NEVER `Fig. 1 shows...` or `Table 1 demonstrates...`.
-4. Strict voice discipline: Methods = past passive (`we/our/us` = 0%), Figure Legends & Table Captions = 0% `we/our/us` with explicit n/error-bar/stat definitions, Introduction = zero leaked results (1 closing `Here, we...` / `In this study, we...` design paragraph only).
-5. Run `python3 {AUDIT_SCRIPT} {out_md} --strict` and fix EVERY single hard error and warning before exiting!
+2. ZERO inanimate possessives (`'s` / `’s` such as `compound's`, `model's`, `endpoint's` -> always write `the X of Y`; keep `'s` solely for named eponyms such as `Student's t-test` and `manufacturer's`).
+3. ZERO telegraphic/clipped compression slips (`~15%` -> `approximately 15%`, prose `>3,000` -> `more than 3,000`, `(0.37 rat; 0.39 mouse)` -> `(0.37 in rats and 0.39 in mice)`, `[ACR]` inside parens, dropped articles before singular `from-scratch ...`, casual `, so ` splices).
+4. ZERO banned AI or informal diction (`attained`, `surpassed`, `lowered`, `benchmarked`, `conferred`, `underscored`, `precluded`, `amortizing`, `indispensable`, `albeit`, `Critically,`, `Nevertheless,`, `delve`, `tapestry`, `paramount`, `holistic`, `leveraging`, `trailed`, `trailing`, `pinpoint`, `roughly`, prose `versus`).
+5. Parenthetical callouts (`(Fig. 1)`, `(Table 1)`) — NEVER `Fig. 1 shows...` or `Table 1 demonstrates...`.
+6. Strict voice discipline: Methods = past passive (`we/our/us` = 0%), Figure Legends & Table Captions = 0% `we/our/us` with explicit n/error-bar/stat definitions, Introduction = zero leaked results (1 closing `Here, we...` / `In this study, we...` design paragraph only).
+7. Run `python3 {AUDIT_SCRIPT} {out_md} --strict` and fix EVERY single hard error and warning before exiting! Never edit prose manually after the final audit without re-running `--strict`.
 """
 
 

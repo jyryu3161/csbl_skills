@@ -65,7 +65,7 @@ For each unit `u` (max `R = 5–6` rounds):
    - Enforces a **per-unit word-expansion ceiling** (e.g., `+6%` max over baseline for Main Text units; exact `[min_w, max_w]` for Abstract).
 4. **Deterministic Fidelity Gate** (Python, zero-LLM, instant):
    - Exact preservation of all numerical tokens, citations (`^{1}` / `[1]`), Figure/Table/Supplementary callouts.
-   - 0 em-dashes (`—`), 0 banned AI tokens (`attained`, `surpassed`, `lowered`, `benchmarked`, `conferred`, `underscored`, `albeit`, `Critically,`, `Nevertheless,`, `leveraging`, `delve`, `paramount`, `holistic`).
+   - 0 em-dashes (`—`), 0 inanimate possessives (`'s`/`’s` except named eponyms), 0 telegraphic/clipped compression slips (`~N`, prose `>N`, `(0.xx rat; ...)`, `[ACR]` in parens, casual `, so `), 0 prose `versus`, 0 clause-splicing semicolons, 0 banned AI or informal tokens (`attained`, `surpassed`, `lowered`, `benchmarked`, `conferred`, `underscored`, `albeit`, `Critically,`, `Nevertheless,`, `leveraging`, `delve`, `paramount`, `holistic`, `trailed`, `trailing`, `pinpoint`, `roughly`, `outpaced`, `bolstered`, `showcased`) — all enforced from the Single Source of Truth `scripts/style_rules.py`.
    - Methods, Figure Legends, and Table Captions: `we/our` = `0%`.
    - Abstract within exact journal limits; unit word count within per-unit ceiling.
    - Any violation rejects the edit and retries automatically (up to 2 retries per round).
@@ -81,4 +81,5 @@ Automated multi-round style loops can pass deterministic number/citation gates w
 Therefore, **immediately after the ≥95 loop completes**, ALWAYS execute:
 1. **Cross-Unit Journal Word-Budget Check**: verify exact Abstract words and total Main Text words (`Introduction + Results + Discussion + Conclusion`) against the target journal ceiling.
 2. **Sequential Reference & Callout Check**: verify `1..N` citations, `Fig. 1..K`, `Table 1..M`, `Supplementary Fig./Table/Methods 1..P` remain strictly sequential after any sentence reordering.
-3. **Fresh Semantic-Drift Auditor Subagent**: compare `BEFORE` vs `AFTER` paragraph-by-paragraph across all units strictly for factual accuracy, methodological caveats, model attribution, and logical claims—flagging any subtle meaning shift for manual correction before building final Clean/Tracked DOCX deliverables.
+3. **Fresh Semantic-Drift Auditor Subagent**: compare `BEFORE` vs `AFTER` paragraph-by-paragraph across all units strictly for factual accuracy, methodological caveats, model attribution, and logical claims—routing any required correction back through the workflow rather than hand-editing prose post-loop.
+4. **Zero Post-Loop Manual Edits (`--require-converged` Lock)**: Emit final DOCX deliverables directly from the converged `output.json` and run `audit_manuscript_style.py <clean.docx> --require-converged <output.json> --strict`, which deterministically fails if any unit did not pass `>=95` or if any emitted paragraph was manually edited after convergence.

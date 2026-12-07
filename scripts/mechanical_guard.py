@@ -12,7 +12,15 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
+
+_PAPER_SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "csbl-academic-paper-style-editor" / "scripts"
+if _PAPER_SCRIPTS.is_dir():
+    sys.path.insert(0, str(_PAPER_SCRIPTS))
+    import style_rules as _style_rules
+else:
+    _style_rules = None
 
 # Strictly safe, meaning-preserving mechanical replacements (never alters numbers, citations, or claims)
 SAFE_REPLACEMENTS: list[tuple[str, re.Pattern, str]] = [
@@ -32,7 +40,7 @@ SAFE_REPLACEMENTS: list[tuple[str, re.Pattern, str]] = [
 FLAG_ONLY_PATTERNS: list[tuple[str, re.Pattern]] = [
     ("em_dash_residual", re.compile(r"—")),
     ("ko_ai_cliche", re.compile(r"(혁신적|획기적|패러다임 전환|극대화|압도적|선도적)")),
-    ("en_ai_verb", re.compile(r"\b(attained|surpassed|lowered|benchmarked|conferred|underscored|precluded|delve|tapestry|paramount|holistic|multifaceted)\b")),
+    ("en_ai_verb", re.compile(r"\b(attained|surpassed|lowered|benchmarked|conferred|underscored|precluded|delve|tapestry|paramount|holistic|multifaceted|trailed|trailing|pinpoint|roughly|outpaced|bolstered|showcased)\b")),
 ]
 
 TEXT_EXTS = {".md", ".txt", ".html", ".svg"}
@@ -53,6 +61,21 @@ def guard_text(text: str, apply_fixes: bool = True) -> tuple[str, dict]:
         hits = pat.findall(target_for_scan)
         if hits:
             residual.append({"rule": name, "count": len(hits), "samples": list(dict.fromkeys(hits))[:5]})
+    if _style_rules is not None:
+        poss = _style_rules.find_inanimate_possessives(target_for_scan)
+        if poss:
+            residual.append({
+                "rule": "inanimate_possessive",
+                "count": len(poss),
+                "samples": list(dict.fromkeys(h["token"] for h in poss))[:5],
+            })
+        tele = _style_rules.find_telegraphic_slips(target_for_scan, hard_only=True)
+        if tele:
+            residual.append({
+                "rule": "telegraphic_slip",
+                "count": len(tele),
+                "samples": list(dict.fromkeys(f"{h['rule']}:{h['token']}" for h in tele))[:5],
+            })
     return fixed, {"applied": applied, "residual_flags": residual}
 
 

@@ -55,6 +55,9 @@ Replace these high-register LLM/AI-default tokens (0–4 occurrences per 187,584
 | `merit consideration` | **0** | `of this study should be noted` |
 | `paradigm` *(generic)* | 1 | `strategy`, `approach`, `framework` |
 | `leveraging` / `delve` / `tapestry` / `paramount` / `holistic` / `multifaceted` | **0–1** | `using`, `examine`/`investigate`, `important`/`key`, `comprehensive`, `diverse` |
+| Inanimate possessive `'s` (`compound's`, `model's`, `endpoint's`, `subset's`) | **0.20/1k** *(eponyms only)* | Prepositional `of`-phrase (`the PK profile of a compound`, `the mean weight of Mol-Desc`, `the transformed space of each endpoint`) |
+| Telegraphic compression (`~15%`, prose `>3,000`, `(0.37 rat; 0.39 mouse)`, `[ACR]` in parens, `, so `) | **~0** | Full formal English (`approximately 15%`, `more than 3,000`, `(0.37 in rats and 0.39 in mice)`, `(ACR)`, `Therefore,`) |
+| Informal/sports verbs (`trailed`, `trailing`, `pinpoint`, `roughly`, `outpaced`, `bolstered`, `showcased`) | **0–1** | `was lower than`/`fell below`, `identify`/`determine`, `approximately`, `exceeded`/`outperformed`, `improved`, `demonstrated` |
 
 ---
 
