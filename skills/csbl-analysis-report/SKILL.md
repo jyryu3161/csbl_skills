@@ -52,6 +52,7 @@ description: >-
 - [ ] 권고표 7열(특히 인과 메커니즘 + 반론/실패모드) 및 부록 A 가정 등록부 완비
 - [ ] 본문·표·Executive Summary 간 수치 100% 일치
 - [ ] 헤드리스 Chrome으로 1440px(데스크톱) 및 420px(모바일) 렌더 확인 — 가로 넘침·표 잘림 0건
+- [ ] `§8 참고문헌(DOI/URL)` 및 본문 인용 문헌 전체가 `csbl ref-check <report_standalone.html> --check-urls`로 실존·서지 일치·철회 여부(`verdict == PASS`, `HIGH = 0`) 검증을 통과했는가?
 - [ ] AI 상투어·em-dash(`—`)·이모지 0건
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)

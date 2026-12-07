@@ -97,3 +97,4 @@ CarveMe / ModelSEED / gapseq 초안 또는 기존 SBML 모델(BiGG 포함)을 �
 - 모든 수치 그림은 **`csbl-nature-plots`** 규격(300–600 dpi PNG + 편집 가능 SVG, 영문 출판 라벨)으로 제작한다.
 - 분석 보고서는 **`csbl-analysis-report`**(Base64 내장 자립형 HTML) 또는 **`csbl-research-report`**(HWPX+PPTX)로 패키징한다.
 - ML 모델이 결합된 경우 종료 전 **`csbl-ml-reproducibility-audit`**로 시드 고정·데이터 누수·환경 고정(`requirements.txt`/`environment.yml`)을 감사한다.
+- 생화학 근거·표적/TF 방향성 검증을 위해 인용한 모든 논문·DOI·PMID·데이터베이스 출처는 **`csbl ref-check <보고서> [--check-urls]`**로 실제 존재 및 서지 일치(`verdict == PASS`, `HIGH = 0`)를 반드시 확인한다.

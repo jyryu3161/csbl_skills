@@ -50,7 +50,7 @@ description: >-
 
 - [ ] `ffprobe` 확인: `1920×1080`, `60 fps`, `yuv420p`, 오디오 `AAC 192k`, 라우드니스 `-18.0 ± 0.5 LUFS`
 - [ ] 핵심 프레임 그리드 PNG 육안 확인: 텍스트 겹침·자막 잘림·빈 화면 0건
-- [ ] 모든 실측 수치 출처 표기 / 가상 예제는 `Illustrative toy model` 표기
+- [ ] 모든 실측 수치 출처 표기 및 인용 논문/DOI(`Data: Author et al., YYYY`)가 `csbl ref-check`로 실존 확인되었으며, 가상 예제는 `Illustrative toy model` 표기 완료
 - [ ] 화면 내 개인정보 0건, 편집용 소스 ZIP + SRT 동봉 완료
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)

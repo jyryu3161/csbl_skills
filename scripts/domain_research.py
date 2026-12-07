@@ -32,7 +32,7 @@ def build_research_prompt(topic: str, out_path: Path, context_txt: str) -> str:
 ## 작성 규칙 (Zero-Hallucination Fact-Sheet)
 1. **출처·연도 필수 병기**: 모든 핵심 수치·벤치마크·가이드라인 번호·법령명 옆에 출처와 연도(예: `FDA Modernization Act 2.0, 2022`, `OECD TG 497, 2021`)를 명시하십시오.
 2. **법령·정책 상태 엄격 구분**: 시행 완료된 법령과 국회 계류 중·초안 단계 제도를 명확히 분리하고, 미시행 법안을 시행된 것처럼 쓰지 마십시오.
-3. **미확인 수치 창작 절대 금지**: 확실하지 않거나 최신 확인이 필요한 수치는 절대 추측하지 말고 `[확인 필요]`로 표시하십시오.
+3. **참고문헌 실존 검증 및 미확인 수치 창작 절대 금지**: 기재하는 모든 논문·DOI·PMID·arXiv·URL은 실제 존재를 반드시 확인(Crossref/PubMed/OpenAlex/arXiv 또는 `csbl ref-check`)한 것만 수록하십시오. 확실하지 않거나 기억에 의존한 서지 정보·수치는 절대 추측하지 말고 `[확인 필요]`로 표시하십시오.
 4. **필수 섹션 구성**:
    - `# Verified Domain Fact-Sheet: <주제>` (작성일 포함)
    - `## 1. 핵심 개념 및 용어 표준 (한/영 용어집 표)`

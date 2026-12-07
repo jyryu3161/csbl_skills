@@ -34,7 +34,8 @@ description: >-
 ## 필수 자가 검수 루프 (종료 전 반드시 실행)
 
 1. `python3 <skill_dir>/scripts/check_note_v2.py <output.html>` 실행 → **PASS (error 0, warn 0)** 확인.
-2. Chrome headless로 데스크톱(`1440×1200`)과 모바일(`420×1000`) 스크린샷을 찍어 이미지 읽기 도구로 직접 확인하고, 420px 가로 넘침·SVG 라벨 겹침·초기 상태 깨짐이 있으면 즉시 수정한다.
+2. `#sources` 절 및 본문에 논문·DOI·PMID·외부 참고 URL이 포함된 경우 반드시 `csbl ref-check <output.html> --check-urls`로 실존 여부 및 서지 일치(`verdict == PASS`, `HIGH = 0`)를 검증한다.
+3. Chrome headless로 데스크톱(`1440×1200`)과 모바일(`420×1000`) 스크린샷을 찍어 이미지 읽기 도구로 직접 확인하고, 420px 가로 넘침·SVG 라벨 겹침·초기 상태 깨짐이 있으면 즉시 수정한다.
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
 

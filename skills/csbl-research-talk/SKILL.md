@@ -22,6 +22,7 @@ description: >-
 
 ## v2.0 품질 게이트 (종료 전 필수)
 - ASCII 텍스트 표 0건(반드시 `add_table()`), 모든 슬라이드에 주장형 영문/국문 제목(Assertion Title) + 표본 수·단위·통계 검정 명시.
+- **참고문헌·각주 실존 검증 필수**: 슬라이드 본문·각주·발표자 노트에 인용된 모든 선행 논문(DOI/PMID/저자·연도)은 반드시 `csbl ref-check <talk.pptx>`로 실존 여부와 서지 일치(`verdict == PASS`)를 확인한다.
 - `bash <skill_dir>/scripts/render_pptx_preview.sh <talk.pptx> <_self_check> 120` 실행 후 모든 슬라이드 PNG를 직접 열어 표지 넘침·텍스트 겹침·그림 가독성 확인 후 0결함일 때만 종료한다.
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)

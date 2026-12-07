@@ -3,7 +3,7 @@
 > **Commercial-Grade Cross-LLM Research, Manuscript, Grant Proposal, Teaching & PI Operating Suite**  
 > Identical, publication-grade output quality across **Antigravity (Gemini)**, **Claude Code**, and **OpenAI Codex**.
 
-![Version](https://img.shields.io/badge/version-2.6.0-1B365D)
+![Version](https://img.shields.io/badge/version-2.7.0-1B365D)
 ![Skills](https://img.shields.io/badge/skills-30%20csbl--*-0072B2)
 ![Compatibility](https://img.shields.io/badge/plugins-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-009E73)
 ![Benchmarks](https://img.shields.io/badge/blind%20judgments-368%20verified-D97706)
@@ -40,7 +40,7 @@ flowchart LR
 ### Six Engineering Pillars (Every One Quantitatively Benchmarked)
 1. **Programmatic Builders Over Freehand Formatting**: Bundled Python kits (`pptx_navy_kit.py`, `hwpx_navy_kit.py`, `figkit.py` + `components.py` + `icons_bio.py` [Exact-Fit v3.2 0 px], `svg_figure_kit.py`, `ng_plot_kit.py`, `lecture_deck_kit.py`, `academic_talk_kit.py`, `ssu-theme-v2.css`) lifted deliverables **+11 to +20 pts** over starter-template filling.
 2. **Frontier Design-Tree Grilling ([docs/PREFLIGHT_PROTOCOL.md](docs/PREFLIGHT_PROTOCOL.md))**: Resolves scope, domain research, single vs 3-LLM Arena mode, round count (`1–3`), and target `Peer-2` score (`90 / 93 / 95+`) using numbered `Q1/Q2 + ➡️` defaults before drafting. Agents look up facts; humans make decisions.
-3. **Deterministic Mechanical Pre-Guard (`csbl guard`, `<1 ms`, zero LLM cost)**: Fixes safe mechanical defects (`µ→μ`, em-dashes, safe AI phrases) before judging (**`+2.0 Auto / +1.75 Peer-2`, reaching `95.50/100`**).
+3. **Deterministic Mechanical Pre-Guard & Live Reference Existence Verifier (`csbl guard` + `csbl ref-check`)**: Zero-LLM `<4 ms` EN+KO mechanical pre-guard fixes safe defects before judging (**`+2.0 Auto / +1.75 Peer-2`, reaching `95.50/100`**), while `csbl ref-check` verifies every cited DOI, PMID, PMCID, arXiv ID, BibTeX, and free-text reference live against **Crossref · PubMed · OpenAlex · DataCite · arXiv**—catching fabricated IDs, DOI metadata hijacking, and retracted papers (never faking a pass when offline).
 4. **Stateless Goldfish Triage + Negative-Rule Ledger ([docs/NEGATIVE_RULE_LEDGER.md](docs/NEGATIVE_RULE_LEDGER.md))**: Fresh-context synthesizer deduplicates 3-judge critiques and classifies `PROPOSE FIX / CONTEST / DECLINE` before patching (**`+2.25 Peer-2` / `+13.50 pt` swing vs raw dump, `3.4×` faster**), backed by **Safe Best-Round Checkpointing & Automatic Rollback**.
 5. **Append-Only JSONL Event Log (`events.jsonl`)**: Single-source-of-truth execution log (`scripts/run_log.py`) delivering instant crash recovery (`--resume`, `0.055 ms`) and What-If branching (`csbl fork`).
 6. **Empirically Optimal Effort & Context Hygiene**: 60-cell / 180-judgment effort tuning proved **`medium` effort peaks all 3 models** (`+1.75 pts` vs `high`, `-32.2%` latency), while manual utility separation cut permanent always-loaded context by **`-41.2%`**.
@@ -253,16 +253,17 @@ csbl distill --run-dir ./work/project_deck_arena/codex --skill csbl-project-deck
 csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mfds_gold_v1 --apply --push
 ```
 
-### Complete `csbl` CLI Reference (16 Commands)
+### Complete `csbl` CLI Reference (17 Commands)
 | Command | Purpose |
 |---|---|
 | `csbl setup [--pip] [--yes] [--dry-run]` | Fresh-machine onboarding (`.env`, 30 skill + 5 command symlinks across 3 tools, `csbl` CLI, `doctor`) |
 | `csbl doctor` | Verifies Python packages, LibreOffice, Poppler, Chrome, `kordoc`, Korean fonts, CLIs, `.env` |
-| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 30 `SKILL.md` frontmatters, 54 Python scripts, EN+KO proof tests, and context budget |
+| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 30 `SKILL.md` frontmatters, 56 Python scripts, 3 proof test suites (EN+KO+Ref), and context budget |
 | `csbl sync [--relink] [--lesson "..." --fix "..."] [--push] [--pull]` | Cross-project skill sync from any directory: symlink/drift audit, PII/secret/blocklist leak guard, lesson patcher, `pull --rebase` & push |
 | `csbl list` | Displays all 30 `csbl-*` skills with version, `[auto]`/`[manual]` mode, and summary |
 | `csbl research --topic "..." --out facts.md` | Compiles a citation-anchored domain & regulatory fact-sheet (`facts.md`) before drafting |
-| `csbl guard <file_or_dir> [--apply] [--parity <en.md>] [--json]` | Zero-LLM `<4 ms` EN+KO mechanical pre-guard (`µ→μ`, em-dash, Korean contractions `됐다→되었다`/`했다→하였다`, redundant phrases, register/heading/dangling-ref lint & KO↔EN parity) |
+| `csbl guard <file_or_dir> [--apply] [--parity <en.md>] [--json]` | Zero-LLM `<4 ms` EN+KO mechanical pre-guard (`µ→μ`, em-dash, Korean contractions `됐다→되었다`/`했다→하였다`, anti-AI-slop v2.1 lint, structural refs & KO↔EN parity) |
+| `csbl ref-check <file_or_dir> [--bib refs.bib] [--check-urls] [--strict] [--report-md ref_audit.md]` | Verifies real existence, author/year/title fidelity (anti-DOI-hijacking), and retraction status of every cited reference across `.md`/`.bib`/`.tex`/`.html`/`.docx`/`.hwpx`/`.pptx` via live Crossref · PubMed · OpenAlex · DataCite · arXiv (exit `2` if offline) |
 | `csbl template-check --template <ref> --output <gen> [--render-dir ./_template_qa]` | Renders BOTH reference template & generated report (`.hwpx`/`.docx`/`.pptx`/`.html`/`.pdf`) to PNG, builds side-by-side comparison sheets (`LEFT: Template \| RIGHT: Output`), and verifies page/margin/font/table/placeholder fidelity |
 | `csbl run --skill ... --mode single\|compare --rounds 1..3 --target 95 [--resume] [--distill]` | Flagship end-to-end orchestrator (Research → Single/3-LLM Arena → Guard → Goldfish Refine → Distill) |
 | `csbl compare --skill ... --kind ... [--effort low\|medium\|high\|xhigh] [--resume]` | Runs any skill identically across Claude · Codex · Gemini with `events.jsonl` resume & blind Peer-2 scoring |
@@ -379,10 +380,10 @@ csbl_skills/
 ├── bin/csbl                 # Unified CLI entrypoint (`~/.local/bin/csbl`)
 ├── commands/                # 5 Claude Code plugin slash commands (`/csbl-skills:csbl-*`)
 ├── skills/                  # 30 `csbl-*` skills (25 auto-invoked + 5 zero-context manual utilities)
-├── scripts/                 # `csbl_cli.py`, `sync_skills.py`, `ko_report_guard.py`, `template_fidelity.py`,
-│                            # `run_3llm_compare.py`, `refine_loop.py`, `benchmark_efforts.py`, `eval_benchmark.py`,
-│                            # `mechanical_guard.py`, `run_log.py`, `distill_template.py`, `evolve_skill.py`,
-│                            # `domain_research.py`, `verify_manifests.py`, `doctor.py`, `image_asset_gen.py`
+├── scripts/                 # `csbl_cli.py`, `verify_references.py`, `sync_skills.py`, `ko_report_guard.py`,
+│                            # `template_fidelity.py`, `run_3llm_compare.py`, `refine_loop.py`, `benchmark_efforts.py`,
+│                            # `eval_benchmark.py`, `mechanical_guard.py`, `run_log.py`, `distill_template.py`,
+│                            # `evolve_skill.py`, `domain_research.py`, `verify_manifests.py`, `doctor.py`, `image_asset_gen.py`
 ├── docs/                    # `PREFLIGHT_PROTOCOL.md`, `NEGATIVE_RULE_LEDGER.md`, `ONBOARDING.md`, `EVOLUTION_GUIDE.md`
 ├── benchmarks/              # Calibrated AI NAMs benchmark topic pack (`T3_ai_nams`) & 7-kind rubrics
 ├── GLOSSARY.md              # Canonical CSBL scientific & harness vocabulary

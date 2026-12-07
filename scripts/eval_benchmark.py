@@ -35,6 +35,7 @@ import env_loader  # noqa: E402
 import render_preview  # noqa: E402
 import audit_plot  # noqa: E402
 import svg_figure_kit  # noqa: E402
+import verify_references  # noqa: E402
 
 CLICHES_KO = ["혁신적", "획기적", "패러다임 전환", "극대화", "압도적", "선도적", "시너지"]
 AI_EN_RE = re.compile(
@@ -308,6 +309,9 @@ def auto_audit(kind: str, run_dir: str, facts_path: str) -> dict:
             checks["imrad_and_strict_audit"] = {"score": sc3, "max": 14, "strict_rc": r.returncode, "subject_fig_hits": subj_fig}
             if not strict_ok:
                 issues.append({"severity": "Med", "msg": f"audit_manuscript_style.py --strict rc={r.returncode}: {audit_out[-300:]}"})
+            ref_st = verify_references.verify_references(Path(run_dir), offline=True, strict=False, max_workers=1)
+            if ref_st["summary"]["high_defects"] > 0:
+                issues.append({"severity": "High", "msg": f"Reference static integrity defects ({ref_st['summary']['high_defects']}): {ref_st['structural_issues'][:2]}"})
         else:
             checks["missing_manuscript"] = {"score": 0, "max": 40}
             issues.append({"severity": "High", "msg": "Missing revised manuscript (.md/.docx)"})
@@ -340,6 +344,9 @@ def auto_audit(kind: str, run_dir: str, facts_path: str) -> dict:
             checks["factual_anchoring"] = {"score": sc4, "max": 10, "hits": hits, "expected": src_nums}
             if src_nums and len(hits) < len(src_nums):
                 issues.append({"severity": "Med", "msg": f"Missing source figures/numbers: {sorted(set(src_nums) - set(hits))}"})
+            ref_st = verify_references.verify_references(Path(run_dir), offline=True, strict=False, max_workers=1)
+            if ref_st["summary"]["high_defects"] > 0:
+                issues.append({"severity": "High", "msg": f"Reference static integrity defects ({ref_st['summary']['high_defects']}): {ref_st['structural_issues'][:2]}"})
         else:
             checks["missing_document"] = {"score": 0, "max": 40}
             issues.append({"severity": "High", "msg": "Missing deliverable .md file"})

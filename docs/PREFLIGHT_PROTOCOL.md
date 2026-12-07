@@ -1,4 +1,4 @@
-# CSBL Pre-Flight Frontier Grilling, Research & Quality Loop Protocol (v2.3)
+# CSBL Pre-Flight Frontier Grilling, Research & Quality Loop Protocol (v2.7)
 
 Every `csbl-*` skill follows this empirically verified 5-stage operating protocol integrating the strongest proven primitives from `mattpocock/skills`, `deepseek-ai/deepseek-harness`, and `google/elephant-goldfish-model`.
 
@@ -27,7 +27,7 @@ Before drafting on an underspecified request, map ambiguity as a **design tree**
 
 ## Stage 1 — Domain Research & Canonical Glossary Locking (`facts.md` + `GLOSSARY.md`)
 
-1. Run `csbl research --topic "..." --out facts.md` (or inspect local CSVs/docs) separating **Verified Metrics**, **Enacted vs. Pending Regulations**, and **`[확인 필요]`** items.
+1. Run `csbl research --topic "..." --out facts.md` (or inspect local CSVs/docs) separating **Verified Metrics**, **Enacted vs. Pending Regulations**, and **`[확인 필요]`** items. Every cited paper, DOI, PMID, arXiv ID, or regulatory URL entered into `facts.md` MUST be verified via live lookup (`csbl ref-check facts.md`).
 2. Consult `GLOSSARY.md` (pure canonical terminology, zero implementation clutter) so terms stay 100% consistent across prose, tables, figures, and slides.
 
 ---
@@ -37,6 +37,7 @@ Before drafting on an underspecified request, map ambiguity as a **design tree**
 1. Execute single-tool OR 3-LLM Arena via `csbl run` / `csbl compare --resume` / `csbl manuscript`. All steps append to an immutable **`events.jsonl`** (`scripts/run_log.py`) supporting zero-cost crash resume and What-If branching (`csbl fork`).
 2. Run **Deterministic Mechanical Pre-Guard** (`csbl guard <dir> --apply`, `<4 ms`, zero LLM cost) before blind judging to clear safe EN+KO mechanical defects (`µ→μ`, em-dash, safe AI phrases, Korean contractions `됐다→되었다`/`했다→하였다`, redundant Korean phrases, and structural reference/register lint).
 3. **Mandatory Reference-Template Fidelity Render Gate**: Whenever the user supplies a reference form/template file (`.hwpx`, `.docx`, `.pptx`, `.html`, `.pdf`), NEVER rebuild a divergent layout from scratch. Preserve the template's page size, margins, fonts, headers/footers, and tables, remove 100% of leftover template placeholders (`작성요령`, `○○○`, `[입력]`), run `csbl template-check --template <ref> --output <gen> --render-dir ./_template_qa`, and visually inspect the rendered side-by-side PNG pages (`LEFT: Template | RIGHT: Output`) before reporting completion (`verdict == PASS`, `HIGH = 0`).
+4. **Mandatory Reference Existence & Citation Integrity Gate (`csbl ref-check`)**: Whenever ANY skill produces, edits, reviews, or cites references, BibTeX entries, DOIs, PMIDs, arXiv IDs, prior-art literature, or reading lists, NEVER rely on model memory. Run `csbl ref-check <file_or_dir> [--bib refs.bib] [--check-urls] --report-md ref_audit.md` against live authoritative databases (Crossref, NCBI PubMed, OpenAlex, DataCite, arXiv) to confirm every reference actually exists, matches its cited author/year/title (blocking DOI hijacking), and is not retracted (`verdict == PASS`, `HIGH = 0`). If `csbl ref-check` returns `INCOMPLETE` (exit code `2`, offline/sandbox), NEVER claim references are verified: re-run with network access or live web lookup, or flag `[참고문헌 실존 미검증]` explicitly.
 
 ---
 

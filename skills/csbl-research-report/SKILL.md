@@ -1,11 +1,11 @@
 ---
 name: csbl-research-report
-version: "2.0"
-updated_at: "2026-12-06"
+version: "2.1"
+updated_at: "2026-12-07"
 description: >-
   연구과제 연차·단계·최종 결과보고서를 모던 네이비 1:1 매칭 HWPX(평서체) + PPTX(개조식) +
-  Nature Genetics 스타일 Python 직접 그래프(300dpi PNG + 편집가능 SVG) + 9열 증빙 성과표로
-  동시 제작하고 자동 감사·시각 검수까지 마치는 CSBL 통합 결과보고 스킬 (v2.0).
+  Nature Genetics 직접 그래프(300dpi PNG + 편집가능 SVG) + 9열 증빙 성과표로 동시 제작하고
+  반-AI-slop·무여백 감사·시각 검수까지 마치는 CSBL 통합 결과보고 스킬 (v2.1).
 ---
 
 # CSBL Research Report v2.0 (HWPX + PPTX + Nature Genetics Direct Plots)
@@ -19,10 +19,10 @@ description: >-
 3. **Nature Genetics 직접 그래프 필수 (`ng_plot_kit.py`)**:
    - 모든 데이터 그래프는 원자료 CSV/JSON에서 Python matplotlib으로 직접 계산·작도한다(AI 이미지 생성 금지).
    - `apply_ng_style()` 적용, 4패널(`a, b, c, d`) 또는 2~3패널 구성, 상·우 스파인 제거, Okabe-Ito 색맹안전 팔레트, 표본 수 `n`·*P*값·*R*²·오차막대 명시, 범례는 막대/데이터와 겹치지 않는 여백 배치, TeX 수식 위첨자(`$\mathrm{...}$`) 사용(글리프 경고 0), **300 dpi PNG + `svg.fonttype='none'` 편집가능 SVG 동시 저장**.
-4. **매체별 문체 분리 & 탈-AI**:
+4. **매체별 문체 분리 & 탈-AI (`csbl-korean-writing-style` v2.1 준수)**:
    - **HWPX**: 문서 전체를 학술 평서체(`~이다 / ~한다 / ~하였다`)로 통일 (`~임/~함` 혼용 0건).
    - **PPTX**: 한 줄 결론형 헤드메시지 + 간결한 개조식(`~임 / ~함`).
-   - 공통 금지: `혁신적`, `획기적`, `극대화`, `압도적`, `선도적`, `패러다임 전환`, em-dash(`—`).
+   - **반-AI-slop 차단**: 상투어(`혁신적·획기적·극대화·압도적·선도적·패러다임 전환·고도화 체계·허브 역할`)와 em-dash(`—`) 0건, 한 문단 3연속 동일 어미(`~도록 ...하였다`) 분산, 180자 3중 괄호 장문 분할, 비관용 압축 조어(`미마운트·비상속·무변경·비인덱스·선제 설정`)·이중 피동·산문 `×` 식·연월 마침표 불일치(`YYYY.M.` 통일)·본문↔도식 용어/사실 이탈 0건.
 5. **조판 안전 규칙 (v2.0 패치 내장)**:
    - 표지 제목은 2줄 이내 권장(3줄 시 자동 축소되나 24자/줄 이내 유지), 하단 메타 항목은 4개 이내 간결 문구.
    - `add_facts_strip()` 각 셀은 라벨 1줄 + 값·단위 1줄로 제한.
@@ -34,6 +34,7 @@ description: >-
 1. `python3 <skill_dir>/scripts/validate_hwpx.py <report.hwpx> --check-modern --pptx <deck.pptx>` → **PASS** 확인.
 2. `python3 <skill_dir>/../csbl-nature-plots/scripts/audit_plot.py <fig.png> <fig.svg>` → **40/40** 확인.
 3. `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check_pptx> 120` 및 `kordoc render <report.hwpx> --format png -d <_self_check_hwpx>` 실행 후, 생성된 PNG(그래프·슬라이드·HWPX 1쪽)를 이미지 읽기 도구로 직접 눈으로 확인해 텍스트 겹침·잘림·범례 충돌이 1건이라도 있으면 즉시 코드 수정 후 재생성한다.
+4. **반-AI-slop & 참고문헌 실존 최종 게이트**: 본문 Markdown에 `csbl guard <report.md> --apply`(`ko_report_guard.py` v2.1)를 실행해 플래그 0건을 확인하고, 참고문헌·선행연구·DOI·PMID·URL이 포함된 경우 반드시 `csbl ref-check <출력폴더> --check-urls`로 실존 여부·저자·연도·제목 일치·철회 여부(`verdict == PASS`, `HIGH = 0`)를 검증한다(오프라인 `INCOMPLETE` exit 2는 미검증 상태). 중요 최종 보고서는 `korean-humanizer`·`stop-slop-ko`·`diagram-review` 기준으로 독립 이종 모델 2인(예: Gemini Neon + GPT Astra/Codex)의 교차 AI-slop 점검을 거쳐 교집합 결함만 최소 침습으로 교정한다.
 
 ## 참고 서식 파일 제공 시 필수 렌더링 충실도 검증 및 HWPX 무여백 그림 삽입
 

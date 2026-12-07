@@ -15,7 +15,7 @@ description: >-
 3. **응답서 초안 작성**:
    - 문체: 공손하되 방어적이지 않고 데이터 우선(`We thank the reviewer for raising this important point. To address this, we performed...`).
    - 모든 수정 사항은 응답서 본문 안에 **수정 후 발췌문(block quote)**을 직접 수록해 리뷰어가 원고를 뒤지지 않아도 확인 가능하게 한다.
-4. **정합성 감사**: `csbl-academic-paper-style-editor`와 연계해 응답서의 수치·인용문·그림 번호가 수정본 DOCX(Clean/Tracked)와 100% 일치하는지 교차 검증한다.
+4. **정합성 및 참고문헌 실존 감사 (필수)**: `csbl-academic-paper-style-editor`와 연계해 응답서의 수치·인용문·그림 번호가 수정본 DOCX(Clean/Tracked)와 100% 일치하는지 교차 검증하고, 리비전 과정에서 신규 추가하거나 인용한 모든 참고문헌·DOI·PMID·arXiv가 실제 존재하는지 `csbl ref-check <response_to_reviewers.md>`(Crossref/PubMed/OpenAlex/arXiv 실존·저자·연도·제목 대조, `verdict == PASS`)로 반드시 검증한다. 기억에 의존한 신규 문헌 추가를 절대 금지하며, 오프라인(`INCOMPLETE`, exit 2) 상태에서는 검증 완료로 보고하지 않는다.
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
 

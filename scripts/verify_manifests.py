@@ -115,10 +115,11 @@ def main() -> int:
         if SECRET_RE.search(txt):
             errors.append(f"Potential secret/phone detected in {p.relative_to(REPO)}")
 
-    # 4. Run bundled behavioral guard tests (EN manuscript + KO report + template placeholder guards)
+    # 4. Run bundled behavioral guard tests (EN manuscript + KO report + reference existence guards)
     proof_tests = [
         REPO / "skills" / "csbl-academic-paper-style-editor" / "scripts" / "test_style_guards.py",
         REPO / "scripts" / "test_korean_report_guards.py",
+        REPO / "scripts" / "test_verify_references.py",
     ]
     passed_suites = 0
     failed_suites = 0

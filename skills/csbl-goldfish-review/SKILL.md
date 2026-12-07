@@ -18,7 +18,7 @@ Invoke `/csbl-goldfish-review <target_file> [facts.md]` **before** expensive fin
    - Lenses:
      - **Zoom-Out**: macro framing, YAGNI/over-complexity, strategic alignment with audience/rubric
      - **Comprehension**: can a naive panelist or journal editor follow every claim without prior context?
-     - **Scientific & Method Critic**: data leakage, numeric consistency vs `facts.md`, statistical tests, caveats/hedges
+     - **Scientific, Method & Reference Critic**: data leakage, numeric consistency vs `facts.md`, statistical tests, caveats/hedges, AND live reference existence check (`csbl ref-check <target_file>` — flag any `NOT_FOUND`, DOI hijack `METADATA_MISMATCH`, `RETRACTED`, or unverified `INCOMPLETE` citation)
      - **Style & Mechanical Check**: run `csbl guard <target_file>` first so mechanical defects never waste reviewer attention
 2. **Synthesizer & Triage**: Deduplicate overlapping critiques and classify every unique finding strictly into:
    - `PROPOSE FIX (Primary Deliverable)` — high-signal, safe improvement to apply in-place

@@ -25,7 +25,7 @@ Revise research manuscripts and cover letters in **any scientific domain** (bioi
 
 ## Core Invariants (Non-Negotiable)
 
-1. **100% Scientific & Numerical Fidelity**: Never alter, round inconsistently, invent, or drop any experimental metric, sample size, statistical value, threshold, grant number, or methodological caveat. Never upgrade weak claims (`known drugs` ≠ `known approved drugs`; `capped` ≠ `winsorized`).
+1. **100% Scientific, Numerical & Reference Fidelity**: Never alter, round inconsistently, invent, or drop any experimental metric, sample size, statistical value, threshold, grant number, or methodological caveat. Never upgrade weak claims (`known drugs` ≠ `known approved drugs`; `capped` ≠ `winsorized`). Never fabricate or alter citations/DOIs/PMIDs; whenever references exist or are added/edited, MUST verify real reference existence and author/year/title fidelity via `csbl ref-check <manuscript> [--bib refs.bib]` (Crossref/PubMed/OpenAlex/DataCite/arXiv).
 2. **Strict Introduction Boundary (Zero Result Leaks)**: Introduction P1–P(N-1) present background, bottleneck, prior work, and unresolved gap only. **Exactly ONE** final paragraph (`Here, we...` or `In this study, we...`) summarizes the study design and objectives with zero leaked results or ablation winners.
 3. **Zero Em-Dashes (`—`) & Crisp Rhythm**: Author prose uses **0 em-dashes** (retain en-dashes `–` solely for numeric ranges and compound modifiers), **0 independent-clause explanatory colons**, minimal clause-splicing semicolons, and **20–27 word mean sentence length**.
 4. **Anti-AI Lexicon & Formal Register Discipline**: Eliminate non-corpus LLM defaults (`versus` in prose → `compared with`/`respectively`; `attained` → `achieved`/`showed`; `lowered` → `reduced`/`decreased`; `surpassed` → `exceeded`/`outperformed`; `benchmarked` → `compared`/`evaluated`; `conferred` → `provided`; `underscored` → `revealed`/`highlighted`; `Critically,` → `Notably,`; `Nevertheless,` → `However,`; `albeit` → `although`; `precluded`/`amortizing`/`indispensable`/`merit consideration`; informal/sports verbs `trailed`/`trailing`/`pinpoint`/`roughly`/`outpaced`/`bolstered`/`showcased`).
@@ -109,6 +109,7 @@ This workflow runs **identically across Claude Code, OpenAI Codex, and Antigravi
        --require-converged <adversarial_95_output.json> \
        --strict
    python3 <skill_dir>/scripts/audit_manuscript_style.py <cover_letter.docx> --cover-letter --strict
+   csbl ref-check <clean_manuscript.docx> --report-md ref_audit.md   # Verify every cited reference exists, matches author/year/title, and is not retracted (`verdict == PASS`)
    ```
 2. Convert updated DOCX deliverables to PDF via LibreOffice using an isolated profile (`soffice -env:UserInstallation=file:///tmp/lo_profile --headless --convert-to pdf ...`), verify exact page counts (`pdfinfo`), render key pages with `pdftoppm -png -r 105`, and visually inspect:
    - Cover Letter = **1 page** with balanced whitespace and clean signature block.

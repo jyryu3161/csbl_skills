@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""csbl_cli — Commercial-grade unified CLI (`csbl` v2.5) for csbl_skills.
+"""csbl_cli — Commercial-grade unified CLI (`csbl` v2.7) for csbl_skills.
 
 Commands:
   csbl doctor            Verify Python packages, rendering tools, Korean fonts, CLIs, manifests, and .env
@@ -9,6 +9,7 @@ Commands:
   csbl list              List all installed csbl-* skills with invocation mode & description
   csbl research          Compile a verified domain evidence fact-sheet (facts.md) before drafting
   csbl guard             Run zero-LLM deterministic EN+KO mechanical pre-guard (verbs, redundancy, structure, --parity)
+  csbl ref-check         Verify real existence & metadata fidelity of references (Crossref, PubMed, OpenAlex, DataCite, arXiv)
   csbl template-check    Render & audit structural + side-by-side visual fidelity against a reference report template
   csbl run               End-to-end pipeline: (Research) -> Single/3-LLM Compare (--resume) -> Goldfish Refine -> Distill
   csbl compare           Run a skill identically across Claude, Codex, and Gemini and pick Peer-2 winner
@@ -63,6 +64,25 @@ def cmd_guard(args) -> int:
     cmd = [sys.executable, str(SCRIPTS_DIR / "mechanical_guard.py"), args.target]
     if args.apply:
         cmd.append("--apply")
+    if args.json:
+        cmd.append("--json")
+    return _run(cmd)
+
+
+def cmd_ref_check(args) -> int:
+    cmd = [sys.executable, str(SCRIPTS_DIR / "verify_references.py"), args.target, "--workers", str(args.workers), "--timeout", str(args.timeout)]
+    if args.bib:
+        cmd += ["--bib", args.bib]
+    if args.check_urls:
+        cmd.append("--check-urls")
+    if args.offline:
+        cmd.append("--offline")
+    if args.strict:
+        cmd.append("--strict")
+    if args.cache:
+        cmd += ["--cache", args.cache]
+    if args.report_md:
+        cmd += ["--report-md", args.report_md]
     if args.json:
         cmd.append("--json")
     return _run(cmd)
@@ -318,7 +338,7 @@ def build_parser() -> argparse.ArgumentParser:
     def_rounds = int(os.environ.get("CSBL_DEFAULT_ROUNDS", "2"))
     def_target = float(os.environ.get("CSBL_DEFAULT_TARGET_SCORE", "95.0"))
 
-    ap = argparse.ArgumentParser(prog="csbl", description="CSBL Cross-LLM Research & Scientific Skill Suite CLI (v2.5)")
+    ap = argparse.ArgumentParser(prog="csbl", description="CSBL Cross-LLM Research & Scientific Skill Suite CLI (v2.7)")
     sub = ap.add_subparsers(dest="command", required=True)
 
     sub.add_parser("doctor", help="Check environment, fonts, rendering tools, CLIs, and .env").set_defaults(func=cmd_doctor)
@@ -346,6 +366,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_grd.add_argument("--parity", default="", help="Optional paired KO/EN file to verify number & structure parity")
     p_grd.add_argument("--json", action="store_true")
     p_grd.set_defaults(func=cmd_guard)
+
+    p_refc = sub.add_parser("ref-check", help="Verify real existence & metadata fidelity of references (Crossref, PubMed, OpenAlex, DataCite, arXiv)")
+    p_refc.add_argument("target", help="Document (.md/.bib/.tex/.html/.docx/.hwpx/.pptx) or directory")
+    p_refc.add_argument("--bib", default="", help="Optional companion .bib file")
+    p_refc.add_argument("--check-urls", action="store_true", help="Also verify HTTP reachability of non-DOI URLs")
+    p_refc.add_argument("--offline", action="store_true", help="Run static/format/placeholder/citation-orphan checks only")
+    p_refc.add_argument("--strict", action="store_true", help="Fail on unresolved reference placeholders & unlinked regulatory refs")
+    p_refc.add_argument("--cache", default="", help="Optional JSON cache path for API responses")
+    p_refc.add_argument("--report-md", default="", help="Write Markdown verification report to this path")
+    p_refc.add_argument("--workers", type=int, default=4)
+    p_refc.add_argument("--timeout", type=float, default=12.0)
+    p_refc.add_argument("--json", action="store_true")
+    p_refc.set_defaults(func=cmd_ref_check)
 
     p_tpl = sub.add_parser("template-check", help="Render & audit structural + side-by-side visual fidelity against a reference template")
     p_tpl.add_argument("--template", required=True, help="Reference template file (.hwpx/.docx/.pptx/.html/.pdf)")

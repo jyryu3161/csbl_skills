@@ -71,9 +71,24 @@ KO_FLAG_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     ("ko_pressure_threat", "과장·위협 대신 사실 기반 일정·리스크 표기", re.compile(
         r"(하루면 끝난다|유일한 답|회복이 어려워진다|일정이 다 무너)"
     )),
+    ("ko_ai_compressed_prefix", "비관용 AI 압축 조어·상투 구호를 자연 한국어 서술로 교정", re.compile(
+        r"(미마운트|키\s*비상속|테스트\s*무변경|무수정\s*통과|비인덱스\s*문서|지식\s*비누적"
+        r"|선제\s*설정|결집하는\s*이정표|허브\s*역할|체득할\s*것으로\s*기대된다|고도화\s*체계)"
+    )),
+    ("ko_double_passive", "이중 피동·영어 직역 완곡 피동을 간결한 능동/직접 서술로 교정", re.compile(
+        r"(확인되지\s*않은\s*것으로\s*파악되었|되어지[고며는면다]|되어졌)"
+    )),
+    ("ko_dup_word_echo", "한 문장 내 동일 어근 중복 제거", re.compile(
+        r"(근거해\s+근거|점검[^.\n]{0,24}으로\s+점검|시연(?:\([^)]*\))?은[^.\n]{0,40}직접\s+시연)"
+    )),
 ]
 
-BAD_HEADING_RE = re.compile(r"(?:다|까|요)$|[?!]$|(?:은|는|한|인)가$")
+DOROK_END_RE = re.compile(r"도록\s*[가-힣]{0,4}하였다\.\s*$")
+PROSE_MATH_CHAIN_RE = re.compile(r"\d+(?:[.,]\d+)?[가-힣]{1,5}\s*×\s*\d+(?:[.,]\d+)?[가-힣]{1,5}")
+YM_DOT_RE = re.compile(r"\((?:19|20)\d{2}\.\s*(?:1[0-2]|[1-9])\.\)")
+YM_NODOT_RE = re.compile(r"\((?:19|20)\d{2}\.\s*(?:1[0-2]|[1-9])\)")
+
+BAD_HEADING_RE = re.compile(r"(?:다|까)$|(?<![개수필중주요소])요$|[?!]$|(?:은|는|한|인)가$")
 QUESTION_OPENER_RE = re.compile(r"^(?:무엇|무슨|왜|어떻게|어째서|언제|누가|누구|어디|얼마|어느|어떤)\b")
 CLAUSAL_HEADING_RE = re.compile(
     r"(?:하는|되는|시키는|받는|주는|말하는)\s+(?:방법|과정|이유|것)$"
@@ -220,6 +235,8 @@ def audit_korean_text(text: str, apply_fixes: bool = False, check_structure: boo
 
     plain_lines: list[int] = []
     polite_lines: list[int] = []
+    ym_dot_lines: list[int] = []
+    ym_nodot_lines: list[int] = []
     defined_sections: set[str] = set()
     defined_figs: dict[str, set[int]] = {"그림": set(), "표": set()}
     defined_claims: set[int] = set()
@@ -234,6 +251,11 @@ def audit_korean_text(text: str, apply_fixes: bool = False, check_structure: boo
         for rule_id, suggest, pat in KO_FLAG_PATTERNS:
             for m in pat.finditer(masked):
                 findings.append({"line": ln, "rule": rule_id, "found": m.group(0), "suggest": suggest})
+
+        if YM_DOT_RE.search(raw):
+            ym_dot_lines.append(ln)
+        if YM_NODOT_RE.search(raw):
+            ym_nodot_lines.append(ln)
 
         em = EMOJI_RE.search(masked)
         if em:
@@ -281,12 +303,35 @@ def audit_korean_text(text: str, apply_fixes: bool = False, check_structure: boo
                         "line": ln, "rule": "ko_bold_overuse",
                         "found": f"{len(bolds)} bold spans", "suggest": "문단당 굵게 강조를 1–2개로 제한",
                     })
+            dorok_run = 0
             for sent in re.split(r"(?<=[.!?])\s+", stripped):
                 hedges = HEDGE_RE.findall(sent)
                 if len(hedges) >= 2:
                     findings.append({
                         "line": ln, "rule": "ko_double_hedge",
                         "found": " + ".join(hedges[:2]), "suggest": "한 문장 내 완충어를 1개 이하로 축소",
+                    })
+                if DOROK_END_RE.search(sent):
+                    dorok_run += 1
+                    if dorok_run == 3:
+                        findings.append({
+                            "line": ln, "rule": "ko_ending_echo",
+                            "found": sent[-28:], "suggest": "한 문단 내 3연속 `~도록 ...하였다` 반복을 과거 서술형 동사로 분산",
+                        })
+                else:
+                    dorok_run = 0
+                if len(sent) >= 180 and sent.count("(") >= 3:
+                    findings.append({
+                        "line": ln, "rule": "ko_overlong_paren_wall",
+                        "found": f"{len(sent)}자 / 괄호 {sent.count('(')}개",
+                        "suggest": "180자 이상 3중 괄호 장문을 2~3문장으로 분할",
+                    })
+                pm = PROSE_MATH_CHAIN_RE.search(sent)
+                if pm:
+                    findings.append({
+                        "line": ln, "rule": "ko_prose_math_chain",
+                        "found": pm.group(0),
+                        "suggest": "산문 속 `×` 곱셈식 나열을 단위가 드러나는 한국어 서술로 전환",
                     })
 
         if check_structure and "structure-exempt" not in raw:
@@ -313,6 +358,14 @@ def audit_korean_text(text: str, apply_fixes: bool = False, check_structure: boo
             "rule": "ko_register_mix",
             "found": f"평서체 {len(plain_lines)}줄 + 합니다체 {len(polite_lines)}줄 혼용",
             "suggest": "보고서 본문은 평서체(`~한다/~이다`)로 통일하고 대외 안내만 별도 분리",
+        })
+
+    if ym_dot_lines and ym_nodot_lines:
+        findings.append({
+            "line": ym_nodot_lines[0],
+            "rule": "ko_date_period_mix",
+            "found": f"`YYYY.M.` {len(ym_dot_lines)}건 + `YYYY.M` {len(ym_nodot_lines)}건 혼용",
+            "suggest": "문서·표 전체의 연월 괄호 표기를 `YYYY.M.`(마침표 포함)으로 일괄 통일",
         })
 
     if check_structure:

@@ -68,6 +68,32 @@ class KoreanReportGuardTests(unittest.TestCase):
         self.assertIn("blank_circles", rules)
         self.assertEqual(tf.find_leftover_placeholders("CSBL 2차년도 연구과제 결과보고서 (2026년 12월)"), [])
 
+    def test_catches_ai_slop_echoes_compressed_coinages_and_date_mix(self):
+        src = (
+            "## 1. 운영 설계\n\n"
+            "실제 키와 홈을 미마운트하고 실행하도록 하였다. "
+            "오류 로그는 별도 파일에 기록하도록 정하였다. "
+            "최종 산출물은 자동 테스트로 검증하도록 구성하였다.\n"
+            "조사 범위에서 정규 교과는 확인되지 않은 것으로 파악되었다.\n"
+            "선행 연구에 근거해 근거 부재 시 보류하며, 2건 × 2조건 × 5회를 실행하였다.\n"
+            "연구 에이전트는 딥리서치(Grootendorst & Alammar, 2026)를 단순화해 오케스트레이터가 "
+            "위키 목차를 우선 조회하고 부족한 근거만 도구화 패턴(단계 제한 적용; pp.299–300)의 "
+            "PubMed와 경로(Reactome과 g:Profiler 우선, KEGG 학술·초당 3회 이하·캐시) "
+            "서브에이전트에 위임한 뒤 검증된 응답을 종합 문서로 위키에 다시 반영하였다.\n\n"
+            "| 정책 | 시기 |\n| --- | --- |\n"
+            "| 국가전략(2025.11.) | 시행 |\n"
+            "| 인력조사(2024.12) | 참고 |\n"
+        )
+        _, rep = krg.audit_korean_text(src, apply_fixes=False)
+        rules = {f["rule"] for f in rep["findings"]}
+        self.assertIn("ko_ai_compressed_prefix", rules)
+        self.assertIn("ko_ending_echo", rules)
+        self.assertIn("ko_double_passive", rules)
+        self.assertIn("ko_dup_word_echo", rules)
+        self.assertIn("ko_prose_math_chain", rules)
+        self.assertIn("ko_overlong_paren_wall", rules)
+        self.assertIn("ko_date_period_mix", rules)
+
 
 if __name__ == "__main__":
     unittest.main()

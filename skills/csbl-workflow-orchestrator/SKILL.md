@@ -57,5 +57,6 @@ csbl evolve --skill csbl-project-deck --from-template ./work/arena_run/distilled
 
 ## 4. 완료 보고 체크리스트
 - [ ] `facts.md` 및 `GLOSSARY.md` 정합성 확인 (미시행 계류 법안 오기 0건)
+- [ ] 참고문헌·인용·BibTeX가 포함된 작업은 `csbl ref-check <산출물> [--check-urls]` 실존·서지 일치·철회 검증 통과 (`verdict == PASS`, `HIGH = 0`; 오프라인 exit 2를 통과로 간주 금지)
 - [ ] `csbl guard` 잔여 결함 0건, `Auto High = 0`, `Peer-2 >= 목표 점수` (`Self-Bias Δ` 병기)
 - [ ] `events.jsonl` 로그 + 우승 산출물 + `distilled_template/` 경로 안내

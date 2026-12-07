@@ -16,6 +16,7 @@ Inspired by Google EGM's `egm-drift-report`—prevents silent numerical, sample-
    - Markdown / LaTeX / HTML: extract all numbers, units, `n`, *P*-values, `R²`, AUROC, policy/legislation statements, and terminology.
    - PPTX / HWPX / DOCX: extract text from slides, tables, captions, and footnotes using Python (`python-pptx` / `zipfile` + `lxml`).
 3. **Cross-Compare & Classify Drift**:
+   - `CRITICAL (Fabricated / Mismatched Reference)`: run `csbl ref-check <deliverable_dir> --check-urls` whenever references, DOIs, PMIDs, arXiv IDs, or BibTeX entries exist; flag any `NOT_FOUND`, `METADATA_MISMATCH`, `RETRACTED`, `DANGLING_CITATION`, or unverified `INCOMPLETE` (exit code 2) reference.
    - `CRITICAL (Numeric / Sample-Size Drift)`: value in deliverable disagrees with `facts.md` or recomputed CSV.
    - `CRITICAL (Regulatory / Scope Drift)`: pending legislation stated as enacted, or caveat/limitation dropped.
    - `MAJOR (Cross-File Mismatch)`: HWPX vs PPTX vs Figure caption report different values for the same metric.

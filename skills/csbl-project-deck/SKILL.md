@@ -22,6 +22,7 @@ description: >-
 ## v2.0 품질 게이트 (종료 전 필수)
 - 모든 본문 슬라이드: 한 줄 결론형 헤드메시지 + 간결한 개조식(`~임/~함`), AI 상투어·줄표(`—`) 0건.
 - 모든 수치는 사실표·CSV·JSON과 100% 일치 (미제정 법률 시행일·없는 수치 창작 금지).
+- 슬라이드 본문·각주·발표자 노트에 선행 논문·DOI·PMID·공식 출처 URL을 인용한 경우 반드시 `csbl ref-check <deck.pptx> --check-urls`로 실존 및 서지 일치(`verdict == PASS`)를 확인한다.
 - `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check> 120` 실행 후 슬라이드 PNG를 직접 열어 텍스트 겹침·표지 잘림·그림 가독성 확인 후 0결함일 때만 종료한다.
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)

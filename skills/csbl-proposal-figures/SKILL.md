@@ -1,13 +1,14 @@
 ---
 name: csbl-proposal-figures
-version: "2.2"
+version: "2.3"
 updated_at: "2026-12-07"
 description: >-
   식약처·신진·중견 연구개발과제 제안서 16:9 편집가능 SVG+PNG 도식(`svg_figure_kit.py`, 2240×1260 px) 및
-  반-AI-slop·PIL 무여백 감사. A4 150 mm 무여백 보고서·교과목 개발보고서 도식은 `csbl-gov-proposal-kit` Exact-Fit v3.2와 연계.
+  반-AI-slop(`diagram-review` 연계)·PIL 무여백 감사. A4 150 mm 무여백 보고서·교과목 개발보고서 도식은
+  `csbl-gov-proposal-kit` Exact-Fit v3.2와 연계.
 ---
 
-# CSBL Proposal Figures v2.2 — 식약처형 편집가능 16:9 SVG + PNG 규격
+# CSBL Proposal Figures v2.3 — 식약처형 편집가능 16:9 SVG + PNG 규격
 
 1·2단계 3-LLM 벤치마크 1위(최고 Peer-2 93.8점) 스킬의 v2.2 업그레이드판이다.
 *(참고: **A4 150.0 mm 세로 보고서·교과목 개발보고서·국가 재정지원사업용 사방 `0 px` 무여백 Exact-Fit v3.2 도식**이 필요할 때는 `csbl-gov-proposal-kit`의 `scripts/components.py` + `scripts/icons_bio.py` + `tokens/style_exact_fit.json` + `references/exact_fit_style_prompt.md`를 함께 사용한다.)*
@@ -30,7 +31,8 @@ description: >-
    - 모든 문구는 `<g id="..." aria-label="문구" data-role="역할"><text ...>문구</text></g>`로 감싸 `svg_figure_kit.py edit` 또는 Illustrator/Figma에서 글자만 즉시 수정 가능.
 4. **색채 절제 · 반-AI-slop · 용어·사실 100% 정합**:
    - 흰 바탕 `#FFFFFF`, 연청 패널 `#F3F7FB`/`#E3EDF6`, 진청 헤더 `#1C5488`(그라데이션 `#2682BC→#4687B7`), 청록 성과 강조 `#157A6E`, 남색 본문 `#23384D`. 원색 빨강 금지. 주황(`#C9551F`) 강조는 그림 1장당 최대 3곳 이하(주황 알약 글자는 WCAG AA 대비상 `navy`).
-   - **반-AI-slop 절대 금지**: 우상단 회색 부제, `M1~M5` 임의 모듈 코드, 드롭섀도(`feDropShadow`)·글로우, 장식 이모지, 파일명·경로·`snake_case` 함수명·백틱·원시 `^` 표기 금지.
+   - **반-AI-slop 절대 금지**: 우상단 회색 부제, `M1~M5` 임의 모듈 코드, 드롭섀도(`feDropShadow`)·글로우, 장식 이모지, 파일명·경로·`snake_case` 함수명·백틱·원시 `^` 표기, **본문을 그대로 반복하는 장식 칩·중복 배지**, **실제 데이터 흐름과 다른 대칭 화살표·최하단 띠 위 무의미한 `▼`·`VS`+`확장` 충돌 기호**, **자기평가성 구호(`단계적으로 완성`, `확장 가치`, `고도화 체계`, `허브 역할`)** 금지.
+   - **본문↔도식 1:1 정합 (`diagram-review` 연계)**: 본문·사실표에 없는 정책명·수치 혼입 금지, 보도 기준/추정 단서 병기, 본문 용어 및 구성 요소 번호(`①~⑤`) 100% 일치, 다수 도식 배치 시 동일 카드 그리드 기계 복제 금지.
    - **외곽 공백 최소화 & HWPX 무여백 삽입**: PIL 비흰색 바운딩 박스 외곽 여백을 최소화하고, HWPX 삽입 시 이미지 문단 `ls=100%` + OWPML `<hp:pic>` 6태그 동기화를 유지한다.
    - 사실표 외 수치 창작 금지, 미제정 법률 시행 표기 금지, AI 상투어·줄표(`—`) 금지.
 
@@ -38,7 +40,7 @@ description: >-
 
 1. `svg_figure_kit.py`의 `save_and_render(svg_path, png_path)`로 SVG + PNG 동시 저장.
 2. `python3 <skill_dir>/scripts/svg_figure_kit.py audit <fig_editable.svg> <fig.png>` (무여백 검증 시 `--exact-fit` 추가) → **40/40 (issues 0)** 확인.
-3. 렌더링된 PNG를 이미지 읽기 도구로 직접 열어 모든 패널의 텍스트 잘림·경계 침범·막대-숫자 겹침·가독성을 눈으로 검증하고 결함 발견 시 즉시 수정·재렌더한다.
+3. 렌더링된 PNG를 이미지 읽기 도구로 직접 열어 모든 패널의 텍스트 잘림·경계 침범·막대-숫자 겹침·가독성·아키텍처 화살표 정확성(`diagram-review` 기준)을 눈으로 검증하고, 중요 제출 도식은 이종 모델 교차 시각 감사 후 결함 발견 시 즉시 수정·재렌더한다.
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
 

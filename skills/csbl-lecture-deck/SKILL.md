@@ -27,7 +27,8 @@ description: >-
 1. **원자료 외 수치 금지**: 강의 원자료에 없는 수치를 사실처럼 넣지 않는다. 설명용 곡선·예시 데이터는 그림 제목/캡션에 `(예시/모사)` 또는 `(Illustrative)`를 반드시 명시한다.
 2. **키커 1줄 고정**: 키커는 28자 이내 단문(`02 / DEFINED APPROACHES`)으로 유지해 제목과 절대 겹치지 않게 한다.
 3. **네이티브 표 전용**: ASCII 파이프(`|`) 텍스트 표 절대 금지 — `deck.add_table()`만 사용.
-4. `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check> 120` 실행 후 모든 슬라이드 PNG를 직접 눈으로 확인하고 결함 발견 시 수정 후 재렌더한다.
+4. **참고문헌 실존 확인**: 슬라이드 각주·읽기 자료에 인용한 모든 논문·교재·DOI·URL은 `csbl ref-check <deck.pptx> --check-urls`로 실존 여부(`verdict == PASS`)를 검증한다.
+5. `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check> 120` 실행 후 모든 슬라이드 PNG를 직접 눈으로 확인하고 결함 발견 시 수정 후 재렌더한다.
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
 

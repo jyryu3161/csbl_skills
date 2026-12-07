@@ -1,14 +1,14 @@
 ---
 name: csbl-grant-narrative-writer
-version: "1.0"
+version: "1.1"
 updated_at: "2026-12-07"
 description: >-
   국가연구개발사업(과기정통부·식약처·복지부·산업부·NRF) 과제제안서 본문(연구 필요성, 국내외 동향, 창의성·차별성,
-  연차별 연구내용, 정량 KPI, 기대효과)을 RFP 배점표 1:1 매핑과 탈-AI 문체로 작성.
-  Use for 과제제안서 본문, 연구계획서 작성, 중견·신진·식약처 제안서.
+  연차별 연구내용, 정량 KPI, 기대효과)을 RFP 배점표 1:1 매핑과 탈-AI 문체(`csbl-korean-writing-style` v2.1·
+  `korean-humanizer`·`stop-slop-ko`)로 작성. Use for 과제제안서 본문, 연구계획서 작성.
 ---
 
-# CSBL Grant Proposal Narrative Writer (`csbl-grant-narrative-writer` v1.0)
+# CSBL Grant Proposal Narrative Writer (`csbl-grant-narrative-writer` v1.1)
 
 `csbl-grant-rfp-analyzer`(공고 해부·배점 전략)와 `csbl-proposal-figures`(16:9 제안서 도식) 사이를 연결하여, **심사위원 채점표에서 즉시 점수를 받을 수 있는 한국어 국가연구개발사업 연구개발계획서(제안서) 본문(`proposal_narrative.md`)**을 작성한다. Claude Code · OpenAI Codex · Antigravity(Gemini)에서 동일하게 동작한다.
 
@@ -17,9 +17,10 @@ description: >-
 1. **RFP 배점표 1:1 매핑 필수**: 모든 대절·중절 제목 옆에 대응 평가 항목과 배점을 명시한다(예: `## 3. 연구개발 내용 및 추진전략 [배점: 창의성·구체성 40점]`).
 2. **근거·수치 추적성 100%**: 선행연구 성과, 성능 수치(AUROC, RMSE, R², 균주 수율, 샘플 수 `n`), 예산·기간·KPI는 제공된 `facts.md`·RFP·선행 데이터와 정확히 일치시킨다. 미확인 수치나 기관 행정 조건은 절대 지어내지 않고 `[확인 필요: ...]`로 표기한다.
 3. **정책·법령 사실 엄수**: 미시행·계류 중인 법안이나 가이드라인 초안을 확정·시행 완료처럼 단정하지 않는다.
-4. **CSBL 한국어 과제 문체 (`csbl-korean-writing-style` 준수)**:
-   - 본문 서술은 **간결한 개조식(`□ → ○ → - → ▪`) + 핵심 문단 평서체(`~이다 / ~한다`)**를 공고 양식에 맞춰 일관되게 적용한다.
-   - **절대 금지어**: `혁신적`, `획기적`, `패러다임 전환`, `게임 체인저`, `극대화`, `시너지`, `선도적`, `최고 수준`, `탁월한`, `획기적으로 향상`, em-dash(`—`), en-dash(`–`).
+4. **CSBL 한국어 과제 문체 & 반-AI-slop (`csbl-korean-writing-style` v2.1 · `stop-slop-ko` · `korean-humanizer` 준수)**:
+   - 본문 서술은 **간결한 개조식(`□ → ○ → - → ▪`, 종결 `~함/~임/~예정임` 레지스터 잠금)** 또는 공고 양식의 평서체를 한 문서 안에서 일관되게 유지한다(`stop-slop-ko` C규칙: 개조식 본문을 억지로 `~한다`로 뒤집지 않는다).
+   - **절대 금지어·슬롭 패턴**: `혁신적`, `획기적`, `패러다임 전환`, `게임 체인저`, `극대화`, `시너지`, `선도적`, `최고 수준`, `탁월한`, `고도화 체계`, `허브 역할`, `선제 설정`, `결집하는 이정표`, 비관용 압축 조어(`미마운트·비상속·무변경·비인덱스`), 이중 피동(`확인되지 않은 것으로 파악되었·되어지다`), 동일 어근 중복(`근거해 근거`), em-dash(`—`), en-dash(`–`).
+   - **리듬·가독성 규율**: 한 문단 3연속 동일 어미 반복 분산, 연차별·Aim별 소절 껍데기 문형 복제 방지, 180자 3중 괄호 장문 분할, 산문 속 `×` 곱셈식 나열을 한국어 단위로 풀기, 문서·표 전체 연월 마침표(`YYYY.M.`) 일괄 통일.
    - 추상적 미사여구 대신 **구체적 메커니즘, 정량 목표치, 대조 베이스라인, 외부 검증 설계, 실패 시 대안(Plan B)**으로 설득한다.
 5. **도식·표 연동 지시어**: 본문 중 16:9 제안서 도식이 들어갈 위치마다 `[Figure N 삽입: csbl-proposal-figures — 핵심 메시지, 좌→우 흐름, 강조 KPI]` 블록을 배치해 후속 그림·발표자료(`csbl-project-deck`) 제작과 1:1 연결한다.
 
@@ -53,10 +54,10 @@ description: >-
 ## 3. 종료 전 필수 자가 검수 체크리스트
 
 - [ ] 모든 주요 절에 RFP 배점 항목과 대응 요구사항이 누락 없이 매핑되었는가?
-- [ ] `facts.md` / RFP 원문 수치와 100% 일치하며, 미확인 항목은 `[확인 필요]`로 분리되었는가?
+- [ ] `facts.md` / RFP 원문 수치와 100% 일치하며, 본문에 인용된 모든 선행논문·벤치마크·규제 출처(DOI·PMID·arXiv·URL)가 `csbl ref-check proposal_narrative.md --check-urls`로 실존 및 서지 일치 검증(`verdict == PASS`, 날조·철회 0건)되었고 미확인 항목은 `[확인 필요]`로 분리되었는가?
 - [ ] 선행기술 비교표, 연차별 마일스톤·Plan B, 8열 KPI 검증표, `[Figure 1~3]` 연동 지시어가 모두 포함되었는가?
-- [ ] AI 상투어(`혁신적·획기적·극대화·시너지·패러다임 전환`) 및 줄표(`—`, `–`)가 0건인가?
-- [ ] 제출 전 `csbl guard <파일> --apply`(한국어 문체·어미·참조 정합성)와 `csbl-drift-check`로 결함 0건을 확인했는가?
+- [ ] AI 상투어·압축 조어·이중 피동·3연속 동일 어미·180자 3중 괄호·산문 `×` 식·연월 마침표 불일치·줄표(`—`, `–`)가 0건인가?
+- [ ] 제출 전 `csbl guard <파일> --apply`(`ko_report_guard.py` v2.1)와 `csbl-drift-check`로 결함 0건을 확인하고, 핵심 제출본은 `korean-humanizer`·`stop-slop-ko` 기준의 독립 2-모델 교차 탈-AI 감사(예: Gemini Neon + GPT Astra/Codex)를 거쳤는가?
 - [ ] 참고 서식 파일(`.hwpx`/`.docx`/`.pdf`)이 지정된 경우 `csbl template-check --template <서식> --output <생성파일> --render-dir ./_template_qa`로 렌더링 및 나란히 시각 비교(`verdict == PASS`, 잔여 안내문 0건)를 통과했는가?
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)

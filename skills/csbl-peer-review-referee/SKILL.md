@@ -13,7 +13,7 @@ description: >-
 
 ## 1. 심사 원칙 (Rigorous, Constructive, Evidence-Anchored)
 
-1. **근거 위치 명시 필수**: 모든 Major/Minor 지적은 원고의 정확한 위치(Section, Paragraph, Table/Figure, exact metric)를 인용한다.
+1. **근거 위치 명시 및 인용 문헌 실존 확인 필수**: 모든 Major/Minor 지적은 원고의 정확한 위치(Section, Paragraph, Table/Figure, exact metric)를 인용한다. 심사평에서 추가 비교·인용을 권고하는 선행 논문·벤치마크를 언급하거나 원고 참고문헌의 실재 여부를 점검할 때는 반드시 `csbl ref-check` 또는 실시간 Crossref/PubMed/OpenAlex/arXiv 조회로 실존 여부·저자·연도·제목·철회 여부를 확인한다(기억에 의존한 가짜 논문 추천 절대 금지).
 2. **방법론·통계·누수 우선 검증**: 문체 트집보다 ① 데이터 누수(random split vs scaffold/temporal/external split), ② 베이스라인 공정성(동일 피처/하이퍼파라미터 튜닝 여부), ③ 통계 검정·다중비교 보정·신뢰구간·표본 수(`n`), ④ 외삽/적용영역(Applicability Domain) 및 불확실성 정량화, ⑤ 코드·데이터·체크포인트 재현성(FAIR)을 최우선으로 감사한다.
 3. **건설적 대안 제시**: 모든 Major Comment마다 "왜 치명적인가(Impact)"와 "저자가 어떤 추가 실험·재분석·수정을 하면 해결되는가(Actionable Remedy)"를 반드시 함께 적는다.
 4. **학술 심사 에티켓 & 탈-AI 영문**: 공격적·감정적 어조를 피하고, AI 상투어(`delve`, `paramount`, `holistic`, `leveraging`, `underscored`, `albeit`, `Critically,`, `Nevertheless,`) 및 em-dash(`—`)를 완전히 배제한다.
@@ -39,7 +39,7 @@ description: >-
 
 ## 3. 종료 전 필수 자가 검수 체크리스트
 
-- [ ] 원고의 모든 인용 수치·표본 수·모델명·섹션명이 100% 정확한가(지어낸 인용 0건)?
+- [ ] 원고의 모든 인용 수치·표본 수·모델명·섹션명이 100% 정확하며, 심사평에 언급한 모든 참고문헌(및 원고 참고문헌 점검 결과)이 `csbl ref-check`로 실존 검증되었는가(날조된 인용 0건)?
 - [ ] Audit Matrix, Major Comments(원인+구체적 해결책), Minor Comments, Confidential Note to Editor가 모두 포함되었는가?
 - [ ] em-dash(`—`) 0건, AI 금지 어휘(`delve`, `paramount`, `underscored`, `leveraging`, `holistic`, `albeit`, `Critically,`) 0건인가?
 - [ ] 논조가 객관적·전문적이며 실제 국제학술지 투고 시스템(ScholarOne/Editorial Manager)에 바로 입력 가능한 수준인가?

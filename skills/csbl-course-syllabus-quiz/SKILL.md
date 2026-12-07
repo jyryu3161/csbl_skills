@@ -41,6 +41,7 @@ description: >-
 - [ ] 평가 비중 합계가 정확히 100%이고, 15주 일정(중간·기말 포함)이 누락 없이 완결되었는가?
 - [ ] 모든 계산 문제의 정답과 풀이 단계가 검산 완료되었는가?
 - [ ] 모든 시험 문항·과제에 대응 CLO와 부분점수 채점 루브릭이 연결되었는가?
+- [ ] 주교재·참고문헌·주차별 필수 읽기 논문(DOI/PMID/arXiv/ISBN/URL)을 수록한 경우 `csbl ref-check syllabus.md --check-urls`로 실존 및 저자·연도 일치 검증(`verdict == PASS`, 날조 0건)을 마쳤는가?
 - [ ] AI 상투어 및 em-dash(`—`)가 0건인가?
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
