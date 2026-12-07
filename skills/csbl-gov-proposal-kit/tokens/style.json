@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "name": "gov-proposal (국가사업 사업계획서형)",
+ "name": "gov-proposal-exact-fit-v3.2 (국가사업·교과목개발보고서 무여백 Exact-Fit)",
  "source": "양식참고/첨단산업 특성화대학 사업계획서(2025) 도식 + 발표자료 실측, 4·5단계 BK21 덱(NavyDeck) 토큰",
  "units": "그림 좌표 mm, 글자 pt(마스터 크기 기준)",
  "font": {
@@ -44,9 +44,9 @@
  },
  "palette_rules": [
   "남색·청색·하늘색·청록 4단 계열이 구조를 담당하고, 회색 라벨 기둥이 행 이름을 맡는다.",
-  "주황(accent)은 '문제·위험' 수치 강조에만 쓰며 그림 1장당 3곳 이하.",
+  "주황(accent)은 문제·위험·핵심 관문 수치 강조에만 쓰며 그림 1장당 3곳 이하(알약 내부 글자는 WCAG AA상 navy).",
   "빨강·보라·형광색 금지. 그라데이션은 같은 색상(hue) 안에서 명도만 바꾼다.",
-  "흰 바탕, 패널은 panel/panel_alt, 외곽선은 line 0.25 mm."
+  "사방 외곽 흰 여백 0 px(Exact-Fit, BBoxFill >= 99.5%), 패널(panel/panel_alt)과 외곽선(line 0.25 mm)으로 밀도 있게 조판한다."
  ],
  "gradients": {
   "banner": [
@@ -62,8 +62,8 @@
    "#3B6FB6"
   ],
   "card_teal": [
-   "#1F7A86",
-   "#2A8F9C"
+   "#176A75",
+   "#1F7A86"
   ],
   "label": [
    "#55606F",
@@ -76,62 +76,62 @@
  },
  "typography": {
   "banner": {
-   "pt": 11.0,
+   "pt": 10.6,
    "weight": "extrabold",
    "color": "#FFFFFF"
   },
   "row_label": {
-   "pt": 9.6,
+   "pt": 9.4,
    "weight": "bold",
    "color": "#FFFFFF"
   },
   "card_header": {
-   "pt": 9.0,
+   "pt": 8.6,
    "weight": "bold",
    "color": "#FFFFFF"
   },
   "card_title": {
-   "pt": 9.0,
+   "pt": 8.6,
    "weight": "bold",
    "color": "#1F2A3C"
   },
   "key_number": {
-   "pt": 14.0,
+   "pt": 13.5,
    "weight": "extrabold",
    "color": "#1E3A6E"
   },
   "key_number_alert": {
-   "pt": 14.0,
+   "pt": 13.5,
    "weight": "extrabold",
    "color": "#C9551F"
   },
   "body": {
-   "pt": 8.0,
+   "pt": 7.6,
    "weight": "regular",
    "color": "#1F2A3C"
   },
   "body_bold": {
-   "pt": 8.0,
+   "pt": 7.6,
    "weight": "bold",
    "color": "#1E3A6E"
   },
   "chip": {
-   "pt": 8.0,
+   "pt": 7.6,
    "weight": "bold",
    "color": "#1E3A6E"
   },
   "year": {
-   "pt": 9.0,
+   "pt": 8.6,
    "weight": "extrabold",
    "color": "#2F5FA7"
   },
   "goal": {
-   "pt": 9.6,
+   "pt": 9.2,
    "weight": "extrabold",
    "color": "#FFFFFF"
   },
   "source": {
-   "pt": 6.4,
+   "pt": 7.2,
    "weight": "regular",
    "color": "#4A5566"
   }
@@ -141,13 +141,29 @@
  "geometry": {
   "master_width_mm": 150,
   "insert_width_mm": {
-   "hwpx_frame": 140,
+   "hwpx_frame": 144,
+   "hwpx_exact_fit": 150,
    "pptx": 190
+  },
+  "exact_fit": {
+   "x_left_mm": 0.0,
+   "x_right_mm": 150.0,
+   "x_card_right_mm": 149.75,
+   "label_width_mm": 10.0,
+   "content_x0_mm": 11.8,
+   "content_width_mm": 137.95,
+   "target_height_mm_range": [101.0, 106.0],
+   "banner_height_mm": 9.2,
+   "goal_height_mm": 9.8,
+   "outer_margin_px_max": 2,
+   "bbox_fill_min_pct": 99.5,
+   "hwpx_pic_width_hwpunit": 42519,
+   "hwpx_para_line_spacing_pct": 100
   },
   "corner_mm": 1.6,
   "stroke_mm": 0.25,
-  "gutter_mm": 2.4,
-  "text_pad_mm": 1.2,
+  "gutter_mm": 2.0,
+  "text_pad_mm": 1.0,
   "png_px_per_mm": 14,
   "deck_canvas_mm": [
    305,

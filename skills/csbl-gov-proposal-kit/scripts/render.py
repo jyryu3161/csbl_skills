@@ -11,10 +11,16 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+
+SHARP_PATHS = [
+    "/opt/homebrew/lib/node_modules/kordoc/node_modules/sharp",
+    "/usr/local/lib/node_modules/kordoc/node_modules/sharp",
+]
 
 CHROME_CANDIDATES = [
     os.environ.get("GOVKIT_CHROME", ""),
@@ -22,6 +28,13 @@ CHROME_CANDIDATES = [
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
     shutil.which("google-chrome") or "", shutil.which("chromium") or "", shutil.which("chromium-browser") or "",
 ]
+
+
+def _sharp_path() -> str | None:
+    for p in SHARP_PATHS:
+        if os.path.exists(p):
+            return p
+    return None
 
 
 def _chrome() -> str:
@@ -33,6 +46,27 @@ def _chrome() -> str:
 
 def svg_to_png(svg_path: str, png_path: str, width_px: int, height_px: int) -> str:
     svg_abs = os.path.abspath(svg_path)
+    png_abs = os.path.abspath(png_path)
+    # Fast native sharp/librsvg high-DPI render (zero upscaling blur), with Chrome headless fallback
+    sp = _sharp_path()
+    if sp and shutil.which("node"):
+        txt = open(svg_abs, encoding="utf-8", errors="ignore").read(500)
+        m = re.search(r'width="([\d.]+)mm"', txt)
+        w_mm = float(m.group(1)) if m else 150.0
+        density = max(300, int(round(width_px / (w_mm / 25.4))))
+        js = (
+            f'const sharp = require({sp!r});'
+            f'sharp({svg_abs!r}, {{ density: {density} }})'
+            f'.resize({width_px}, {height_px}, {{ fit: "fill" }})'
+            f'.flatten({{ background: "#ffffff" }})'
+            f'.png({{ compressionLevel: 9 }})'
+            f'.toFile({png_abs!r})'
+            f'.catch(e => {{ console.error(e); process.exit(1); }});'
+        )
+        r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60, check=False)
+        if r.returncode == 0 and os.path.exists(png_abs) and os.path.getsize(png_abs) > 500:
+            return png_abs
+
     with tempfile.TemporaryDirectory() as td:
         html = os.path.join(td, "wrap.html")
         with open(html, "w", encoding="utf-8") as f:

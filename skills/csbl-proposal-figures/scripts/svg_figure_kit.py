@@ -252,7 +252,7 @@ def edit_svg_labels(src_svg: str, dst_svg: str, dst_png: str | None, replacement
     return {"replaced": replaced, "missing": missing, "rendered_png": rendered}
 
 
-def audit_svg_figure(svg_path: str, png_path: str) -> dict:
+def audit_svg_figure(svg_path: str, png_path: str, exact_fit: bool = False) -> dict:
     issues = []
     checks = {}
     svg_txt = open(svg_path, encoding="utf-8").read()
@@ -280,14 +280,39 @@ def audit_svg_figure(svg_path: str, png_path: str) -> dict:
         issues.append({"severity": "Med", "msg": f"Minimum text size at 150mm width is {min_pt_real:.1f}pt (<5.5pt)"})
 
     bad_reds = re.findall(r"#(?:ff0000|e60000|ff3333|dc2626)", svg_txt, re.I)
-    checks["palette_discipline"] = {"score": 8 if not bad_reds else 3, "max": 8, "disallowed_reds": len(bad_reds)}
+    has_shadow = "feDropShadow" in svg_txt
+    has_emoji = bool(re.search(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", " ".join(text_tags)))
+    pal_pen = (5 if bad_reds else 0) + (2 if has_shadow else 0) + (2 if has_emoji else 0)
+    checks["palette_discipline"] = {
+        "score": max(0, 8 - pal_pen), "max": 8,
+        "disallowed_reds": len(bad_reds), "has_drop_shadow": has_shadow, "has_emoji": has_emoji,
+    }
+    if has_shadow:
+        issues.append({"severity": "Med", "msg": "Anti-AI-slop: forbidden feDropShadow filter detected in SVG"})
+    if has_emoji:
+        issues.append({"severity": "Med", "msg": "Anti-AI-slop: decorative emoji detected in SVG text"})
 
-    im = Image.open(png_path)
+    import numpy as np
+    im = Image.open(png_path).convert("RGB")
     w, h = im.size
+    arr = np.array(im)
+    ys, xs = np.where((arr < 252).any(axis=2))
+    if len(xs):
+        L, T, R, B = int(xs.min()), int(ys.min()), int(w - 1 - xs.max()), int(h - 1 - ys.max())
+        fill_pct = round((xs.max() - xs.min() + 1) * (ys.max() - ys.min() + 1) / (w * h) * 100.0, 2)
+    else:
+        L, T, R, B, fill_pct = w, h, w, h, 0.0
     ratio = round(w / max(1, h), 3)
     ok_png = w >= 1600 and h >= 900
     ok_wide = 1.65 <= ratio <= 1.88  # 16:9 widescreen target (1.778)
-    checks["png_quality"] = {"score": (7 if ok_png else 2) + (3 if ok_wide else 1), "max": 10, "size": [w, h], "aspect_ratio": ratio}
+    ef_pen = 0
+    if exact_fit and (max(L, T, R, B) > 2 or fill_pct < 99.5):
+        ef_pen = 3
+        issues.append({"severity": "High", "msg": f"Exact-Fit outer margin/fill violation: L/T/R/B={L}/{T}/{R}/{B}px, fill={fill_pct}%"})
+    checks["png_quality"] = {
+        "score": max(0, (7 if ok_png else 2) + (3 if ok_wide else 1) - ef_pen), "max": 10,
+        "size": [w, h], "aspect_ratio": ratio, "outer_margins_px": [L, T, R, B], "bbox_fill_pct": fill_pct,
+    }
     if not ok_png:
         issues.append({"severity": "High", "msg": f"PNG resolution too small: {w}x{h}"})
     if not ok_wide:
@@ -307,12 +332,13 @@ def main():
     ap_aud = sub.add_parser("audit")
     ap_aud.add_argument("svg")
     ap_aud.add_argument("png")
+    ap_aud.add_argument("--exact-fit", action="store_true", help="Enforce 0-2 px outer margins and BBoxFill >= 99.5%")
     args = ap.parse_args()
     if args.cmd == "edit":
         repl = dict(item.split("=", 1) for item in args.replace)
         print(json.dumps(edit_svg_labels(args.src_svg, args.dst_svg, args.dst_png, repl), ensure_ascii=False, indent=2))
     elif args.cmd == "audit":
-        print(json.dumps(audit_svg_figure(args.svg, args.png), ensure_ascii=False, indent=2))
+        print(json.dumps(audit_svg_figure(args.svg, args.png, exact_fit=args.exact_fit), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

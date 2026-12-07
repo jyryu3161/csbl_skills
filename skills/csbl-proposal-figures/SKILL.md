@@ -1,20 +1,18 @@
 ---
 name: csbl-proposal-figures
-version: "2.1"
-updated_at: "2026-12-06"
+version: "2.2"
+updated_at: "2026-12-07"
 description: >-
-  식약처·신진·중견 등 연구개발과제 제안서 도식을 **16:9 와이드 비율(기본 2240×1260 px)**의
-  추후 글자 수정 가능한 SVG(`aria-label` + `data-role` + `<text>`)와 고해상도 PNG(Chrome headless)로
-  동시 제작하는 CSBL v2.1 제안서 그림 스킬.
-  문서(HWPX)와 발표자료(16:9 PPTX) 모두에 자연스럽게 들어가며, A4 150mm 삽입 시 ≥6pt 인쇄 가독성과
-  데이터 미니 차트·KPI 상태 배지·한계 바를 표준 지원한다.
+  식약처·신진·중견 연구개발과제 제안서 16:9 편집가능 SVG+PNG 도식(`svg_figure_kit.py`, 2240×1260 px) 및
+  반-AI-slop·PIL 무여백 감사. A4 150 mm 무여백 보고서·교과목 개발보고서 도식은 `csbl-gov-proposal-kit` Exact-Fit v3.2와 연계.
 ---
 
-# CSBL Proposal Figures v2.0 — 식약처형 편집가능 SVG + PNG 규격
+# CSBL Proposal Figures v2.2 — 식약처형 편집가능 16:9 SVG + PNG 규격
 
-1·2단계 3-LLM 벤치마크 1위(최고 Peer-2 93.8점) 스킬의 v2.0 업그레이드판이다.
+1·2단계 3-LLM 벤치마크 1위(최고 Peer-2 93.8점) 스킬의 v2.2 업그레이드판이다.
+*(참고: **A4 150.0 mm 세로 보고서·교과목 개발보고서·국가 재정지원사업용 사방 `0 px` 무여백 Exact-Fit v3.2 도식**이 필요할 때는 `csbl-gov-proposal-kit`의 `scripts/components.py` + `scripts/icons_bio.py` + `tokens/style_exact_fit.json` + `references/exact_fit_style_prompt.md`를 함께 사용한다.)*
 
-## v2.0 핵심 업그레이드 (95점+ 달성 규격)
+## v2.2 핵심 규격 (95점+ 달성 · 반-AI-slop · 무여백 감사)
 
 1. **16:9 와이드 비율 + A4(150mm) 인쇄 가독성 보장**:
    - **기본 캔버스 `2240 × 1260 px` (정확한 16:9 비율)** 사용 — 16:9 발표 슬라이드와 A4 보고서(150mm 폭 삽입 시 379 dpi) 모두에 여백 낭비 없이 자연스럽게 배치된다.
@@ -30,14 +28,16 @@ description: >-
    - **서사 흐름**: 좌→우(1단계 문제·데이터 → 2단계 통합 모델·기전 → 3단계 외부 검증·성능) + 하단(KPI 달성표 + 2차년도 로드맵 + 한계 띠).
 3. **추후 100% 텍스트 수정 가능 구조**:
    - 모든 문구는 `<g id="..." aria-label="문구" data-role="역할"><text ...>문구</text></g>`로 감싸 `svg_figure_kit.py edit` 또는 Illustrator/Figma에서 글자만 즉시 수정 가능.
-4. **색채 절제 & 용어·사실 100% 정합**:
-   - 흰 바탕 `#FFFFFF`, 연청 패널 `#F3F7FB`/`#E3EDF6`, 진청 헤더 `#1C5488`(그라데이션 `#2682BC→#4687B7`), 청록 성과 강조 `#157A6E`, 남색 본문 `#23384D`. 원색 빨강 금지.
+4. **색채 절제 · 반-AI-slop · 용어·사실 100% 정합**:
+   - 흰 바탕 `#FFFFFF`, 연청 패널 `#F3F7FB`/`#E3EDF6`, 진청 헤더 `#1C5488`(그라데이션 `#2682BC→#4687B7`), 청록 성과 강조 `#157A6E`, 남색 본문 `#23384D`. 원색 빨강 금지. 주황(`#C9551F`) 강조는 그림 1장당 최대 3곳 이하(주황 알약 글자는 WCAG AA 대비상 `navy`).
+   - **반-AI-slop 절대 금지**: 우상단 회색 부제, `M1~M5` 임의 모듈 코드, 드롭섀도(`feDropShadow`)·글로우, 장식 이모지, 파일명·경로·`snake_case` 함수명·백틱·원시 `^` 표기 금지.
+   - **외곽 공백 최소화 & HWPX 무여백 삽입**: PIL 비흰색 바운딩 박스 외곽 여백을 최소화하고, HWPX 삽입 시 이미지 문단 `ls=100%` + OWPML `<hp:pic>` 6태그 동기화를 유지한다.
    - 사실표 외 수치 창작 금지, 미제정 법률 시행 표기 금지, AI 상투어·줄표(`—`) 금지.
 
 ## 필수 자가 검수 루프 (종료 전 반드시 실행)
 
 1. `svg_figure_kit.py`의 `save_and_render(svg_path, png_path)`로 SVG + PNG 동시 저장.
-2. `python3 <skill_dir>/scripts/svg_figure_kit.py audit <fig_editable.svg> <fig.png>` → **40/40 (issues 0)** 확인.
+2. `python3 <skill_dir>/scripts/svg_figure_kit.py audit <fig_editable.svg> <fig.png>` (무여백 검증 시 `--exact-fit` 추가) → **40/40 (issues 0)** 확인.
 3. 렌더링된 PNG를 이미지 읽기 도구로 직접 열어 모든 패널의 텍스트 잘림·경계 침범·막대-숫자 겹침·가독성을 눈으로 검증하고 결함 발견 시 즉시 수정·재렌더한다.
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)

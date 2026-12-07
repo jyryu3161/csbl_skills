@@ -3,7 +3,7 @@
 ## 크기와 판
 | 판 | 캔버스 | 삽입 | 최소 글자(삽입 기준) | 빌드 |
 |---|---|---|---|---|
-| 보고서용 | 폭 150 mm | HWPX 그림틀 128~140 mm | 6.8 pt | `figkit.Fig(150, H)` + `typography` |
+| 보고서용 | 폭 150 mm (높이 101~106 mm 권장) | HWPX 본문 전폭 150 mm (또는 틀 128~144 mm) | 6.8 pt (150 mm 마스터 7.6 pt+) | `figkit.Fig(150, H)` + `typography` / `tokens/style_exact_fit.json` |
 | 발표용 | 305 × 114 mm | 슬라이드 본문 12.0 in(1:1) | 11 pt | `typography_deck` 토큰으로 바꿔 끼움 |
 
 - 같은 `content.json`에서 두 판을 만든다. 발표용은 문장을 줄이고 행을 가로로 펼친다. 보고서용 그림을 축소해 쓰지 않는다.
@@ -33,6 +33,12 @@
 - `그림.layout.json`에는 모든 도형·글자의 위치, 역할, 색이 들어 있다. `fig_audit.py`가 이 파일로 넘침, 겹침, 대비, 정렬을 잰다.
 - 문구를 고칠 때는 `content.json`만 바꾸고 다시 빌드한다. 좌표 상수는 빌드 스크립트 위쪽에 모여 있다.
 
+## 무여백 Exact-Fit & 반-AI-slop 규약 (v1.2 기본 권장)
+- **사방 외곽 여백 `0 px` (`BBoxFill >= 99.5%`)**: 상단 리본 `y = 0.0`, 하단 결론 띠 `y_end = H`, 좌우 `x = 0.0 ~ 150.0 mm`로 캔버스에 밀착한다. 우측 강조 테두리(`stroke-width <= 0.45 mm`)를 쓰는 카드는 우측 끝을 `X_CARD_R = 149.75 mm`로 두어 반픽셀 잘림(`0.0 px`)을 원천 차단한다(`scripts/components.py` 기본값).
+- **반-AI-slop 금지**: 배너 우상단 회색 부제, `M1~M5` 같은 임의 모듈 코드, 드롭섀도(`feDropShadow`)·글로우, 장식 이모지, 파일명·경로·`snake_case` 함수명·원시 캐럿(`^`), 소제목–직후 본문 어구 중복, 카드 내부 죽은 여백을 금지한다.
+- **한글(HWPX) 1:1 무여백 삽입**: 이미지 문단 줄간격은 반드시 `100%`(`ls=100`, `keepWithNext="1"`)로 고정하고, `<hp:pic>` 6개 태그(`orgSz`, `curSz`, `sz`, `imgRect`, `imgClip`, `imgDim`)를 본문 전폭(`150.0 mm = 42519 HWPUNIT`) 기준으로 완전 동기화한다. 상세 프롬프트와 검증 코드는 [무여백 Exact-Fit 스타일·프롬프트 가이드](exact_fit_style_prompt.md)를 참고한다.
+
 ## 아이콘
-- `scripts/icons.py`의 벡터 아이콘을 쓴다. 생쥐, 사람, 깔때기, 오가노이드, AI 화면, 문서 검증, ≠ 등이 있다. 팔레트 색만 쓰며, 새 아이콘도 같은 함수 형태로 추가한다.
+- `scripts/icons.py`(생쥐·사람·깔때기·오가노이드·AI 화면·문서 검증·`≠`)와 `scripts/icons_bio.py`(AI·생물정보·SW·보안·교육 19종: `dna`, `terminal`, `agent_loop`, `database`, `graph_wiki`, `plug_mcp`, `container_box`, `shield` 등, 원형 `#EEF3FA` 배지 지원)의 벡터 아이콘을 쓴다. 팔레트 색만 쓰며, 새 아이콘도 같은 함수 형태로 추가한다.
+- 공용 5구역 레이아웃 도형 10종(`draw_banner`, `draw_goal`, `draw_row_label`, `draw_header_card`, `draw_accent_card`, `draw_timeline`, `draw_chevron_row`, `draw_bridge`, `draw_down_cue`, `draw_feedback_loop`)과 `check_exact_fit()` 검증은 `scripts/components.py`에서 바로 불러 쓴다.
 - 사실적인 일러스트(장기칩, 세포 등)가 꼭 필요하면 [이미지 에셋 프롬프트](image_asset_prompts.md)로 투명 PNG를 만든다. 넣은 뒤에도 A5 대비와 F6 일관성 검사를 다시 통과시킨다.

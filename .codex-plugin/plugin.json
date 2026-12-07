@@ -1,6 +1,6 @@
 {
   "name": "csbl-skills",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "CSBL (Soongsil University) commercial-grade cross-LLM research, manuscript, grant proposal, scientific plotting, GEM/omics, teaching, and PI workflow suite (30 csbl-* skills).",
   "author": {
     "name": "Computational Systems Biology Lab (CSBL), Soongsil University"

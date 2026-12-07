@@ -1,0 +1,111 @@
+{
+ "schema_version": 1,
+ "name": "gov-proposal Exact-Fit v3.2 (국가사업·교과목 개발 결과보고서 무여백 도식)",
+ "source": "csbl-gov-proposal-kit 기본 토큰 + Exact-Fit 0px 무여백 150mm 규격 + diagram-design/svg-diagram 반-AI-slop 규약",
+ "units": "그림 좌표 mm, 글자 pt(마스터 150 mm 기준, 150 mm 전폭 삽입 시 1:1, 144 mm 삽입 시 ×0.96)",
+ "font": {
+  "family": "NanumSquare_ac",
+  "css_fallback": "'NanumSquare_ac', 'NanumSquare', 'Pretendard', 'Noto Sans KR', sans-serif",
+  "files": {
+   "regular": [
+    "~/Library/Fonts/NanumSquare_acR.ttf",
+    "/Library/Fonts/NanumSquare_acR.ttf",
+    "/usr/share/fonts/truetype/nanum/NanumSquare_acR.ttf"
+   ],
+   "bold": [
+    "~/Library/Fonts/NanumSquare_acB.ttf",
+    "/Library/Fonts/NanumSquare_acB.ttf",
+    "/usr/share/fonts/truetype/nanum/NanumSquare_acB.ttf"
+   ],
+   "extrabold": [
+    "~/Library/Fonts/NanumSquare_acEB.ttf",
+    "/Library/Fonts/NanumSquare_acEB.ttf",
+    "/usr/share/fonts/truetype/nanum/NanumSquare_acEB.ttf"
+   ]
+  },
+  "env_override": "GOVKIT_FONT_REGULAR / GOVKIT_FONT_BOLD / GOVKIT_FONT_EXTRABOLD",
+  "license": "SIL OFL 1.1 (네이버 나눔스퀘어 ac)"
+ },
+ "palette": {
+  "navy": "#1E3A6E",
+  "blue": "#2F5FA7",
+  "sky": "#4F8FD1",
+  "teal": "#1F7A86",
+  "teal_light": "#DDF0F1",
+  "label_grey": "#5B6676",
+  "panel": "#EEF3FA",
+  "panel_alt": "#F5F7FA",
+  "line": "#C7D3E3",
+  "text": "#1F2A3C",
+  "text_sub": "#4A5566",
+  "accent": "#C9551F",
+  "accent_light": "#FCEDE4",
+  "white": "#FFFFFF"
+ },
+ "palette_rules": [
+  "남색·청색·하늘색·청록 4단 계열이 구조를 담당하고, 회색 라벨 기둥이 행 이름을 맡는다.",
+  "주황(accent)은 문제·위험·핵심 수치 강조에만 쓰며 그림 1장당 3곳 이하. 주황 알약 내부 글자는 WCAG AA 대비상 navy(#1E3A6E)를 쓴다.",
+  "빨강·보라·형광색·이종 색상 그라데이션 금지.",
+  "사방 외곽 여백 0.0 mm, 우측 외곽선 카드 끝 X_CARD_R = 149.75 mm(0.0 px 테두리 절삭 방지)."
+ ],
+ "gradients": {
+  "banner": ["#1E3A6E", "#2F5FA7"],
+  "card_navy": ["#1E3A6E", "#2B4F8C"],
+  "card_blue": ["#2F5FA7", "#3B6FB6"],
+  "card_teal": ["#176A75", "#1F7A86"],
+  "label": ["#55606F", "#667283"],
+  "goal": ["#1E3A6E", "#2F5FA7"]
+ },
+ "typography": {
+  "banner": {"pt": 10.6, "weight": "extrabold", "color": "#FFFFFF"},
+  "row_label": {"pt": 9.4, "weight": "bold", "color": "#FFFFFF"},
+  "card_header": {"pt": 8.6, "weight": "bold", "color": "#FFFFFF"},
+  "card_title": {"pt": 8.6, "weight": "bold", "color": "#1F2A3C"},
+  "key_number": {"pt": 13.5, "weight": "extrabold", "color": "#1E3A6E"},
+  "key_number_alert": {"pt": 13.5, "weight": "extrabold", "color": "#C9551F"},
+  "body": {"pt": 7.6, "weight": "regular", "color": "#1F2A3C"},
+  "body_bold": {"pt": 7.6, "weight": "bold", "color": "#1E3A6E"},
+  "chip": {"pt": 7.6, "weight": "bold", "color": "#1E3A6E"},
+  "year": {"pt": 8.6, "weight": "extrabold", "color": "#2F5FA7"},
+  "goal": {"pt": 9.2, "weight": "extrabold", "color": "#FFFFFF"},
+  "source": {"pt": 7.6, "weight": "regular", "color": "#4A5566"}
+ },
+ "min_pt_at_insert": 6.8,
+ "max_distinct_sizes": 6,
+ "geometry": {
+  "master_width_mm": 150.0,
+  "target_height_mm_range": [101.0, 106.0],
+  "x_left_mm": 0.0,
+  "x_right_mm": 150.0,
+  "x_card_right_mm": 149.75,
+  "label_width_mm": 10.0,
+  "content_x0_mm": 11.8,
+  "content_width_mm": 137.95,
+  "row_gap_mm": 2.0,
+  "banner_height_mm": 9.2,
+  "goal_height_mm": 9.8,
+  "insert_width_mm": {"hwpx_frame": 150.0, "hwpx_narrow": 144.0, "pptx": 190.0},
+  "corner_mm": 1.6,
+  "stroke_mm": 0.25,
+  "gutter_mm": 2.0,
+  "text_pad_mm": 1.0,
+  "png_px_per_mm": 14,
+  "deck_canvas_mm": [305, 114]
+ },
+ "hwpx_insert": {
+  "pic_width_hwpunit": 42519,
+  "pic_width_mm": 150.0,
+  "para_line_spacing_pct": 100,
+  "para_prev_hwpunit": 120,
+  "para_next_hwpunit": 40,
+  "keep_with_next": true,
+  "sync_tags": ["orgSz", "curSz", "sz", "imgRect", "imgClip", "imgDim"]
+ },
+ "anti_slop_rules": [
+  "우상단 회색 영문/한글 부제 금지",
+  "M1/M2/M3 등 임의 모듈 코드 접두사 금지",
+  "feDropShadow·글로우·장식 이모지·래스터 클립아트 금지",
+  "파일명·디렉터리 경로·snake_case 함수명·백틱·원시 캐럿(^) 금지",
+  "카드 소제목과 직후 첫 본문 문구 중복 금지"
+ ]
+}

@@ -15,6 +15,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import math
 import os
 import re
 from html import escape
@@ -198,32 +199,48 @@ class Fig:
                 attrs += f' stroke-dasharray="{dash}"'
         return self._shape(id, kind, bbox, fills, st, f'<path id="__ID__" {attrs}/>', parent)
 
-    def circle(self, cx, cy, r, fill="white", stroke=None, sw=None, id=None, kind="circle", parent=None):
+    def circle(self, cx, cy, r, fill="white", stroke=None, sw=None, dash=None, id=None, kind="circle", parent=None):
         f, fills = self._fill_attr(fill)
         st = self.c(stroke)
         sw = self.G["stroke_mm"] if sw is None else sw
         attrs = f'cx="{_fmt(cx)}" cy="{_fmt(cy)}" r="{_fmt(r)}" fill="{f}"'
         if st:
             attrs += f' stroke="{st}" stroke-width="{_fmt(sw)}"'
+            if dash:
+                attrs += f' stroke-dasharray="{dash}"'
         return self._shape(id, kind, (cx - r, cy - r, cx + r, cy + r), fills, st,
                            f'<circle id="__ID__" {attrs}/>', parent)
+
+    def star(self, cx, cy, r_out, r_in=None, fill="accent", stroke="white", sw=0.25, id=None, parent=None):
+        r_in = r_in or r_out * 0.44
+        pts = []
+        for i in range(10):
+            ang = -math.pi / 2 + i * math.pi / 5
+            rr = r_out if i % 2 == 0 else r_in
+            pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
+        d = "M" + " L".join(f"{_fmt(x)} {_fmt(y)}" for x, y in pts) + " Z"
+        return self.path(d, (cx - r_out, cy - r_out, cx + r_out, cy + r_out), fill=fill, stroke=stroke, sw=sw, id=id, kind="cue", parent=parent)
+
+    def tri_down(self, cx, y_top, w=5.6, h=2.4, fill="line", id=None, parent=None):
+        """행 사이 흐름 표시 아래 삼각형(국가사업 도식 표준)."""
+        d = f"M{_fmt(cx - w / 2)} {_fmt(y_top)} L{_fmt(cx + w / 2)} {_fmt(y_top)} L{_fmt(cx)} {_fmt(y_top + h)} Z"
+        return self.path(d, (cx - w / 2, y_top, cx + w / 2, y_top + h), fill=fill, id=id, kind="cue", parent=parent)
 
     def line(self, x1, y1, x2, y2, color="line", sw=None, dash=None, id=None, parent=None):
         d = f"M{_fmt(x1)} {_fmt(y1)} L{_fmt(x2)} {_fmt(y2)}"
         bbox = (min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2))
         return self.path(d, bbox, stroke=color, sw=sw, id=id, kind="line", parent=parent, dash=dash)
 
-    def arrow(self, pts, color="blue", sw=0.6, head=1.8, id=None, parent=None, double=False):
+    def arrow(self, pts, color="blue", sw=0.48, head=1.6, id=None, parent=None, double=False, dash=None):
         """꺾은선 화살표. pts=[(x,y),...] 마지막 점에 삼각 머리."""
         col = self.c(color)
 
         def head_at(p, q):
-            import math
             ang = math.atan2(q[1] - p[1], q[0] - p[0])
             hx, hy = q
             a1 = (hx - head * math.cos(ang - 0.5), hy - head * math.sin(ang - 0.5))
             a2 = (hx - head * math.cos(ang + 0.5), hy - head * math.sin(ang + 0.5))
-            bx, by = hx - head * 0.8 * math.cos(ang), hy - head * 0.8 * math.sin(ang)
+            bx, by = hx - head * 0.78 * math.cos(ang), hy - head * 0.78 * math.sin(ang)
             return (f'<path d="M{_fmt(hx)} {_fmt(hy)} L{_fmt(a1[0])} {_fmt(a1[1])} '
                     f'L{_fmt(a2[0])} {_fmt(a2[1])} Z" fill="{col}"/>'), (bx, by)
 
@@ -235,11 +252,12 @@ class Fig:
             body[0] = start
         d = "M" + " L".join(f"{_fmt(x)} {_fmt(y)}" for x, y in body)
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        da = f' stroke-dasharray="{dash}"' if dash else ""
         svg = (f'<g id="__ID__"><path d="{d}" fill="none" stroke="{col}" stroke-width="{_fmt(sw)}" '
-               f'stroke-linecap="round" stroke-linejoin="round"/>{h1}{h0}</g>')
+               f'stroke-linecap="round" stroke-linejoin="round"{da}/>{h1}{h0}</g>')
         return self._shape(id, "arrow", (min(xs), min(ys), max(xs), max(ys)), [col], col, svg, parent)
 
-    def ribbon(self, x, y, w, h, fill=("grad", "banner"), tip=2.6, id=None):
+    def ribbon(self, x, y, w, h, fill=("grad", "banner"), tip=2.4, id=None):
         """양 끝이 화살촉 모양인 제목 리본(참고 양식 사업개요도 상단 띠)."""
         d = (f"M{_fmt(x)} {_fmt(y + h / 2)} L{_fmt(x + tip)} {_fmt(y)} L{_fmt(x + w - tip)} {_fmt(y)} "
              f"L{_fmt(x + w)} {_fmt(y + h / 2)} L{_fmt(x + w - tip)} {_fmt(y + h)} L{_fmt(x + tip)} {_fmt(y + h)} Z")
@@ -254,6 +272,115 @@ class Fig:
 
     def raw(self, svg: str, bbox, fills, kind="icon", id=None, parent=None):
         return self._shape(id, kind, bbox, fills, None, f'<g id="__ID__">{svg}</g>', parent)
+
+    def seg_arrow(self, pts, color="line", sw=0.42, head=1.25, dash=None, parent=None):
+        """직교 다중 세그먼트 화살표 — 중간 선분은 line, 마지막 선분만 arrow로 그려 bbox 간섭 제거."""
+        for a, b in zip(pts[:-2], pts[1:-1]):
+            self.line(a[0], a[1], b[0], b[1], color=color, sw=sw, dash=dash, parent=parent)
+        return self.arrow([pts[-2], pts[-1]], color=color, sw=sw, head=head, dash=dash, parent=parent)
+
+    def top_bar(self, x: float, y: float, w: float, h: float = 0.95, color: str = "teal", r: float = 1.2, parent=None) -> str:
+        """카드 상단 둥근 모서리와 일치하는 얇은 악센트 띠."""
+        rr = min(r, h, w / 2)
+        d = (
+            f"M{_fmt(x)} {_fmt(y + h)} L{_fmt(x)} {_fmt(y + rr)} "
+            f"Q{_fmt(x)} {_fmt(y)} {_fmt(x + rr)} {_fmt(y)} "
+            f"L{_fmt(x + w - rr)} {_fmt(y)} Q{_fmt(x + w)} {_fmt(y)} {_fmt(x + w)} {_fmt(y + rr)} "
+            f"L{_fmt(x + w)} {_fmt(y + h)} Z"
+        )
+        return self.path(d, (x, y, x + w, y + h), fill=color, kind="accent_bar", parent=parent)
+
+    def left_bar(self, x: float, y: float, h: float, w: float = 1.0, color: str = "teal", r: float = 1.1, parent=None) -> str:
+        """카드 좌측 둥근 모서리와 일치하는 얇은 악센트 띠."""
+        rr = min(r, w, h / 2)
+        d = (
+            f"M{_fmt(x + w)} {_fmt(y)} L{_fmt(x + rr)} {_fmt(y)} "
+            f"Q{_fmt(x)} {_fmt(y)} {_fmt(x)} {_fmt(y + rr)} "
+            f"L{_fmt(x)} {_fmt(y + h - rr)} Q{_fmt(x)} {_fmt(y + h)} {_fmt(x + rr)} {_fmt(y + h)} "
+            f"L{_fmt(x + w)} {_fmt(y + h)} Z"
+        )
+        return self.path(d, (x, y, x + w, y + h), fill=color, kind="accent_bar", parent=parent)
+
+    def brace_h(self, x1: float, x2: float, y: float, drop: float = 1.8, color: str = "teal", sw: float = 0.34, parent=None) -> str:
+        """아래쪽 수평 브래킷 괄호."""
+        xm = (x1 + x2) / 2
+        d = (
+            f"M{_fmt(x1)} {_fmt(y)} L{_fmt(x1)} {_fmt(y + drop)} "
+            f"L{_fmt(x2)} {_fmt(y + drop)} L{_fmt(x2)} {_fmt(y)} "
+            f"M{_fmt(xm)} {_fmt(y + drop)} L{_fmt(xm)} {_fmt(y + drop + 1.3)}"
+        )
+        return self.path(d, (x1, y, x2, y + drop + 1.3), stroke=color, sw=sw, kind="line", parent=parent)
+
+    def pill(
+        self, x: float, y: float, w: float, h: float, text: str, role: str = "chip",
+        fill: str = "panel", stroke: str | None = "line", sw: float = 0.26,
+        text_color: str | None = None, r: float | None = None, dash: str | None = None, parent=None,
+    ) -> str:
+        """라운드 필 태그."""
+        rr = h / 2 if r is None else r
+        pid = self.rect(x, y, w, h, fill=fill, stroke=stroke, sw=sw, r=rr, dash=dash, kind="pill", parent=parent)
+        self.text(x + w / 2, y + h / 2, text, role, anchor="middle", color=text_color, box=pid)
+        return pid
+
+    def gov_banner(self, pill_text: str, title_text: str, y: float = 0.0, h: float = 9.2, x: float = 0.0) -> float:
+        """상단 남색->청색 그라데이션 리본 + 왼쪽 흰 알약 꼬리표 + 한 줄 결론 메시지."""
+        w = self.w - 2 * x
+        rb = self.ribbon(x, y, w, h, fill=("grad", "banner"), tip=2.4)
+        pw = self.measure(pill_text, "chip") + 6.0
+        px = x + 3.8
+        ph = 5.9
+        py = y + (h - ph) / 2
+        pill = self.rect(px, py, pw, ph, fill="white", r=ph / 2, kind="pill", parent=rb)
+        self.text(px + pw / 2, py + ph / 2, pill_text, "chip", anchor="middle", box=pill)
+        rem_x0 = px + pw
+        rem_cx = rem_x0 + (x + w - 2.4 - rem_x0) / 2
+        self.text(rem_cx, y + h / 2, title_text, "banner", anchor="middle", box=rb)
+        return y + h
+
+    def gov_row_label(self, x: float, y: float, w: float, h: float, lines: list[str], vertical: bool = True) -> str:
+        """왼쪽 회색 그라데이션 세로 행 라벨 기둥."""
+        b = self.rect(x, y, w, h, fill=("grad", "label", True), r=1.8, kind="label")
+        if vertical and len(lines) == 1:
+            self.vtext(x + w / 2, y + h / 2, lines[0], "row_label", box=b)
+        else:
+            th = self.para_height(len(lines), "row_label", leading=1.25)
+            self.para(x + w / 2, y + (h - th) / 2, lines, "row_label", anchor="middle", box=b, leading=1.25)
+        return b
+
+    def gov_card(
+        self, x: float, y: float, w: float, h: float, header: str | None = None,
+        grad_key: str = "card_navy", header_h: float = 6.0, fill: str = "white",
+        stroke: str = "line", parent=None,
+    ) -> tuple[str, float]:
+        """흰 바탕 + 외곽선 + 상단 그라데이션 머리띠 카드."""
+        cid = self.rect(x, y, w, h, fill=fill, stroke=stroke, r=1.6, kind="box", parent=parent)
+        if header is not None:
+            r = 1.6
+            d = (
+                f"M{_fmt(x)} {_fmt(y + header_h)} L{_fmt(x)} {_fmt(y + r)} "
+                f"Q{_fmt(x)} {_fmt(y)} {_fmt(x + r)} {_fmt(y)} "
+                f"L{_fmt(x + w - r)} {_fmt(y)} Q{_fmt(x + w)} {_fmt(y)} {_fmt(x + w)} {_fmt(y + r)} "
+                f"L{_fmt(x + w)} {_fmt(y + header_h)} Z"
+            )
+            hid = self.path(d, (x, y, x + w, y + header_h), fill=("grad", grad_key), kind="header", parent=cid)
+            self.text(x + w / 2, y + header_h / 2, header, "card_header", anchor="middle", box=hid)
+            return cid, y + header_h
+        return cid, y
+
+    def gov_goal_bar(self, tag: str, text: str, y: float, h: float = 9.8, x: float = 0.0) -> float:
+        """하단 남색->청색 그라데이션 결론 띠 + 왼쪽 흰 알약 꼬리표."""
+        w = self.w - 2 * x
+        gb = self.rect(x, y, w, h, fill=("grad", "goal"), r=1.8, kind="goal_bar")
+        pw = self.measure(tag, "chip") + 6.0
+        px = x + 3.0
+        ph = 5.9
+        py = y + (h - ph) / 2
+        pill = self.rect(px, py, pw, ph, fill="white", r=ph / 2, kind="pill", parent=gb)
+        self.text(px + pw / 2, py + ph / 2, tag, "chip", anchor="middle", box=pill)
+        rem_x0 = px + pw
+        rem_cx = rem_x0 + (x + w - 1.6 - rem_x0) / 2
+        self.text(rem_cx, y + h / 2, text, "goal", anchor="middle", box=gb)
+        return y + h
 
     # ── 글자 ────────────────────────────────────────────────────────────────
     def style(self, role: str, **over) -> dict:
@@ -408,7 +535,7 @@ class Fig:
             f.write(self.to_svg(outline=True))
         layout = {"name": self.name, "canvas_mm": [self.w, self.h], "tokens": self.T["name"],
                   "palette": self.P, "gradients": self.T.get("gradients", {}), "typography": self.TY, "geometry": self.G,
-                  "min_pt_at_insert": self.T.get("min_pt_at_insert", 6.3),
+                  "min_pt_at_insert": self.T.get("min_pt_at_insert", 6.8),
                   "max_distinct_sizes": self.T.get("max_distinct_sizes", 6),
                   "missing_glyphs": sorted(self.F.missing),
                   "shapes": list(self.shapes.values()), "texts": self.texts}

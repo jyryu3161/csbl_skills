@@ -3,7 +3,7 @@
 > **Commercial-Grade Cross-LLM Research, Manuscript, Grant Proposal, Teaching & PI Operating Suite**  
 > Identical, publication-grade output quality across **Antigravity (Gemini)**, **Claude Code**, and **OpenAI Codex**.
 
-![Version](https://img.shields.io/badge/version-2.5.0-1B365D)
+![Version](https://img.shields.io/badge/version-2.6.0-1B365D)
 ![Skills](https://img.shields.io/badge/skills-30%20csbl--*-0072B2)
 ![Compatibility](https://img.shields.io/badge/plugins-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-009E73)
 ![Benchmarks](https://img.shields.io/badge/blind%20judgments-368%20verified-D97706)
@@ -14,7 +14,7 @@
 [OpenAI Image Key Setup](#openai-image-api-key-env-설정-안내) &ensp;·&ensp;
 [30 Skills Guide (역할·호출 예시)](#complete-catalog--30-csbl--skills-역할--자연어-호출-가이드) &ensp;·&ensp;
 [Cross-Project Sync (`csbl sync`)](#타-프로젝트-세션에서-스킬-수정-반영-csbl-sync) &ensp;·&ensp;
-[Benchmarks (342 Judgments)](#empirical-benchmark-evidence-342-blind-3-llm-judgments) &ensp;·&ensp;
+[Benchmarks (368 Judgments)](#empirical-benchmark-evidence-368-blind-3-llm-judgments) &ensp;·&ensp;
 [CLI Reference](#daily-playbook--csbl-cli-reference)
 
 ---
@@ -38,7 +38,7 @@ flowchart LR
 ```
 
 ### Six Engineering Pillars (Every One Quantitatively Benchmarked)
-1. **Programmatic Builders Over Freehand Formatting**: Bundled Python kits (`pptx_navy_kit.py`, `hwpx_navy_kit.py`, `svg_figure_kit.py`, `ng_plot_kit.py`, `lecture_deck_kit.py`, `academic_talk_kit.py`, `ssu-theme-v2.css`) lifted deliverables **+11 to +20 pts** over starter-template filling.
+1. **Programmatic Builders Over Freehand Formatting**: Bundled Python kits (`pptx_navy_kit.py`, `hwpx_navy_kit.py`, `figkit.py` + `components.py` + `icons_bio.py` [Exact-Fit v3.2 0 px], `svg_figure_kit.py`, `ng_plot_kit.py`, `lecture_deck_kit.py`, `academic_talk_kit.py`, `ssu-theme-v2.css`) lifted deliverables **+11 to +20 pts** over starter-template filling.
 2. **Frontier Design-Tree Grilling ([docs/PREFLIGHT_PROTOCOL.md](docs/PREFLIGHT_PROTOCOL.md))**: Resolves scope, domain research, single vs 3-LLM Arena mode, round count (`1–3`), and target `Peer-2` score (`90 / 93 / 95+`) using numbered `Q1/Q2 + ➡️` defaults before drafting. Agents look up facts; humans make decisions.
 3. **Deterministic Mechanical Pre-Guard (`csbl guard`, `<1 ms`, zero LLM cost)**: Fixes safe mechanical defects (`µ→μ`, em-dashes, safe AI phrases) before judging (**`+2.0 Auto / +1.75 Peer-2`, reaching `95.50/100`**).
 4. **Stateless Goldfish Triage + Negative-Rule Ledger ([docs/NEGATIVE_RULE_LEDGER.md](docs/NEGATIVE_RULE_LEDGER.md))**: Fresh-context synthesizer deduplicates 3-judge critiques and classifies `PROPOSE FIX / CONTEST / DECLINE` before patching (**`+2.25 Peer-2` / `+13.50 pt` swing vs raw dump, `3.4×` faster**), backed by **Safe Best-Round Checkpointing & Automatic Rollback**.
@@ -168,14 +168,14 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
 |---|---|---|---|---|
 | [`csbl-grant-rfp-analyzer`](skills/csbl-grant-rfp-analyzer/SKILL.md) | `auto` | 과기정통부·식약처·연구재단 공고문/RFP 해부(Go/No-Go, 배점 공략표, KPI 추적표, 연차별 예산·컨소시엄, Red-Team 방어 Top 5) | *"이 식약처 공고문 RFP 분석해서 수주 전략서 만들어줘"* | `rfp_analysis.md` |
 | [`csbl-grant-narrative-writer`](skills/csbl-grant-narrative-writer/SKILL.md) | `auto` | RFP 배점표 1:1 매핑과 탈-AI 문체로 국가 R&D 과제제안서 본문(필요성·동향비교·창의성·연차별 전략·Plan B·8열 KPI·도식 연동) 집필 | *"식약처 AI-NAMs 과제제안서 본문 배점표 맞춰 작성해줘"* | `proposal_narrative.md` |
-| [`csbl-gov-proposal-kit`](skills/csbl-gov-proposal-kit/SKILL.md) | `auto` | 교육부·과기정통부 국가 재정지원사업(BK21·특성화대학) **150 mm 도식 + 개조식 A4 HWPX 1쪽 + BK21 PPTX** 단일 `content.json` 동시 제작 | *"국가사업 사업계획서 필요성 그림·HWPX 1쪽·BK21 슬라이드 한 벌로 만들어줘"* | `*.svg`, `*.png`, `*.hwpx`, `*.pptx`, `content.json` |
-| [`csbl-proposal-figures`](skills/csbl-proposal-figures/SKILL.md) | `auto` | 식약처·신진·중견 개인/공동연구 제안서용 **16:9 와이드(`2240×1260 px`, 379 dpi)** 추후 글자 수정 가능한 벡터 도식 (+ 선택적 OpenAI 일러스트 합성) | *"AI NAMs 과제 연구개념도 16:9 제안서 그림으로 그려줘"* | `*.svg` (`<text>`+`aria-label`), `*.png`, `build_fig.py` |
+| [`csbl-gov-proposal-kit`](skills/csbl-gov-proposal-kit/SKILL.md) | `auto` | 국가 재정지원사업(BK21·특성화)·교과목/연구개발 보고서용 **Exact-Fit v3.2 150 mm 0 px 도식**(10종 컴포넌트·19종 AI/바이오 벡터 아이콘·Anti-AI-Slop·PIL 0 px 감사·HWPX `ls=100%` 6태그 밀착 삽입) + 개조식 A4 HWPX + BK21 PPTX 동시 제작 | *"국가사업·교과목 보고서 도식을 150mm 여백 0px Exact-Fit v3.2로 그려서 HWPX·PPTX에 넣어줘"* | `*.svg`, `*.png` (2100 px), `*.hwpx`, `*.pptx`, `content.json` |
+| [`csbl-proposal-figures`](skills/csbl-proposal-figures/SKILL.md) | `auto` | 식약처·신진·중견 개인/공동연구 제안서용 **16:9 와이드(`2240×1260 px`, 379 dpi)** 추후 글자 수정 가능한 벡터 도식(PIL 0 px 여백·Anti-AI-Slop 감사 + 선택적 OpenAI 일러스트 합성) | *"AI NAMs 과제 연구개념도 16:9 제안서 그림으로 그려줘"* | `*.svg` (`<text>`+`aria-label`), `*.png`, `build_fig.py` |
 | [`csbl-patent-disclosure`](skills/csbl-patent-disclosure/SKILL.md) | `auto` | AI·바이오 연구성과의 산학협력단·변리사 제출용 직무발명신고서(종래기술 한계, 정량 실시예, 독립항/종속항 청구항 초안, 도면 부호, 선공개 리스크) | *"이 모델 특허 직무발명신고서랑 청구항 초안 써줘"* | `invention_disclosure.md` |
 
 ### 4. 결과보고서 · 의사결정 분석 · 출판급 그래프 · 바이오 파이프라인 (4)
 | 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
 |---|---|---|---|---|
-| [`csbl-research-report`](skills/csbl-research-report/SKILL.md) | `auto` | 과제 연차·단계·최종 결과보고서 **1:1 매칭 모던 네이비 HWPX(평서체) + PPTX(개조식) + Nature 직접 그래프 + 9열 증빙 KPI표** | *"이 실험 CSV로 1차년도 과제 결과보고서 HWPX랑 발표 PPTX 같이 만들어줘"* | `*.hwpx`, `*.pptx`, `*.png`, `*.svg` |
+| [`csbl-research-report`](skills/csbl-research-report/SKILL.md) | `auto` | 과제 연차·단계·최종 결과보고서 **1:1 매칭 모던 네이비 HWPX(평서체·`ls=100%` 6태그 밀착 그림 삽입) + PPTX(개조식) + Nature 직접 그래프 + 9열 증빙 KPI표** | *"이 실험 CSV로 1차년도 과제 결과보고서 HWPX랑 발표 PPTX 같이 만들어줘"* | `*.hwpx`, `*.pptx`, `*.png`, `*.svg` |
 | [`csbl-nature-plots`](skills/csbl-nature-plots/SKILL.md) | `auto` | 원자료 CSV/JSON에서 *Nature Genetics* 수준 다중 패널(`a–d`) 그래프 직접 작도(Okabe-Ito 팔레트, TeX 수식, 300 dpi PNG + 편집가능 SVG) | *"이 CSV 데이터로 Nature 스타일 4패널 그래프 코드로 그려줘"* | `*.png` (300–600 dpi), `*.svg`, `plot_*.py` |
 | [`csbl-analysis-report`](skills/csbl-analysis-report/SKILL.md) | `auto` | 의사결정자용 Executive Summary + 학술 본문 + 7열 권고표(인과 메커니즘·반론 포함) + 가정 등록부 + Base64 내장 단일 HTML | *"이 분석 결과 컨설팅+논문형 오프라인 HTML 보고서로 정리해줘"* | `*_standalone.html` |
 | [`csbl-gem-omics-pipeline`](skills/csbl-gem-omics-pipeline/SKILL.md) | `auto` | 신입 연구원용 GEM 큐레이션(HiGHS·이중 EGC·memote·KO 4대 게이트), Bulk RNA-seq 이소폼 스위치(DTE/DTU·인과유전자), TF 드라이버(ULM+발현 교차검증) SOP | *"GEM EGC랑 성장률 저하 디버깅 SOP 적용해줘"*, *"Bulk RNA-seq DTU 분석 체크해줘"* | `pipeline_sop_audit.md`, 코드·체크리스트 |
@@ -258,7 +258,7 @@ csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mf
 |---|---|
 | `csbl setup [--pip] [--yes] [--dry-run]` | Fresh-machine onboarding (`.env`, 30 skill + 5 command symlinks across 3 tools, `csbl` CLI, `doctor`) |
 | `csbl doctor` | Verifies Python packages, LibreOffice, Poppler, Chrome, `kordoc`, Korean fonts, CLIs, `.env` |
-| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 30 `SKILL.md` frontmatters, 52 Python scripts, EN+KO proof tests, and context budget |
+| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 30 `SKILL.md` frontmatters, 54 Python scripts, EN+KO proof tests, and context budget |
 | `csbl sync [--relink] [--lesson "..." --fix "..."] [--push] [--pull]` | Cross-project skill sync from any directory: symlink/drift audit, PII/secret/blocklist leak guard, lesson patcher, `pull --rebase` & push |
 | `csbl list` | Displays all 30 `csbl-*` skills with version, `[auto]`/`[manual]` mode, and summary |
 | `csbl research --topic "..." --out facts.md` | Compiles a citation-anchored domain & regulatory fact-sheet (`facts.md`) before drafting |

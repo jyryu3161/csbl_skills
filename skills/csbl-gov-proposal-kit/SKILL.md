@@ -1,10 +1,11 @@
 ---
 name: csbl-gov-proposal-kit
-version: "1.1"
-updated_at: "2026-12-06"
+version: "1.2"
+updated_at: "2026-12-07"
 description: >-
-  교육부·과기정통부 등 국가 재정지원사업(BK21·특성화대학) 도식(SVG·PNG), 개조식 HWPX 1쪽, BK21 PPTX를 한 벌로 제작하고
-  자동 40+다중 평가 60으로 95점+까지 고도화. Use for 국가사업 계획서 그림·문안·발표. (개인연구 제안서 도식은 csbl-proposal-figures 사용)
+  교육부·과기정통부 국가 재정지원사업(BK21·특성화대학) 및 교과목 개발보고서용 무여백 Exact-Fit v3.2 도식
+  (150 mm 0 px SVG·PNG, 10종 컴포넌트, 19종 AI·바이오 아이콘), 개조식 HWPX, BK21 PPTX 제작 및 95+ 검증.
+  Use for 국가사업 계획서·교과목 개발보고서 그림·문안·발표.
 ---
 
 # 국가사업 사업계획서 그림·문안·발표 키트
@@ -16,7 +17,8 @@ description: >-
 
 ## 먼저 볼 자료
 - [참고 양식 요약](references/style_brief.md): 평가자에게도 그대로 주는 기준이다. 처음 한 번은 [참고자료 검토](references/reference_review.md)도 읽는다.
-- 그림을 만들기 전에 [그림 설계 기준](references/figure_design_standard.md)과 [디자인 토큰](tokens/style.json)을 확인한다.
+- 그림을 만들기 전에 [그림 설계 기준](references/figure_design_standard.md), [무여백 Exact-Fit 스타일·프롬프트 가이드](references/exact_fit_style_prompt.md), [디자인 토큰](tokens/style.json)(및 무여백 프리셋 [tokens/style_exact_fit.json](tokens/style_exact_fit.json))을 확인한다.
+- 공용 도형 컴포넌트 10종(`scripts/components.py`)과 AI·생물정보 평면 벡터 아이콘 19종(`scripts/icons_bio.py`)을 바로 불러 쓴다.
 - 문안은 [문체 기준](references/writing_standard.md), 발표는 [발표 기준](references/deck_standard.md)을 따른다.
 - 채점·반복 방법과 Claude·Codex·Gemini 명령은 [평가 체계](references/evaluation.md)에 있다.
 - 래스터 일러스트가 꼭 필요할 때만 [이미지 에셋 프롬프트](references/image_asset_prompts.md)를 쓴다. 외부 도구는 [외부 도구 조사](references/external_tools.md)를 본다.
@@ -34,7 +36,8 @@ description: >-
 6. **통과 조건을 확인한다.** 그림·문안·발표가 각각 합계 95점 이상이어야 한다. 판정 항목마다 평균이 상한의 80 % 이상이고, 자동 High 결함이 없고, 평가자가 2명 이상이어야 한다. 통과하면 `out/`의 파일을 넘긴다.
 
 ## 지킬 것
-- 그림 글자는 삽입 크기 기준으로 문서 6.8 pt 이상, 슬라이드 11 pt 이상이어야 한다. 보고서용 그림을 슬라이드에 줄여 넣지 말고 발표용 변형을 따로 만든다.
+- 그림 글자는 삽입 크기 기준으로 문서 6.8 pt 이상(Exact-Fit 150 mm 마스터 7.6 pt+), 슬라이드 11 pt 이상이어야 한다. 보고서용 그림을 슬라이드에 줄여 넣지 말고 발표용 변형을 따로 만든다.
+- **무여백 Exact-Fit & 반-AI-slop 규약(v1.2)**: 보고서용 150 mm 도식은 사방 외곽 흰 여백 `0 px`(`BBoxFill >= 99.5%`, `X_CARD_R = 149.75 mm`, `H = 101~106 mm`)으로 제작하고 `fig_audit.py --exact-fit`으로 검증한다. 배너 우상단 회색 부제, `M1~M5` 임의 코드, 드롭섀도·이모지, 코드·경로·원시 캐럿(`^`)을 금지하며, HWPX 삽입 시 이미지 문단 줄간격 `100%`(`ls=100`)와 `<hp:pic>` 6태그 동기화를 적용한다.
 - 색은 토큰 팔레트만 쓴다. 주황은 문제 수치에만 쓰고, 그림 1장에 3곳 이하로 둔다.
 - 본문은 개조식(~임·~함·~음)으로 쓰고, `❑ → • (키워드) → -` 위계를 따른다. 한 항목은 2줄(약 64자) 이내로 쓰며, 넘치는 근거는 `-` 아래로 내린다.
 - AI 상투어(혁신적·획기적·극대화…)와 줄표(—)는 쓰지 않는다. 결재·제출용은 `kordoc lint --munche --slop`을 통과시킨다.
