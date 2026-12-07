@@ -2,6 +2,12 @@
 
 All notable releases and skill evolutions of the CSBL Cross-LLM Skill Suite are recorded here.
 
+## [2.3.1] — 2026-12-07 — 5-Domain Model × Effort Benchmark (60 Cells / 180 Judgments) & README Overhaul
+- **New `csbl benchmark-efforts` CLI (`scripts/benchmark_efforts.py`) & `--effort` Support**: Added end-to-end reasoning-effort control (`low`, `medium`, `high`, `xhigh`) across Claude Code (`--effort`), OpenAI Codex (`model_reasoning_effort`), and Antigravity (`gemini-4-neon-<effort>`).
+- **60-Cell / 180-Judgment 5-Domain Effort Benchmark**: Tested all 3 models × 4 effort tiers across `csbl-peer-review-referee`, `csbl-academic-paper-style-editor` (KO→EN), `csbl-proposal-figures` (16:9), `csbl-gov-proposal-kit` (`gov_bundle`), and `csbl-research-report` (`report_bundle`). All 3 models peaked at `medium` on 5-domain mean Peer-2 (`Codex 89.96`, `Gemini 88.93`, `Claude 88.70`), raising mean quality `+1.75 pts` while cutting latency `-32.2%` vs `high`. Updated `.env.example` defaults accordingly.
+- **First-Class `gov_bundle` Evaluator & `150mm` SVG Unit Fix**: Added dedicated `gov_bundle` rubric/audit to `eval_benchmark.py` and fixed `svg_figure_kit.py` `viewBox`/unit parsing (`150mm`).
+- **README & Onboarding Upgrade**: Expanded all 25 `csbl-*` skills with clear Korean/English roles, natural-language usage prompts, and output formats; added explicit `OPENAI_API_KEY` (`gpt-image-1`) setup instructions and Task × Effort cheat sheet.
+
 ## [2.3.0] — 2026-12-06 — Empirically Validated Multi-Harness Architecture Release
 Adopts quantitatively verified architectural patterns from `google/elephant-goldfish-model`, `deepseek-ai/deepseek-harness`, and `mattpocock/skills` (36 controlled blind 3-LLM A/B judgments; features that regressed in A/B testing were explicitly rejected):
 - **Stateless Goldfish Triage + Negative-Rule Ledger (`scripts/refine_loop.py`, `docs/NEGATIVE_RULE_LEDGER.md`, `csbl-goldfish-review`)**: Deduplicates multi-judge critiques in a fresh stateless context and classifies `PROPOSE FIX / CONTEST / DECLINE` before applying edits (verified `+2.25 Peer-2` / `+13.50 pt` swing vs raw dump, `3.4×` faster apply).

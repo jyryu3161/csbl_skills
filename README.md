@@ -3,25 +3,25 @@
 > **Commercial-Grade Cross-LLM Research, Manuscript, Grant Proposal, Teaching & PI Operating Suite**  
 > Identical, publication-grade output quality across **Antigravity (Gemini)**, **Claude Code**, and **OpenAI Codex**.
 
-![Version](https://img.shields.io/badge/version-2.3.0-1B365D)
+![Version](https://img.shields.io/badge/version-2.3.1-1B365D)
 ![Skills](https://img.shields.io/badge/skills-25%20csbl--*-0072B2)
 ![Compatibility](https://img.shields.io/badge/plugins-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-009E73)
+![Benchmarks](https://img.shields.io/badge/blind%20judgments-306%20verified-D97706)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
 ![License](https://img.shields.io/badge/license-MIT-4B5563)
 
-[30-Second Install](#30-second-native-install-antigravity--claude-code--codex--fresh-pcs) &ensp;·&ensp;
-[Architecture](#architecture-the-empirically-verified-quality-flywheel) &ensp;·&ensp;
-[Daily Playbook & CLI](#daily-playbook--csbl-cli-reference) &ensp;·&ensp;
-[25 Skills](#complete-catalog--25-csbl--skills) &ensp;·&ensp;
-[Benchmarks & A/B Evidence](#empirical-benchmark-evidence-126-blind-3-llm-judgments) &ensp;·&ensp;
-[Repository Layout](#repository-layout) &ensp;·&ensp;
-[Onboarding](docs/ONBOARDING.md)
+[30-Second Install](#30-second-native-install--openai-image-api-setup) &ensp;·&ensp;
+[OpenAI Image Key Setup](#openai-image-api-key-env-설정-안내) &ensp;·&ensp;
+[25 Skills Guide (역할·호출 예시)](#complete-catalog--25-csbl--skills-역할--자연어-호출-가이드) &ensp;·&ensp;
+[Model × Effort Benchmarks](#suite-d--5-domain--3-model--4-effort-benchmark-60-cells--180-blind-judgments) &ensp;·&ensp;
+[CLI Reference](#daily-playbook--csbl-cli-reference) &ensp;·&ensp;
+[Roadmap](#roadmap-pi--lab-expansion-candidates)
 
 ---
 
-Developed by the **Computational Systems Biology Lab (CSBL), Soongsil University**, `csbl_skills` standardizes every high-value scientific and academic PI workflow—*Nature*-tier English manuscript editing and KO→EN zero-translationese drafting, national R&D grant proposals (HWPX + PPTX + 16:9 editable SVG figures), *Nature Genetics* Python data plots, interactive HTML lecture notes, RFP strategy, and peer-review refereeing—into one native **Cross-Harness Plugin + 25 Agent Skills + Unified `csbl` CLI**.
+Developed by the **Computational Systems Biology Lab (CSBL), Soongsil University**, `csbl_skills` standardizes every high-value scientific and academic PI workflow—*Nature*-tier English manuscript editing and KO→EN translation, national R&D grant proposals (HWPX + PPTX + 16:9 editable SVG figures), *Nature Genetics* direct Python plots, interactive HTML lecture notes, RFP strategy, and peer-review refereeing—into one native **Cross-Harness Plugin + 25 Agent Skills + Unified `csbl` CLI**.
 
-Any **new graduate student, new researcher/staff member, or fresh macOS/Linux workstation** can install it in one command and reproduce **90–95.5/100 (Peer-2 verified)** outputs across Antigravity, Claude Code, and OpenAI Codex.
+Any **new graduate student, new researcher/staff member, or fresh macOS/Linux workstation** can install it in one command and reproduce **90–97/100 (Peer-2 verified)** outputs across Antigravity, Claude Code, and OpenAI Codex.
 
 ---
 
@@ -38,16 +38,16 @@ flowchart LR
 ```
 
 ### Six Engineering Pillars (Every One Quantitatively Benchmarked)
-1. **Programmatic Builders Over Freehand Formatting**: Bundled deterministic Python kits (`pptx_navy_kit.py`, `hwpx_navy_kit.py`, `svg_figure_kit.py`, `ng_plot_kit.py`, `lecture_deck_kit.py`, `academic_talk_kit.py`, `ssu-theme-v2.css`) lifted deliverables **+11 to +20 pts** over starter-template filling.
-2. **Frontier Design-Tree Grilling ([docs/PREFLIGHT_PROTOCOL.md](docs/PREFLIGHT_PROTOCOL.md))**: When a request is ambiguous, agents never guess blindly—they resolve scope, domain research, single vs 3-LLM Arena mode, round count (`1–3`), and target `Peer-2` score (`90 / 93 / 95+`) using numbered `Q1/Q2 + ➡️` defaults. Agents look up facts; humans make decisions.
-3. **Deterministic Mechanical Pre-Guard (`csbl guard`, `<1 ms`, zero LLM cost)**: Fixes safe mechanical defects (`µ→μ`, em-dashes, safe AI phrases) before spending judge calls (**`+2.0 Auto / +1.75 Peer-2`, crossing `95.50/100`**).
-4. **Stateless Goldfish Triage + Negative-Rule Ledger ([docs/NEGATIVE_RULE_LEDGER.md](docs/NEGATIVE_RULE_LEDGER.md))**: A fresh-context Goldfish synthesizer deduplicates 3-judge critiques and classifies `PROPOSE FIX / CONTEST / DECLINE` before patching (**`+2.25 Peer-2` / `+13.50 pt` swing vs raw dump, `3.4×` faster**), backed by **Safe Best-Round Checkpointing & Automatic Rollback**.
-5. **Append-Only JSONL Event Log (`events.jsonl`)**: Single-source-of-truth execution log (`scripts/run_log.py`) delivering instant crash recovery (`--resume`, `0.055 ms` lookup) and What-If branching (`csbl fork`).
-6. **Lean Always-Loaded Context (`-41.2%` per-turn tokens)**: Manual utility skills use `disable-model-invocation: true`, model-invoked descriptions are tightly pruned (`4,107 chars` across 21 auto skills), and `csbl verify --strict` enforces manifest, version, and frontmatter sync across all 3 harnesses.
+1. **Programmatic Builders Over Freehand Formatting**: Bundled Python kits (`pptx_navy_kit.py`, `hwpx_navy_kit.py`, `svg_figure_kit.py`, `ng_plot_kit.py`, `lecture_deck_kit.py`, `academic_talk_kit.py`, `ssu-theme-v2.css`) lifted deliverables **+11 to +20 pts** over starter-template filling.
+2. **Frontier Design-Tree Grilling ([docs/PREFLIGHT_PROTOCOL.md](docs/PREFLIGHT_PROTOCOL.md))**: Resolves scope, domain research, single vs 3-LLM Arena mode, round count (`1–3`), and target `Peer-2` score (`90 / 93 / 95+`) using numbered `Q1/Q2 + ➡️` defaults before drafting. Agents look up facts; humans make decisions.
+3. **Deterministic Mechanical Pre-Guard (`csbl guard`, `<1 ms`, zero LLM cost)**: Fixes safe mechanical defects (`µ→μ`, em-dashes, safe AI phrases) before judging (**`+2.0 Auto / +1.75 Peer-2`, reaching `95.50/100`**).
+4. **Stateless Goldfish Triage + Negative-Rule Ledger ([docs/NEGATIVE_RULE_LEDGER.md](docs/NEGATIVE_RULE_LEDGER.md))**: Fresh-context synthesizer deduplicates 3-judge critiques and classifies `PROPOSE FIX / CONTEST / DECLINE` before patching (**`+2.25 Peer-2` / `+13.50 pt` swing vs raw dump, `3.4×` faster**), backed by **Safe Best-Round Checkpointing & Automatic Rollback**.
+5. **Append-Only JSONL Event Log (`events.jsonl`)**: Single-source-of-truth execution log (`scripts/run_log.py`) delivering instant crash recovery (`--resume`, `0.055 ms`) and What-If branching (`csbl fork`).
+6. **Empirically Optimal Effort & Context Hygiene**: 60-cell / 180-judgment effort tuning proved **`medium` effort peaks all 3 models** (`+1.75 pts` vs `high`, `-32.2%` latency), while manual utility separation cut permanent always-loaded context by **`-41.2%`**.
 
 ---
 
-## 30-Second Native Install (Antigravity · Claude Code · Codex · Fresh PCs)
+## 30-Second Native Install & OpenAI Image API Setup
 
 See [docs/ONBOARDING.md](docs/ONBOARDING.md) for system rendering tools (LibreOffice, Poppler, Chrome, `kordoc`, Korean fonts) and first-day lab walkthroughs.
 
@@ -95,27 +95,104 @@ bash install.sh --pip                  # Apply symlinks + install ~/.local/bin/c
 csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean fonts, CLIs & 6 manifests
 ```
 
-### Optional `.env` Configuration (Zero API Keys Required for Core Workflows)
-Core vector SVG figures, matplotlib plots, HWPX/PPTX reports, interactive HTML, manuscript editing, and PI documents run **without external image API keys** using your signed-in local AI CLIs. Copy `.env.example` → `.env` (git-ignored) only to tune defaults or enable optional hybrid 3D biomedical illustrations (`scripts/image_asset_gen.py`):
+---
 
-| Variable | Purpose | Default |
-|---|---|---|
-| `OPENAI_API_KEY` | Optional: `scripts/image_asset_gen.py` (transparent biomedical PNGs) | *(unset)* |
-| `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` | Optional: direct API overrides (local CLIs work without these) | *(unset)* |
-| `CSBL_CLAUDE_MODEL` | Claude model (`sonnet` prevents Opus `[bio]` false-positive blocks on ADME/tox) | `sonnet` |
-| `CSBL_GEMINI_GEN_MODEL` / `JUDGE_MODEL` | Antigravity/Gemini generator & judge models | `gemini-4-neon-high` / `medium` |
-| `CSBL_DEFAULT_MODE` / `ROUNDS` / `TARGET_SCORE` | Default `csbl run` workflow gates | `single` / `2` / `95.0` |
-| `CSBL_PAPER_CORPUS_DIR` | Optional local 111-paper `exemplar_bank/` path (distilled profiles bundled) | *(bundled)* |
+### OpenAI Image API Key (`.env`) 설정 안내
+
+> [!IMPORTANT]
+> **제안서·국가사업계획서에 AI 3D 바이오메디컬 일러스트(오가노이드·간세포·수용체 등 투명 PNG)를 생성해 SVG에 합성하려면 `.env`에 `OPENAI_API_KEY`를 반드시 입력해야 합니다.**  
+> *(반면, 순수 벡터 SVG 도식, Nature Genetics 데이터 그래프, HWPX/PPTX 보고서·발표, Interactive HTML, 논문 번역·교정, RFP 분석, 심사평은 로컬 로그인된 Claude·Codex·Antigravity CLI만으로 **API 키 없이도 100% 동작**합니다.)*
+
+1. 저장소 루트에서 `.env` 파일을 생성(또는 `install.sh`가 자동 생성한 `.env` 열기):
+   ```bash
+   cp .env.example .env   # .env는 .gitignore에 등록되어 GitHub에 절대 업로드되지 않습니다
+   ```
+2. `.env`에 OpenAI 키 및 모델·Effort 기본값을 설정:
+   ```dotenv
+   # [이미지 생성 필수] 3D 바이오 일러스트 PNG 생성 (`scripts/image_asset_gen.py`, gpt-image-1)
+   OPENAI_API_KEY=sk-proj-여기에_본인_키_입력
+   OPENAI_IMAGE_MODEL=gpt-image-1
+
+   # [선택] Gemini 이미지 생성 / 직접 API 호출 시에만 입력 (일반 CLI 사용 시 비워둬도 됨)
+   ANTHROPIC_API_KEY=
+   GEMINI_API_KEY=
+
+   # [60셀 벤치마크 검증 권장 기본값] 3개 모델 모두 5개 분야 평균 최고점 = `medium`
+   CSBL_CLAUDE_MODEL=sonnet                  # 바이오·독성 주제 Opus 오탐 차단 방지
+   CSBL_CLAUDE_EFFORT=medium                 # 주의: Claude CLI에서 `xhigh` 금지 (타임아웃)
+   CSBL_CODEX_EFFORT=medium                  # 논문 한영 번역 최고 품질 시 `--effort high` 권장
+   CSBL_GEMINI_GEN_MODEL=gemini-4-neon-medium
+   CSBL_GEMINI_JUDGE_MODEL=gemini-4-neon-medium
+   CSBL_GEMINI_EFFORT=medium
+
+   # [선택] 로컬 111편 참고논문 풀텍스트 폴더가 있는 경우에만 지정 (미지정 시 내장 프로파일 자동 사용)
+   CSBL_PAPER_CORPUS_DIR=
+   ```
+3. OpenAI 이미지 생성 연동 테스트:
+   ```bash
+   python3 scripts/image_asset_gen.py \
+     --prompt "Clean scientific flat-3D human hepatocyte spheroid cross-section, transparent background, no text" \
+     --out /tmp/test_organoid.png --provider openai --transparent
+   ```
+
+---
+
+## Complete Catalog — 25 `csbl-*` Skills (역할 · 자연어 호출 가이드)
+
+설치 후 **자동(`auto`, 21종)** 스킬은 자연어로 설명하면 AI가 알아서 선택하며, **수동(`manual`, 4종)** 유틸리티는 상시 토큰 절감(`-41.2%`)을 위해 `/스킬명`으로 직접 호출합니다.
+
+### 1. 워크플로우 지휘 · 독립 리뷰 · 세션 유틸리티 (5)
+| 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
+|---|---|---|---|---|
+| [`csbl-workflow-orchestrator`](skills/csbl-workflow-orchestrator/SKILL.md) | `auto` | 사전 스코핑(Frontier Grilling) → 도메인 조사 → 단일/3-LLM 비교 → Goldfish 2–3라운드(≥95) → 템플릿 추출·진화 일괄 지휘 | *"이 주제로 자료조사부터 3-LLM 비교, 95점 이상 3라운드 개선까지 해줘"* | `facts.md`, 우승 산출물, `distilled_template/` |
+| [`csbl-goldfish-review`](skills/csbl-goldfish-review/SKILL.md) | `manual` | 이전 대화 없는 독립 Goldfish 리뷰 + `PROPOSE FIX/CONTEST/DECLINE` 트리아지 (과수정 방지) | `/csbl-goldfish-review draft.md facts.md` | `goldfish_review_report.md` |
+| [`csbl-handoff`](skills/csbl-handoff/SKILL.md) | `manual` | Antigravity ↔ Claude Code ↔ Codex 간 작업 이어받기용 타임스탬프·PII 제거 핸드오프 문서 생성 | `/csbl-handoff 다음엔 Codex로 PPTX 마무리할 거야` | `$TMPDIR/csbl_handoff_*.md` |
+| [`csbl-drift-check`](skills/csbl-drift-check/SKILL.md) | `manual` | 최신 `facts.md`·CSV 데이터와 논문·HWPX·PPTX 간 수치·정책 불일치(Drift) 자동 검출 | `/csbl-drift-check ./report_dir ./facts.md` | `YYYY-MM-DD_DRIFT_REPORT.md` |
+| [`csbl-skill-eval`](skills/csbl-skill-eval/SKILL.md) | `manual` | 스킬 수정/통합 시 자동 40점 + 3-LLM 블라인드 60점(`Self-Bias Δ` 분리) 회귀 평가 | `/csbl-skill-eval` 또는 `csbl compare` | `_eval/summary.json`, 비교 리포트 |
+
+### 2. 논문 집필 · 한영 번역 · 피어리뷰 (4)
+| 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
+|---|---|---|---|---|
+| [`csbl-academic-paper-style-editor`](skills/csbl-academic-paper-style-editor/SKILL.md) | `auto` | 111편 고영향 저널 코퍼스(4교수·8섹션) 기반 논문 영어 교정, 번역투 없는 KO→EN 번역, 1페이지 산문 커버레터, Clean+Tracked DOCX | *"이 국문 초고 Nature 스타일로 영문 번역·교정해줘"*, *"커버레터 1페이지 작성해줘"* | `revised_manuscript.md`, `*_clean.docx`, `*_tracked.docx`, `editorial_notes.md` |
+| [`csbl-peer-review-referee`](skills/csbl-peer-review-referee/SKILL.md) | `auto` | 국제학술지 심사위원(Referee) 관점 정밀 심사(판정·누수/재현성 감사표·Major/Minor 코멘트·편집장 비공개 의견) | *"이 투고 원고 Briefings in Bioinformatics 기준으로 심사평 써줘"* | `referee_report.md` |
+| [`csbl-rebuttal-letter`](skills/csbl-rebuttal-letter/SKILL.md) | `auto` | 저널 피어리뷰 코멘트에 대한 Point-by-Point 리버틀 레터(수정 위치·전후 인용 100% 추적) | *"리뷰어 1, 2 코멘트 답변서(rebuttal) 작성해줘"* | `response_to_reviewers.md` |
+| [`csbl-korean-writing-style`](skills/csbl-korean-writing-style/SKILL.md) | `auto` | 한국어 학술·과제 문서 공통 문체 규격(보고서 평서체 vs 발표/계획서 개조식 분리, 탈-AI 린트) | *"이 보고서 문체를 개조식/평서체로 통일하고 AI 투 빼줘"* | 교정된 국문 문서 |
+
+### 3. 국가연구개발과제 · 16:9 제안서 도식 · 특허 (4)
+| 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
+|---|---|---|---|---|
+| [`csbl-grant-rfp-analyzer`](skills/csbl-grant-rfp-analyzer/SKILL.md) | `auto` | 과기정통부·식약처·연구재단 공고문/RFP 해부(Go/No-Go, 배점 공략표, KPI 추적표, 연차별 예산·컨소시엄, Red-Team 방어 Top 5) | *"이 식약처 공고문 RFP 분석해서 수주 전략서 만들어줘"* | `rfp_analysis.md` |
+| [`csbl-gov-proposal-kit`](skills/csbl-gov-proposal-kit/SKILL.md) | `auto` | 교육부·과기정통부 국가 재정지원사업(BK21·특성화대학) **150 mm 도식 + 개조식 A4 HWPX 1쪽 + BK21 PPTX** 단일 `content.json` 동시 제작 | *"국가사업 사업계획서 필요성 그림·HWPX 1쪽·BK21 슬라이드 한 벌로 만들어줘"* | `*.svg`, `*.png`, `*.hwpx`, `*.pptx`, `content.json` |
+| [`csbl-proposal-figures`](skills/csbl-proposal-figures/SKILL.md) | `auto` | 식약처·신진·중견 개인/공동연구 제안서용 **16:9 와이드(`2240×1260 px`, 379 dpi)** 추후 글자 수정 가능한 벡터 도식 (+ 선택적 OpenAI 일러스트 합성) | *"AI NAMs 과제 연구개념도 16:9 제안서 그림으로 그려줘"* | `*.svg` (`<text>`+`aria-label`), `*.png`, `build_fig.py` |
+| [`csbl-patent-disclosure`](skills/csbl-patent-disclosure/SKILL.md) | `auto` | AI·바이오 연구성과의 산학협력단·변리사 제출용 직무발명신고서(종래기술 한계, 정량 실시예, 독립항/종속항 청구항 초안, 도면 부호, 선공개 리스크) | *"이 모델 특허 직무발명신고서랑 청구항 초안 써줘"* | `invention_disclosure.md` |
+
+### 4. 결과보고서 · 의사결정 분석 · 출판급 그래프 (3)
+| 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
+|---|---|---|---|---|
+| [`csbl-research-report`](skills/csbl-research-report/SKILL.md) | `auto` | 과제 연차·단계·최종 결과보고서 **1:1 매칭 모던 네이비 HWPX(평서체) + PPTX(개조식) + Nature 직접 그래프 + 9열 증빙 KPI표** | *"이 실험 CSV로 1차년도 과제 결과보고서 HWPX랑 발표 PPTX 같이 만들어줘"* | `*.hwpx`, `*.pptx`, `*.png`, `*.svg` |
+| [`csbl-nature-plots`](skills/csbl-nature-plots/SKILL.md) | `auto` | 원자료 CSV/JSON에서 *Nature Genetics* 수준 다중 패널(`a–d`) 그래프 직접 작도(Okabe-Ito 팔레트, TeX 수식, 300 dpi PNG + 편집가능 SVG) | *"이 CSV 데이터로 Nature 스타일 4패널 그래프 코드로 그려줘"* | `*.png` (300–600 dpi), `*.svg`, `plot_*.py` |
+| [`csbl-analysis-report`](skills/csbl-analysis-report/SKILL.md) | `auto` | 의사결정자용 Executive Summary + 학술 본문 + 7열 권고표(인과 메커니즘·반론 포함) + 가정 등록부 + Base64 내장 단일 HTML | *"이 분석 결과 컨설팅+논문형 오프라인 HTML 보고서로 정리해줘"* | `*_standalone.html` |
+
+### 5. 발표자료(PPTX) & 이미지 복원 (4)
+| 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
+|---|---|---|---|---|
+| [`csbl-project-deck`](skills/csbl-project-deck/SKILL.md) | `auto` | 국가과제 선정평가·연차계획·성과발표회용 모던 네이비 프로그래매틱 PPTX (`NavyDeck`, 자동 폰트 스케일링·네이티브 표·차트) | *"과제 선정평가 15분 발표 PPTX 만들어줘"* | `*.pptx`, `build_deck.py` |
+| [`csbl-lecture-deck`](skills/csbl-lecture-deck/SKILL.md) | `auto` | 대학 전공 강의용 PPTX — 국문(SSU Pantone 308/3135/325 개조식) 및 영문 EMI(Assertion-Evidence) 모두 지원 | *"생물정보학 5주차 국문/영문 강의 슬라이드 만들어줘"* | `*.pptx`, `build_lecture.py` |
+| [`csbl-research-talk`](skills/csbl-research-talk/SKILL.md) | `auto` | 국제학회·세미나·랩미팅 구두발표용 Assertion-Evidence 학술 PPTX (결론형 헤드라인·인용 각주·발표자 노트) | *"국제학회 12분 영문 구두발표 슬라이드랑 스크립트 만들어줘"* | `*.pptx`, speaker notes |
+| [`csbl-image-to-pptx`](skills/csbl-image-to-pptx/SKILL.md) | `auto` | 기존 다이어그램·슬라이드 스크린샷·논문 그림을 픽셀 좌표 실측해 완전히 편집 가능한 PPTX 도형으로 복원 | *"이 이미지랑 똑같이 편집 가능한 PPTX 슬라이드로 복원해줘"* | `*.pptx` (100% editable shapes) |
+
+### 6. 인터랙티브 교육 · 강의 운영 · 영상 · 랩 운영 (5)
+| 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
+|---|---|---|---|---|
+| [`csbl-interactive-html`](skills/csbl-interactive-html/SKILL.md) | `auto` | ≥4개 실시간 조작 위젯·KaTeX 수식·접이식 퀴즈·420px 모바일 대응·인쇄 CSS를 갖춘 단일 자립형 Interactive HTML 강의노트 | *"QIVIVE와 Conformal Prediction 인터랙티브 HTML 강의노트 만들어줘"* | `*.html` (단일 파일) |
+| [`csbl-course-syllabus-quiz`](skills/csbl-course-syllabus-quiz/SKILL.md) | `auto` | 15주 CLO 정렬 강의계획서, Python/Colab 실습 명세, Python 검산 완료 중간/기말 시험문제 + 채점 루브릭·모범답안 | *"AI 신약개발 15주 강의계획서랑 중간고사 계산문제·루브릭 출제해줘"* | `syllabus.md`, `exam_rubric.md` |
+| [`csbl-explainer-video`](skills/csbl-explainer-video/SKILL.md) | `auto` | 논문·슬라이드·과학 개념을 1920×1080 60fps 모션그래픽 + 오프라인 한국어 TTS + 자막(SRT) + 합성 BGM/SFX(-18 LUFS) 영상으로 제작 | *"FBA 개념 60초 한국어 내레이션 모션그래픽 영상 만들어줘"* | `*.mp4`, `*.srt`, `*_source.zip` |
+| [`csbl-lab-meeting-minutes`](skills/csbl-lab-meeting-minutes/SKILL.md) | `auto` | 주간 랩미팅·과제 회의 메모/녹취록을 핵심 논의·의사결정·담당자/기한별 액션아이템 표준 회의록으로 정리 | *"오늘 랩미팅 녹취록 액션아이템 중심 회의록으로 정리해줘"* | `minutes_YYYYMMDD.md` |
+| [`csbl-ml-reproducibility-audit`](skills/csbl-ml-reproducibility-audit/SKILL.md) | `auto` | 바이오/화학정보 AI 코드·실험 설계의 데이터 누수, 스캐폴드 분할 타당성, 시드 고정, 베이스라인 공정성, 공개 준비도 감사 | *"이 학습 코드 투고 전에 데이터 누수랑 재현성 감사해줘"* | `reproducibility_audit.md` |
 
 ---
 
 ## Daily Playbook & `csbl` CLI Reference
-
-### How to Use Across Antigravity, Claude Code, and Codex
-1. **Stay in one tool (Fast Mode)**: Open Antigravity, Claude Code, or Codex and invoke `csbl-workflow-orchestrator` (or any specific `csbl-*` skill). Answer the 1-round `Q1/Q2 + ➡️` Frontier Grilling prompt to lock domain research, rounds, and target score.
-2. **Run all 3 LLMs & pick the Peer-2 winner (Arena Mode)**: From inside any tool or terminal, run `csbl run --mode compare --rounds 3 --target 95.0 --resume --distill`. The harness executes Claude, Codex, and Gemini in parallel, runs `csbl guard --apply`, scores all 3 blindly (removing self-bias), refines the winner with **Goldfish Triage + automatic rollback**, and extracts a reusable `distilled_template/`.
-3. **Switch tools mid-project without losing context**: Run `/csbl-handoff` to write a timestamped, PII-redacted handoff brief in `$TMPDIR` referencing `facts.md` and `events.jsonl`, then pick up seamlessly in another tool.
-4. **Continuously personalize `csbl_skills` for your lab**: Run `csbl evolve --skill <csbl-*> --from-template <dir> --apply --push` to save validated 95+ templates and learned rules back into GitHub—every team member gets the upgrade on `git pull`.
 
 ### Core CLI Examples
 ```bash
@@ -130,31 +207,33 @@ csbl run \
 csbl manuscript --mode translate --input ./work/draft_ko.md --track ML_AI \
   --agents claude,codex,gemini --out-dir ./work/ms_arena
 
-# 3. Zero-LLM deterministic mechanical pre-guard (<1 ms)
+# 3. Benchmark Model x Effort tiers (low/medium/high/xhigh) on any skill
+csbl benchmark-efforts --skill csbl-peer-review-referee --kind pi_document \
+  --brief ./brief.md --facts ./source.md --efforts low,medium,high,xhigh --apply-guard --out-dir ./eff_bench
+
+# 4. Zero-LLM deterministic mechanical pre-guard (<1 ms) & What-If branch forking
 csbl guard ./work/ms_arena/codex --apply
-
-# 4. What-If branch from an existing run (test another refiner/model without re-generating)
 csbl fork --from-dir ./work/ms_arena/codex --out-dir ./work/ms_branch_claude --label try_claude
-csbl refine --kind manuscript --run-dir ./work/ms_branch_claude --facts ./work/draft_ko.md --generator claude --max-rounds 3 --target 95.0
 
-# 5. Distill a 95+ winner & evolve `csbl_skills` on GitHub
+# 5. Distill a 95+ winner & continuously evolve `csbl_skills` on GitHub
 csbl distill --run-dir ./work/project_deck_arena/codex --skill csbl-project-deck --out-dir ./work/distilled
 csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mfds_gold_v1 --apply --push
 ```
 
-### Complete `csbl` CLI Reference (13 Commands)
+### Complete `csbl` CLI Reference (14 Commands)
 | Command | Purpose |
 |---|---|
 | `csbl setup [--pip] [--yes] [--dry-run]` | Fresh-machine onboarding (`.env`, 25 skill symlinks across 3 tools, `csbl` CLI, `doctor`) |
 | `csbl doctor` | Verifies Python packages, LibreOffice, Poppler, Chrome, `kordoc`, Korean fonts, CLIs, `.env` |
-| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 25 `SKILL.md` frontmatters, 45 Python scripts, and context budget |
+| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 25 `SKILL.md` frontmatters, 46 Python scripts, and context budget |
 | `csbl list` | Displays all 25 `csbl-*` skills with version, `[auto]`/`[manual]` mode, and summary |
 | `csbl research --topic "..." --out facts.md` | Compiles a citation-anchored domain & regulatory fact-sheet (`facts.md`) before drafting |
 | `csbl guard <file_or_dir> [--apply] [--json]` | Zero-LLM `<1 ms` mechanical pre-guard (`µ→μ`, em-dash, safe AI phrase fixes + residual lint) |
 | `csbl run --skill ... --mode single\|compare --rounds 1..3 --target 95 [--resume] [--distill]` | Flagship end-to-end orchestrator (Research → Single/3-LLM Arena → Guard → Goldfish Refine → Distill) |
-| `csbl compare --skill ... --kind ... [--resume]` | Runs any skill identically across Claude · Codex · Gemini with `events.jsonl` resume & blind Peer-2 scoring |
+| `csbl compare --skill ... --kind ... [--effort low\|medium\|high\|xhigh] [--resume]` | Runs any skill identically across Claude · Codex · Gemini with `events.jsonl` resume & blind Peer-2 scoring |
 | `csbl refine --kind ... --run-dir ... [--max-rounds 3] [--target 95] [--no-triage]` | Runs Stateless Goldfish Triage + in-place patching + Safe Best-Round Checkpointing & automatic rollback |
 | `csbl fork --from-dir ... --out-dir ... [--label ...]` | Forks any completed run (`events.jsonl` + deliverables) into an isolated What-If branch |
+| `csbl benchmark-efforts --skill ... --kind ... --efforts low,medium,high,xhigh` | Benchmarks Model × Reasoning-Effort speed vs blind Peer-2 quality on any task |
 | `csbl manuscript --mode translate\|revise --input ... --track ...` | 3-LLM KO→EN translation or English revision + `audit_manuscript_style.py --strict` |
 | `csbl distill --run-dir ... --skill ... --out-dir ...` | Extracts `golden_prompt.md`, `learned_rules.md`, `winning_checklist.md`, `provenance.json`, and assets |
 | `csbl evolve --skill ... --from-template ... [--apply] [--push]` | Hygiene-checked promotion of Golden Templates into `skills/<skill>/templates/`, `LEARNED_RULES.md`, `CHANGELOG.md` & GitHub |
@@ -163,60 +242,37 @@ csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mf
 
 ---
 
-## Complete Catalog — 25 `csbl-*` Skills
+## Empirical Benchmark Evidence (306 Blind 3-LLM Judgments)
 
-### 1. Orchestration, Review & Session Utilities (5)
-| Skill | Ver | Mode | Deliverable & Purpose |
-|---|---:|---|---|
-| [`csbl-workflow-orchestrator`](skills/csbl-workflow-orchestrator/SKILL.md) | 2.3 | auto | Frontier Grilling (`Q1/Q2 + ➡️`) → domain research → single/3-LLM Arena → Goldfish refine → distill & evolve |
-| [`csbl-goldfish-review`](skills/csbl-goldfish-review/SKILL.md) | 1.0 | manual | Stateless fresh-context Goldfish review + `PROPOSE FIX/CONTEST/DECLINE` triage vs Negative-Rule Ledger |
-| [`csbl-handoff`](skills/csbl-handoff/SKILL.md) | 1.0 | manual | Cross-tool (Antigravity ↔ Claude ↔ Codex) timestamped, PII-redacted session handoff brief |
-| [`csbl-drift-check`](skills/csbl-drift-check/SKILL.md) | 1.0 | manual | Data-to-document drift detector (`facts.md`/`data/*.csv` ↔ manuscripts, HWPX, PPTX) → dated drift report |
-| [`csbl-skill-eval`](skills/csbl-skill-eval/SKILL.md) | 1.0 | manual | 40-pt deterministic audit + 60-pt blind 3-LLM regression harness with `Self-Bias Δ` tracking |
+### Suite D — 5-Domain × 3-Model × 4-Effort Benchmark (60 Cells / 180 Blind Judgments)
+Controlled benchmark across **5 flagship scientific workflows** (`E1` Referee Review, `E2` KO→EN Manuscript Translation, `E3` 16:9 Proposal Figure, `E4` National Gov Proposal Kit [SVG+HWPX+PPTX], `E5` Research Report Bundle [HWPX+PPTX+Nature Plot]) comparing `low`, `medium`, `high`, and `xhigh` reasoning efforts:
 
-### 2. Manuscripts, Translation & Peer Review (4)
-| Skill | Ver | Deliverable & Purpose |
-|---|---:|---|
-| [`csbl-academic-paper-style-editor`](skills/csbl-academic-paper-style-editor/SKILL.md) | 2.3 | High-impact journal English editor & KO→EN translator (111-paper 4-professor corpus, 8 sections, Clean+Tracked DOCX, 1-page cover letters, `run_3llm_manuscript_loop.py`) |
-| [`csbl-peer-review-referee`](skills/csbl-peer-review-referee/SKILL.md) | 1.0 | International journal referee report (Decision, Leakage/Reproducibility Matrix, Major/Minor Comments, Editor Note) |
-| [`csbl-rebuttal-letter`](skills/csbl-rebuttal-letter/SKILL.md) | 0.1 | Point-by-point journal revision response (`R1/R2`) mapped to exact page/line/figure changes |
-| [`csbl-korean-writing-style`](skills/csbl-korean-writing-style/SKILL.md) | 1.0 | Unified Korean scientific prose spec (평서체 vs 개조식 separation + anti-AI lint) |
+| Model | Effort | E1 Referee | E2 KO→EN | E3 16:9 Fig | E4 Gov Kit | E5 Report | **5-Domain Mean Peer-2** | Avg Time (s) | OK | Self-Bias Δ |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Codex (`gpt-6.2-sol`)** | `low` | 96.50 | 93.25 | 89.05 | 84.08 | 78.92 | **88.36** | 207.1s | 5/5 | `-2.20` |
+| **Codex (`gpt-6.2-sol`)** | **`medium`** | **97.00** | 91.75 | 90.05 | **87.33** | 83.67 | **🏆 89.96** | **310.3s** | **5/5** | **`-1.10`** |
+| **Codex (`gpt-6.2-sol`)** | `high` | 96.00 | **95.25** | 89.30 | 82.08 | 86.42 | **89.81** | 365.3s | 5/5 | `-0.85` |
+| **Codex (`gpt-6.2-sol`)** | `xhigh` | 94.00 | 95.00 | **91.10** | 83.25 | 85.67 | **89.80** | 422.8s | 5/5 | `-1.75` |
+| **Claude (`sonnet`)** | `low` | 92.00 | 91.00 | 88.85 | 78.42 | 85.00 | **87.05** | **113.8s** | 5/5 | `+1.40` |
+| **Claude (`sonnet`)** | **`medium`** | 89.75 | 91.00 | 86.10 | 83.67 | **93.00** | **🏆 88.70** | **185.0s** | **5/5** | **`-0.45`** |
+| **Claude (`sonnet`)** | `high` | 92.00 | 89.25 | 89.10 | 58.67 | 92.75 | **84.35** | 353.6s | 5/5 | `+0.40` |
+| **Claude (`sonnet`)** | `xhigh` | 91.25 | 87.50 | *FAIL (timeout)* | *FAIL (timeout)* | *FAIL (timeout)* | 35.75 | 504.0s | 2/5 | `+2.12` |
+| **Gemini (`4-neon`)** | `low` | 92.00 | 90.00 | 89.45 | 81.75 | 83.75 | **87.39** | 175.4s | 5/5 | `+3.95` |
+| **Gemini (`4-neon`)** | **`medium`** | 90.75 | 90.00 | 89.15 | 84.00 | 90.75 | **🏆 88.93** | **248.3s** | **5/5** | **`+4.25`** |
+| **Gemini (`4-neon`)** | `high` | 86.00 | 91.50 | 89.15 | 86.08 | 88.25 | **88.20** | 377.0s | 5/5 | `+6.85` |
+| **Gemini (`4-neon`)** | `xhigh` | 87.50 | 87.25 | 89.40 | 82.58 | 87.00 | **86.75** | 483.8s | 5/5 | `+5.60` |
 
-### 3. National Grants, 16:9 Proposal Figures & Patents (4)
-| Skill | Ver | Deliverable & Purpose |
-|---|---:|---|
-| [`csbl-gov-proposal-kit`](skills/csbl-gov-proposal-kit/SKILL.md) | 1.1 | National R&D / BK21 / 특성화대학 150 mm figure (SVG+PNG) + A4 1-page HWPX + BK21 PPTX from one `content.json` |
-| [`csbl-proposal-figures`](skills/csbl-proposal-figures/SKILL.md) | 2.1 | **16:9 widescreen (`2240×1260 px`, 379 dpi @ 150 mm)** editable SVG + PNG grant schematic (`svg_figure_kit.py`) |
-| [`csbl-grant-rfp-analyzer`](skills/csbl-grant-rfp-analyzer/SKILL.md) | 1.0 | RFP Go/No-Go brief, rubric strategy table, KPI traceability matrix, budget/consortium split, Red-Team Top-5 defense |
-| [`csbl-patent-disclosure`](skills/csbl-patent-disclosure/SKILL.md) | 1.0 | AI/bio invention disclosure, independent/dependent claims (method/system/medium), prior-art matrix, disclosure risk check |
-
-### 4. Research Reports, Analysis & Scientific Plotting (3)
-| Skill | Ver | Deliverable & Purpose |
-|---|---:|---|
-| [`csbl-research-report`](skills/csbl-research-report/SKILL.md) | 2.0 | 1:1 matched Modern Navy HWPX (평서체) + PPTX (개조식) + Nature Genetics Python plots + 9-col evidence KPI table |
-| [`csbl-nature-plots`](skills/csbl-nature-plots/SKILL.md) | 1.0 | Multi-panel (`a–d`) *Nature Genetics* matplotlib figures directly from CSV/JSON (`ng_plot_kit.py`, 300 dpi PNG + SVG) |
-| [`csbl-analysis-report`](skills/csbl-analysis-report/SKILL.md) | 2.0 | Unified standalone HTML technical & decision-grade report (Executive Summary + 7-col Decision Row Test + Base64 figures) |
-
-### 5. Presentations & Editable Slide Replication (4)
-| Skill | Ver | Deliverable & Purpose |
-|---|---:|---|
-| [`csbl-project-deck`](skills/csbl-project-deck/SKILL.md) | 2.0 | Grant selection / annual review PPTX built programmatically (`NavyDeck`) with auto-scaled covers & data charts |
-| [`csbl-lecture-deck`](skills/csbl-lecture-deck/SKILL.md) | 2.0 | University Korean (SSU palette) & English EMI lecture PPTX (`lecture_deck_kit.py`) |
-| [`csbl-research-talk`](skills/csbl-research-talk/SKILL.md) | 2.0 | International conference / seminar oral talk PPTX (`academic_talk_kit.py`, Assertion-Evidence + speaker notes) |
-| [`csbl-image-to-pptx`](skills/csbl-image-to-pptx/SKILL.md) | 1.0 | Pixel-measured editable PowerPoint reconstruction of an existing diagram, slide screenshot, or scientific figure |
-
-### 6. Interactive Education, Course Design, Video & Lab Ops (5)
-| Skill | Ver | Deliverable & Purpose |
-|---|---:|---|
-| [`csbl-interactive-html`](skills/csbl-interactive-html/SKILL.md) | 2.0 | Single self-contained interactive lecture HTML (`ssu-theme-v2.css`, ≥4 seeded widgets, KaTeX, mobile 420px safe) |
-| [`csbl-course-syllabus-quiz`](skills/csbl-course-syllabus-quiz/SKILL.md) | 1.0 | 15-week CLO-mapped syllabus, Python/Colab lab specs, Python-verified quantitative exam items + rubrics |
-| [`csbl-explainer-video`](skills/csbl-explainer-video/SKILL.md) | 2.0 | 1920×1080 60fps deterministic SVG motion-graphics MP4 + offline Korean TTS (`sherpa-onnx`) + SRT + -18 LUFS audio |
-| [`csbl-lab-meeting-minutes`](skills/csbl-lab-meeting-minutes/SKILL.md) | 0.1 | Structured lab/project meeting minutes with decisions, experiment owners, deadlines, and blockers |
-| [`csbl-ml-reproducibility-audit`](skills/csbl-ml-reproducibility-audit/SKILL.md) | 0.1 | ML/bioinformatics code & data audit (leakage, scaffold/temporal split validity, fixed seeds, statistical rigor) |
+#### Task-Specific Model & Effort Cheat Sheet (Data-Backed Recommendations)
+| Task Category | Fastest High-Quality Pick | Highest Absolute Quality Pick | Avoid |
+|---|---|---|---|
+| **All-Around Default (`.env`)** | **Claude `medium`** (`88.70`, `185s`) | **Codex `medium`** (`89.96`, `310s`) / **Gemini `medium`** (`88.93`, `248s`) | Claude `xhigh` (3/5 timeouts) |
+| **국제학술지 심사평 (`referee`)** | **Codex `low`** (`96.50`, `89s`) / **Gemini `low`** (`92.00`, `85s`) | **Codex `medium`** (**`97.00`**, `101s`) | Gemini `high` (`86.00`, Bias `+11.0`) |
+| **논문 한영 번역 (`KO→EN`)** | **Claude `low`/`medium`** (`91.00`, `58–62s`) / **Codex `low`** (`93.25`, `131s`) | **Codex `high`** (**`95.25`**) / **Gemini `high`** (`91.50`) | Gemini/Claude `xhigh` |
+| **연구제안서 16:9 도식 (`proposal-figures`)** | **Codex `medium`** (`90.05`, `156s`) / **Gemini `low`** (`89.45`, `166s`) | **Codex `xhigh`** (**`91.10`**, `424s`) | Claude `xhigh` (timeout) |
+| **국가사업보고서 3종 (`gov-proposal-kit`)** | **Gemini `medium`** (`84.00`, `286s`) | **Codex `medium`** (**`87.33`**) / **Gemini `high`** (`86.08`) | Claude `high`/`xhigh` (timeouts) |
+| **연구과제 결과보고서 (`research-report`)** | **Claude `medium`** (**`93.00`**, `239s`, Auto `40/40`) | **Claude `medium`** (**`93.00`**) / **Gemini `medium`** (`90.75`) | Codex/Claude `low`, Claude `xhigh` |
 
 ---
-
-## Empirical Benchmark Evidence (126 Blind 3-LLM Judgments)
 
 ### Suite A — AI NAMs v2.0/v2.1 Core Deliverables (7 Categories × 3 LLMs = 21 Runs, 63 Blind Judgments)
 | Generator LLM | Auto (/40) | Avg Peer-2 (/100) | Gain vs v1.0 | Self-Bias Δ (`self - peer`) |
@@ -228,31 +284,35 @@ csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mf
 ### Suite B — v2.2 Manuscript KO→EN & PI Workflow Skills (9 Runs, 27 Blind Judgments, Round 1)
 | Skill Tested (Round 1) | Codex (Auto / Peer-2 / Δ) | Claude `sonnet` (Auto / Peer-2 / Δ) | Gemini `agy` (Auto / Peer-2 / Δ) | Winner |
 |---|---:|---:|---:|---|
-| **`csbl-academic-paper-style-editor`** *(KO→EN)* | `40.0` / **91.75** / `-3.25` | `40.0` / **91.25** / `+2.75` | `40.0` / **90.25** / `+8.25` | **Codex** *(1.5-pt spread!)* |
+| **`csbl-academic-paper-style-editor`** *(KO→EN)* | `40.0` / **91.75** / `-3.25` | `40.0` / **91.25** / `+2.75` | `40.0` / **90.25** / `+8.25` | **Codex** *(1.5-pt spread)* |
 | **`csbl-grant-rfp-analyzer`** *(2027 AI NAMs RFP)* | `40.0` / **94.25** / `-2.75` | `40.0` / **89.75** / `+2.75` | `40.0` / **86.25** / `+8.75` | **Codex** |
 | **`csbl-peer-review-referee`** *(8-Trap Paper)* | `38.0` / **93.75** / `-3.25` | `40.0` / **90.00** / `+6.50` | `40.0` / **89.00** / `+5.00` | **Codex** |
 
 ### Suite C — v2.3 Controlled A/B Validation of External Harness Patterns (36 Blind Judgments)
-We evaluated adoptable architectural ideas from [`google/elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model), [`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness), and [`mattpocock/skills`](https://github.com/mattpocock/skills) under controlled A/B testing—**shipping only what produced verified quantitative gains**:
+We evaluated patterns from [`google/elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model), [`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness), and [`mattpocock/skills`](https://github.com/mattpocock/skills) under controlled A/B testing—**shipping only what produced verified quantitative gains**:
 
 | Candidate Pattern (Source Repo) | Control (Baseline) | Treatment (Candidate) | Measured Impact | Decision |
 |---|---|---|---|---|
-| **Stateless Goldfish Triage + Negative-Rule Ledger** (`google/elephant-goldfish-model`) | Raw 3-judge dump: `91.75 → 80.50` (`-11.25`, >480s timeout) | Goldfish Triage: `90.25 → 92.50` (`+2.25`, `142s`, Codex judge `+4.0`) | **`+13.50 pt` swing, `3.4×` faster** | **Adopted** (`refine_loop.py` + `csbl-goldfish-review`) |
-| **Deterministic Mechanical Pre-Guard** (`deepseek-harness` + `mattpocock/retro`) | `csbl-peer-review-referee`: Auto `38.0`, Peer-2 `93.75` | Pre-Guard (`0.84 ms`, 0 LLM calls): Auto `40.0`, Peer-2 **`95.50`** | **`+2.0 Auto / +1.75 Peer-2` (≥95 pass!)** | **Adopted** (`csbl guard` auto-wired) |
+| **Stateless Goldfish Triage + Negative-Rule Ledger** (`google/EGM`) | Raw 3-judge dump: `91.75 → 80.50` (`-11.25`, >480s) | Goldfish Triage: `90.25 → 92.50` (`+2.25`, `142s`, Codex `+4.0`) | **`+13.50 pt` swing, `3.4×` faster** | **Adopted** (`refine_loop.py` + `csbl-goldfish-review`) |
+| **Deterministic Mechanical Pre-Guard** (`deepseek-harness` + `mattpocock/retro`) | `csbl-peer-review-referee`: Auto `38.0`, Peer-2 `93.75` | Pre-Guard (`0.84 ms`, 0 LLM calls): Auto `40.0`, Peer-2 **`95.50`** | **`+2.0 Auto / +1.75 Peer-2` (≥95!)** | **Adopted** (`csbl guard` auto-wired) |
 | **Append-Only `events.jsonl` Resume + Monotonic Rollback** (`deepseek-harness`) | No resume; R2 regression unchecked | Monotonic R1→R2: `91.25 → 91.75`; JSONL resume `0.055 ms` | **`0%` regression, instant resume/fork** | **Adopted** (`run_log.py`, `csbl fork`, `--resume`) |
 | **Context-Load Pruning + Manual Utility Split** (`mattpocock/writing-for-agents`) | `8,359` always-loaded chars/turn (22 skills) | `4,913` always-loaded chars/turn (25 skills!) | **`-41.2%` permanent context load** | **Adopted** (`csbl verify --strict`) |
 | **Native 3-Tool Plugin Manifests** (`google/EGM` + `mattpocock`) | Symlink script + Claude manifest only | `.codex-plugin/` + `.agents/plugins/` + `.claude-plugin/` + `agy` | **1-line install across all 3 tools** | **Adopted** (6 manifests version-synced) |
 | **Pure Positive Copyediting (no banned-word list)** (`mattpocock/writing-for-agents`) | Paired `banned → replacement`: Mean Peer-2 **`90.08`** (`312s`) | Positive-only targets: Mean Peer-2 `89.25` (`347s`) | **`-0.83 pts`, `+11%` slower** | **Rejected** (kept paired ban→replacement rules) |
 | **Bloated Unverified Inline Spec Injection** (Exp 1 naive prompt) | Concise brief: Mean Peer-2 **`85.42`** (`209s`) | 19.6k-char brief w/ unverified assumptions: `82.84` (`305s`) | **`-2.58 pts`** *(exposed 8k trunc bug)* | **Rejected** inline; adopted as **interactive Frontier Grilling** + 24k eval window |
 
-#### Architectural Provenance
-- From **[`google/elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model)**: Stateless Goldfish Triage (`PROPOSE FIX/CONTEST/DECLINE`), Negative-Rule Ledger, Data-to-Document Drift Check (`csbl-drift-check`), and native multi-harness plugin manifests (`.codex-plugin/`, `.agents/plugins/`, `agy plugin install`).
-- From **[`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness)**: Append-only JSONL run logs (`events.jsonl`) for resumability & What-If forking, staged monotonic pre-guards (`mechanical_guard.py`), and co-located tool/skill prompt guidance—implemented in lightweight zero-dependency Python rather than adopting the heavyweight TypeScript/Cordis/Electron runtime.
-- From **[`mattpocock/skills`](https://github.com/mattpocock/skills)**: Frontier Design-Tree Grilling (`Q1/Q2 + ➡️`), canonical `GLOSSARY.md`, cross-tool session handoff (`csbl-handoff`), mechanical-check-first retrospectives, `disable-model-invocation: true` context pruning, and strict YAML frontmatter/manifest verification (`verify_manifests.py`).
+---
+
+## Roadmap: PI & Lab Expansion Candidates
+
+Planned additions prioritized for CSBL PI & graduate researcher workflows (while keeping student-PII admin/expense sheets strictly separated in a private repo):
+- **Tier 1 (Weekly/Monthly High ROI)**: `csbl-literature-radar` (PubMed/bioRxiv journal-club brief + lab ideation), `csbl-grant-narrative-writer` (배점표 연동 연구계획서 본문 HWPX/MD 집필), `csbl-student-mentoring-review` (대학원생 초고·발표 지도 피드백), `csbl-gem-omics-pipeline` (범용 GEM 큐레이션·FBA/전사체 통합·드라이버 발굴 표준 SOP)
+- **Tier 2 (Quarterly/Semester)**: `csbl-recommendation-letter` (영문/국문 추천서), `csbl-email-correspondence` (저널 편집장·공동연구·CRO 공식 이메일), `csbl-irb-dmp-compliance` (IRB·데이터관리계획 DMP·Zenodo 공개 점검)
+- **Private Local Only (Never Public)**: Lab expense sheets, receipt collectors, and internal university budget reconciliation containing student PII stay strictly outside this public repository.
 
 ---
 
-## Repository Layout
+## Repository Layout & Governance
 
 ```text
 csbl_skills/
@@ -263,28 +323,17 @@ csbl_skills/
 ├── bin/csbl                 # Unified CLI entrypoint (`~/.local/bin/csbl`)
 ├── commands/                # 4 Claude Code plugin slash commands (`/csbl-skills:csbl-*`)
 ├── skills/                  # 25 `csbl-*` skills (21 auto-invoked + 4 zero-context manual utilities)
-├── scripts/                 # `csbl_cli.py`, `run_3llm_compare.py`, `refine_loop.py`, `eval_benchmark.py`,
-│                            # `mechanical_guard.py`, `run_log.py`, `distill_template.py`, `evolve_skill.py`,
-│                            # `domain_research.py`, `verify_manifests.py`, `doctor.py`, `image_asset_gen.py`
+├── scripts/                 # `csbl_cli.py`, `run_3llm_compare.py`, `refine_loop.py`, `benchmark_efforts.py`,
+│                            # `eval_benchmark.py`, `mechanical_guard.py`, `run_log.py`, `distill_template.py`,
+│                            # `evolve_skill.py`, `domain_research.py`, `verify_manifests.py`, `doctor.py`, `image_asset_gen.py`
 ├── docs/                    # `PREFLIGHT_PROTOCOL.md`, `NEGATIVE_RULE_LEDGER.md`, `ONBOARDING.md`, `EVOLUTION_GUIDE.md`
-├── benchmarks/              # Calibrated AI NAMs benchmark topic pack (`T3_ai_nams`) & 6-kind rubrics
+├── benchmarks/              # Calibrated AI NAMs benchmark topic pack (`T3_ai_nams`) & 7-kind rubrics
 ├── GLOSSARY.md              # Canonical CSBL scientific & harness vocabulary
 ├── CLAUDE.md / AGENTS.md / GEMINI.md   # Lean tool-specific navigation pointers
 ├── install.sh / pyproject.toml / requirements.txt / .env.example
 └── CHANGELOG.md
 ```
 
----
-
-## Documentation, Privacy & License
-
-- [GLOSSARY.md](GLOSSARY.md) — Canonical CSBL scientific & harness vocabulary
-- [docs/PREFLIGHT_PROTOCOL.md](docs/PREFLIGHT_PROTOCOL.md) — Frontier Grilling, domain research, Goldfish Triage & quality loop
-- [docs/NEGATIVE_RULE_LEDGER.md](docs/NEGATIVE_RULE_LEDGER.md) — Explicit "Do Not Flag / Do Not Inject" ledger
-- [docs/ONBOARDING.md](docs/ONBOARDING.md) — 5-minute setup guide for new staff, grad students, and fresh workstations
-- [docs/EVOLUTION_GUIDE.md](docs/EVOLUTION_GUIDE.md) — Continuous personalization & team governance via `csbl distill` & `csbl evolve`
-- [CLAUDE.md](CLAUDE.md) · [AGENTS.md](AGENTS.md) · [GEMINI.md](GEMINI.md) · [CHANGELOG.md](CHANGELOG.md)
-
-**Privacy & Hygiene:** Personal university administrative workflows (e.g., expense forms containing student names) and copyrighted full-text PDFs are excluded from this public repository. `.env` is git-ignored and `csbl verify --strict` + `csbl evolve` block secrets, PII, and hardcoded local paths automatically.
-
-**License:** MIT License — see [LICENSE](LICENSE).
+- [GLOSSARY.md](GLOSSARY.md) · [docs/PREFLIGHT_PROTOCOL.md](docs/PREFLIGHT_PROTOCOL.md) · [docs/NEGATIVE_RULE_LEDGER.md](docs/NEGATIVE_RULE_LEDGER.md) · [docs/ONBOARDING.md](docs/ONBOARDING.md) · [docs/EVOLUTION_GUIDE.md](docs/EVOLUTION_GUIDE.md) · [CHANGELOG.md](CHANGELOG.md)
+- **Privacy & Hygiene**: `.env` is git-ignored; `csbl verify --strict` and `csbl evolve` block secrets, PII, and hardcoded local paths automatically.
+- **License**: MIT License — see [LICENSE](LICENSE).

@@ -177,7 +177,7 @@ def call_refiner(agent: str, kind: str, run_dir: Path, facts: str, triage_md: st
 def main() -> int:
     env_loader.load_csbl_env()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kind", required=True, choices=["report_bundle", "proposal_figure", "deck", "interactive_html", "manuscript", "pi_document"])
+    ap.add_argument("--kind", required=True, choices=["report_bundle", "gov_bundle", "proposal_figure", "deck", "interactive_html", "manuscript", "pi_document"])
     ap.add_argument("--run-dir", required=True)
     ap.add_argument("--facts", required=True)
     ap.add_argument("--generator", required=True, choices=["claude", "codex", "gemini"])

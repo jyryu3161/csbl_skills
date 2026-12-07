@@ -344,6 +344,75 @@ def auto_audit(kind: str, run_dir: str, facts_path: str) -> dict:
             checks["missing_document"] = {"score": 0, "max": 40}
             issues.append({"severity": "High", "msg": "Missing deliverable .md file"})
 
+    elif kind == "gov_bundle":
+        hwpxs = sorted(glob.glob(os.path.join(run_dir, "*.hwpx")) + glob.glob(os.path.join(run_dir, "out", "*.hwpx")))
+        pptxs = sorted(glob.glob(os.path.join(run_dir, "*.pptx")) + glob.glob(os.path.join(run_dir, "out", "*.pptx")))
+        svgs = sorted([p for p in glob.glob(os.path.join(run_dir, "*.svg")) + glob.glob(os.path.join(run_dir, "out", "*.svg")) if not os.path.basename(p).endswith("_outline.svg")])
+        pngs = sorted([p for p in glob.glob(os.path.join(run_dir, "*.png")) + glob.glob(os.path.join(run_dir, "out", "*.png")) if not os.path.basename(p).startswith("_")])
+
+        if svgs and pngs:
+            from PIL import Image
+            svg_txt = Path(svgs[0]).read_text(encoding="utf-8", errors="ignore")
+            n_text = len(re.findall(r"<text\b", svg_txt))
+            im = Image.open(pngs[0])
+            iw, ih = im.size
+            vb = re.search(r'viewBox="([^"]+)"', svg_txt)
+            vw = float(vb.group(1).replace(",", " ").split()[2]) if vb else float(iw)
+            sizes = [float(s) for s in re.findall(r'font-size="([\d.]+)(?:px|pt)?"', svg_txt)]
+            min_pt = round((min(sizes) * (425.2 / max(1.0, vw))), 2) if sizes else 0.0
+            sc_fig = (4 if n_text >= 6 else 1) + (4 if iw >= 1200 and ih >= 600 else 1) + (4 if min_pt >= 5.5 else 2)
+            checks["gov_figure_svg_png"] = {"score": sc_fig, "max": 12, "text_nodes": n_text, "png_size": [iw, ih], "min_pt_at_150mm": min_pt}
+            images.append(pngs[0])
+            labels.append(f"국가사업 도식 PNG ({os.path.basename(pngs[0])})")
+            if n_text < 6:
+                issues.append({"severity": "Med", "msg": f"Gov SVG has few editable <text> nodes ({n_text})"})
+            if iw < 1200:
+                issues.append({"severity": "Med", "msg": f"Gov PNG resolution low ({iw}x{ih})"})
+        else:
+            checks["gov_figure_svg_png"] = {"score": 0, "max": 12}
+            issues.append({"severity": "High", "msg": "Missing gov figure SVG+PNG"})
+
+        hwpx_text = ""
+        if hwpxs:
+            hwpx_text, hmeta = extract_hwpx_text(hwpxs[0])
+            extracted_parts.append("=== GOV HWPX TEXT ===\n" + hwpx_text[:8000])
+            hrend = render_preview.render_hwpx(hwpxs[0], os.path.join(preview_dir, "hwpx"))
+            for p in hrend["pages"][:2]:
+                images.append(p)
+                labels.append(f"국가사업 HWPX 미리보기 ({os.path.basename(p)})")
+            kv = subprocess.run(["kordoc", "validate", hwpxs[0]], capture_output=True, text=True, check=False)
+            cl, em = count_cliches_and_emdash(hwpx_text)
+            sc_h = (4 if hmeta["valid_zip"] and hmeta["xml_ok"] else 0) + (3 if kv.returncode == 0 else 1) + (2 if hmeta["images"] >= 1 else 0) + (2 if not cl and em == 0 else 0)
+            checks["gov_hwpx_integrity"] = {"score": sc_h, "max": 11, "kordoc_rc": kv.returncode, "images": hmeta["images"], "cliches": cl, "emdash": em}
+            if cl or em:
+                issues.append({"severity": "Med", "msg": f"Gov HWPX style violations: cliches={cl}, emdash={em}"})
+        else:
+            checks["gov_hwpx_integrity"] = {"score": 0, "max": 11}
+            issues.append({"severity": "High", "msg": "Missing gov .hwpx file"})
+
+        pptx_text = ""
+        if pptxs:
+            pptx_text, nslides = extract_pptx_text(pptxs[0])
+            extracted_parts.append("=== GOV PPTX TEXT ===\n" + pptx_text[:5000])
+            prend = render_preview.render_pptx(pptxs[0], os.path.join(preview_dir, "pptx"))
+            for p in prend["slides"][:2]:
+                images.append(p)
+                labels.append(f"국가사업 BK21 PPTX ({os.path.basename(p)})")
+            cl, em = count_cliches_and_emdash(pptx_text)
+            sc_p = (4 if nslides >= 1 else 0) + (3 if prend["slides"] else 0) + (2 if not cl and em == 0 else 0)
+            checks["gov_pptx_render"] = {"score": sc_p, "max": 9, "slides": nslides, "cliches": cl, "emdash": em}
+        else:
+            checks["gov_pptx_render"] = {"score": 0, "max": 9}
+            issues.append({"severity": "High", "msg": "Missing gov .pptx file"})
+
+        combined = hwpx_text + "\n" + pptx_text
+        key_nums = extract_key_numbers(facts_txt, 6) or ["0.906", "0.869", "0.858"]
+        hits = [k for k in key_nums if k in combined]
+        sc_f = round(8.0 * len(hits) / max(1, len(key_nums)), 2)
+        checks["factual_fidelity"] = {"score": sc_f, "max": 8, "hits": hits, "expected": key_nums}
+        if len(hits) < len(key_nums):
+            issues.append({"severity": "Med", "msg": f"Missing facts in gov bundle: {sorted(set(key_nums) - set(hits))}"})
+
     auto_score = round(sum(c["score"] for c in checks.values()), 2)
     text_out = os.path.join(preview_dir, "extracted_text.txt")
     Path(text_out).write_text("\n\n".join(extracted_parts), encoding="utf-8")
@@ -470,7 +539,7 @@ def parse_judge_json(kind: str, raw: str) -> dict:
 def main():
     env_loader.load_csbl_env()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kind", required=True, choices=["report_bundle", "proposal_figure", "deck", "interactive_html", "manuscript", "pi_document"])
+    ap.add_argument("--kind", required=True, choices=["report_bundle", "gov_bundle", "proposal_figure", "deck", "interactive_html", "manuscript", "pi_document"])
     ap.add_argument("--run-dir", required=True)
     ap.add_argument("--facts", required=True)
     ap.add_argument("--generator", default="harness", help="claude|codex|gemini|harness")

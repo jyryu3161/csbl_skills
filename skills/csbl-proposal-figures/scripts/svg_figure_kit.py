@@ -266,8 +266,13 @@ def audit_svg_figure(svg_path: str, png_path: str) -> dict:
         issues.append({"severity": "High", "msg": "Insufficient editable <text>/aria-label nodes in SVG"})
 
     root = ET.fromstring(svg_txt)
-    vw = float(root.attrib.get("width", "2000").replace("px", ""))
-    sizes = [float(s) for s in re.findall(r'font-size="([\d.]+)"', svg_txt)]
+    vb = root.attrib.get("viewBox", "").replace(",", " ").split()
+    if len(vb) == 4:
+        vw = float(vb[2])
+    else:
+        raw_w = re.sub(r"(?:px|mm|cm|pt|in)$", "", root.attrib.get("width", "2000").strip(), flags=re.I)
+        vw = float(raw_w or "2000")
+    sizes = [float(s) for s in re.findall(r'font-size="([\d.]+)(?:px|pt)?"', svg_txt)]
     min_pt_real = (min(sizes) * (425.2 / vw)) if sizes else 0.0
     checks["min_print_font_pt"] = {"score": 10 if min_pt_real >= 5.5 else 5, "max": 10,
                                    "min_px": min(sizes) if sizes else 0, "min_pt_at_150mm": round(min_pt_real, 2)}

@@ -129,6 +129,8 @@ def cmd_compare(args) -> int:
         "--brief", args.brief, "--facts", args.facts,
         "--out-dir", args.out_dir, "--agents", args.agents, "--timeout", str(args.timeout),
     ]
+    if args.effort:
+        cmd += ["--effort", args.effort]
     if args.resume:
         cmd.append("--resume")
     return _run(cmd)
@@ -164,6 +166,21 @@ def cmd_distill(args) -> int:
     ]
     if args.brief:
         cmd += ["--brief", args.brief]
+    return _run(cmd)
+
+
+def cmd_benchmark_efforts(args) -> int:
+    cmd = [
+        sys.executable, str(SCRIPTS_DIR / "benchmark_efforts.py"),
+        "--skill", args.skill, "--kind", args.kind,
+        "--brief", args.brief, "--facts", args.facts,
+        "--out-dir", args.out_dir, "--agents", args.agents,
+        "--efforts", args.efforts, "--workers", str(args.workers), "--timeout", str(args.timeout),
+    ]
+    if args.apply_guard:
+        cmd.append("--apply-guard")
+    if args.eval_only:
+        cmd.append("--eval-only")
     return _run(cmd)
 
 
@@ -287,7 +304,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_res.add_argument("--context", default=None)
     p_res.set_defaults(func=cmd_research)
 
-    kinds = ["report_bundle", "proposal_figure", "deck", "interactive_html", "manuscript", "pi_document"]
+    kinds = ["report_bundle", "gov_bundle", "proposal_figure", "deck", "interactive_html", "manuscript", "pi_document"]
 
     p_run = sub.add_parser("run", help="Full pipeline: (Research) -> Single/3-LLM Compare -> Goldfish Refine -> Distill")
     p_run.add_argument("--skill", required=True)
@@ -313,9 +330,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("--facts", required=True)
     p_cmp.add_argument("--out-dir", required=True)
     p_cmp.add_argument("--agents", default="claude,codex,gemini")
+    p_cmp.add_argument("--effort", default=None, choices=["low", "medium", "high", "xhigh"])
     p_cmp.add_argument("--resume", action="store_true")
     p_cmp.add_argument("--timeout", type=int, default=480)
     p_cmp.set_defaults(func=cmd_compare)
+
+    p_be = sub.add_parser("benchmark-efforts", help="Benchmark Model x Reasoning Effort (low/medium/high/xhigh) speed vs Peer-2 quality")
+    p_be.add_argument("--skill", required=True)
+    p_be.add_argument("--kind", required=True, choices=kinds)
+    p_be.add_argument("--brief", required=True)
+    p_be.add_argument("--facts", required=True)
+    p_be.add_argument("--out-dir", required=True)
+    p_be.add_argument("--agents", default="claude,codex,gemini")
+    p_be.add_argument("--efforts", default="low,medium,high,xhigh")
+    p_be.add_argument("--apply-guard", action="store_true")
+    p_be.add_argument("--eval-only", action="store_true")
+    p_be.add_argument("--workers", type=int, default=6)
+    p_be.add_argument("--timeout", type=int, default=420)
+    p_be.set_defaults(func=cmd_benchmark_efforts)
 
     p_ref = sub.add_parser("refine", help="Run Goldfish Triage + monotonic rollback refinement on an existing run")
     p_ref.add_argument("--kind", required=True, choices=kinds)

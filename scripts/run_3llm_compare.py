@@ -27,7 +27,7 @@ REPO = env_loader.repo_root()
 EVAL_SCRIPT = REPO / "scripts" / "eval_benchmark.py"
 
 
-def invoke_agent(agent: str, prompt: str, out_dir: Path, extra_dirs: list[Path] | None = None, timeout: int = 480) -> dict:
+def invoke_agent(agent: str, prompt: str, out_dir: Path, extra_dirs: list[Path] | None = None, effort: str | None = None, timeout: int = 480) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     p = prompt.replace("{out_dir}", str(out_dir))
@@ -38,16 +38,28 @@ def invoke_agent(agent: str, prompt: str, out_dir: Path, extra_dirs: list[Path] 
     try:
         if agent == "claude":
             model = os.environ.get("CSBL_CLAUDE_MODEL", "sonnet")
-            cmd = ["claude", "-p", "--model", model, "--dangerously-skip-permissions", *add_dir_flags, "--output-format", "text"]
+            ef = effort or os.environ.get("CSBL_CLAUDE_EFFORT", "").strip()
+            cmd = ["claude", "-p", "--model", model]
+            if ef:
+                cmd += ["--effort", ef]
+            cmd += ["--dangerously-skip-permissions", *add_dir_flags, "--output-format", "text"]
             r = subprocess.run(cmd, input=p, cwd=str(out_dir), text=True, capture_output=True, timeout=timeout, check=False)
         elif agent == "codex":
-            cmd = ["codex", "exec", "--skip-git-repo-check", "--dangerously-bypass-approvals-and-sandbox", "--ephemeral", "-C", str(out_dir), "-o", str(out_dir / "_codex_last.txt"), "-"]
+            ef = effort or os.environ.get("CSBL_CODEX_EFFORT", "").strip()
+            cmd = ["codex", "exec"]
+            if ef:
+                cmd += ["-c", f'model_reasoning_effort="{ef}"']
+            cmd += ["--skip-git-repo-check", "--dangerously-bypass-approvals-and-sandbox", "--ephemeral", "-C", str(out_dir), "-o", str(out_dir / "_codex_last.txt"), "-"]
             r = subprocess.run(cmd, input=p, cwd=str(out_dir), text=True, capture_output=True, timeout=timeout, check=False)
         elif agent == "gemini":
             cli = env_loader.find_gemini_cli() or "agy"
-            model = os.environ.get("CSBL_GEMINI_GEN_MODEL", "gemini-4-neon-high")
+            ef = effort or os.environ.get("CSBL_GEMINI_EFFORT", "").strip()
+            model = os.environ.get("CSBL_GEMINI_GEN_MODEL", f"gemini-4-neon-{ef}" if ef else "gemini-4-neon-high")
             if os.path.basename(cli) == "agy":
-                cmd = [cli, "--model", model, "--dangerously-skip-permissions", "--disable-slash-commands", "--output-format", "text", *add_dir_flags, "-p", p]
+                cmd = [cli, "--model", model]
+                if ef:
+                    cmd += ["--effort", ef]
+                cmd += ["--dangerously-skip-permissions", "--disable-slash-commands", "--output-format", "text", *add_dir_flags, "-p", p]
             else:
                 cmd = [cli, "-p", p]
             r = subprocess.run(cmd, cwd=str(out_dir), text=True, capture_output=True, timeout=timeout, check=False)
@@ -67,11 +79,12 @@ def main():
     env_loader.load_csbl_env()
     ap = argparse.ArgumentParser()
     ap.add_argument("--skill", required=True, help="csbl-* skill directory name inside skills/")
-    ap.add_argument("--kind", required=True, choices=["report_bundle", "proposal_figure", "deck", "interactive_html", "manuscript", "pi_document"])
+    ap.add_argument("--kind", required=True, choices=["report_bundle", "gov_bundle", "proposal_figure", "deck", "interactive_html", "manuscript", "pi_document"])
     ap.add_argument("--brief", required=True, help="Path to user task prompt markdown")
     ap.add_argument("--facts", required=True, help="Path to ground-truth facts/source file")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--agents", default="claude,codex,gemini")
+    ap.add_argument("--effort", default=None, choices=["low", "medium", "high", "xhigh"], help="Optional reasoning effort override for all agents")
     ap.add_argument("--resume", action="store_true", help="Resume from events.jsonl skipping already-succeeded steps")
     ap.add_argument("--no-guard", action="store_true", help="Skip deterministic mechanical pre-guard before judging")
     ap.add_argument("--timeout", type=int, default=480)
@@ -104,7 +117,7 @@ def main():
             if prev:
                 print(f"[RESUME] Skipping already completed generation for `{ag}` ({prev.get('seconds')}s)", flush=True)
                 return {**prev, "resumed": True}
-        meta = invoke_agent(ag, full_prompt, out_root / ag, extra_dirs, args.timeout)
+        meta = invoke_agent(ag, full_prompt, out_root / ag, extra_dirs, args.effort, args.timeout)
         elog.append("gen/done", meta)
         print(f"[GEN] {args.skill} / {ag}: rc={meta['returncode']} ({meta['seconds']}s)", flush=True)
         return meta

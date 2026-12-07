@@ -1,6 +1,6 @@
 {
   "name": "csbl-skills",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "CSBL commercial-grade cross-LLM skill suite, orchestrator, and CLI (25 csbl-* skills + 4 plugin commands) with Frontier Grilling, Stateless Goldfish Triage, deterministic mechanical pre-guards, JSONL resumable logs, and continuous GitHub evolution.",
   "author": {
     "name": "Computational Systems Biology Lab (CSBL), Soongsil University",

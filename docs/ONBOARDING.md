@@ -56,19 +56,22 @@ npm install -g kordoc
 
 ---
 
-## Step 3 — Configure `.env` (Optional API Keys & Defaults)
+## Step 3 — Configure `.env` (`OPENAI_API_KEY` for Image Gen & Empirically Tuned Effort Defaults)
 
-`bash install.sh` automatically copies `.env.example` → `.env` (git-ignored). Open `.env` only if you want to customize:
+`bash install.sh` automatically copies `.env.example` → `.env` (git-ignored). Open `.env` to add your **`OPENAI_API_KEY`** if you want AI-generated biomedical illustrations, or to override model/effort defaults:
 ```dotenv
-# Optional: only needed for hybrid raster illustrations (`scripts/image_asset_gen.py`) or direct API use
-OPENAI_API_KEY=
-ANTHROPIC_API_KEY=
-GEMINI_API_KEY=
+# Required ONLY for hybrid 3D biomedical PNG illustrations (`scripts/image_asset_gen.py`, gpt-image-1)
+# (Pure vector SVG schematics, matplotlib plots, HWPX/PPTX, HTML, and paper editing work without API keys!)
+OPENAI_API_KEY=sk-proj-...
+OPENAI_IMAGE_MODEL=gpt-image-1
 
-# Recommended model defaults
+# Empirically optimal 5-domain defaults (60-cell / 180-judgment benchmark: `medium` peaks all 3 models!)
 CSBL_CLAUDE_MODEL=sonnet                  # Avoids Opus false-positive [bio] blocks on toxicology/ADME
-CSBL_GEMINI_GEN_MODEL=gemini-4-neon-high
+CSBL_CLAUDE_EFFORT=medium                 # Avoid `xhigh` on Claude CLI (timed out 3/5 heavy domains)
+CSBL_CODEX_EFFORT=medium                  # Use `--effort high` for flagship KO->EN papers (95.25)
+CSBL_GEMINI_GEN_MODEL=gemini-4-neon-medium
 CSBL_GEMINI_JUDGE_MODEL=gemini-4-neon-medium
+CSBL_GEMINI_EFFORT=medium
 
 # Default workflow gates
 CSBL_DEFAULT_MODE=single                  # or `compare` for 3-LLM Arena
@@ -76,7 +79,12 @@ CSBL_DEFAULT_ROUNDS=2                     # 1, 2, or 3 refinement rounds
 CSBL_DEFAULT_TARGET_SCORE=95.0            # Peer-2 blind score pass gate
 ```
 
-> **Zero-API-Key Mode**: Pure vector figures (`csbl-proposal-figures`, `csbl-gov-proposal-kit`), Nature Genetics data plots (`csbl-nature-plots`), reports, decks, interactive HTML, manuscript editing, and PI documents all work **100% locally without any paid image API keys** as long as at least one AI coding tool (Antigravity, Claude Code, or Codex) is signed in.
+Test OpenAI image generation once your `OPENAI_API_KEY` is saved in `.env`:
+```bash
+python3 scripts/image_asset_gen.py \
+  --prompt "Clean scientific flat-3D human hepatocyte spheroid cross-section, transparent background, no text" \
+  --out /tmp/test_organoid.png --provider openai --transparent
+```
 
 ---
 
