@@ -31,3 +31,4 @@ description: >-
 2. **실행 엔진 선택**: 현재 툴 단독 실행(`single`) vs Claude·Codex·Gemini 3-LLM 동시 비교 후 Peer-2 우승안 선택(`csbl run --mode compare`).
 3. **반복 라운드 & 목표 점수**: 1회 초안 vs 2–3라운드 자동 체크리스트 고도화(`csbl refine --max-rounds 3 --target 95.0`, `Auto High = 0`).
 4. **템플릿 추출 & 저장소 진화**: 95점+ 달성 결과물·프롬프트를 `csbl distill`로 템플릿화하고, 재사용 가치가 높으면 `csbl evolve --skill csbl-project-deck --from-template <dir> --apply`로 `csbl_skills`에 반영한다.
+5. **참고 서식 PPTX/PDF 지정 시 필수 렌더링 검증**: 발주처·기관 지정 발표 서식이 주어진 경우 원본 마스터·슬라이드 비율·폰트·헤더/푸터를 유지하고, 완료 전 `csbl template-check --template <서식파일> --output <생성PPTX> --render-dir ./_template_qa`로 양측 슬라이드를 PNG 렌더링해 나란히 시각 검수(`verdict == PASS`)한다.

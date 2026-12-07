@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""csbl_cli — Commercial-grade unified CLI (`csbl` v2.4) for csbl_skills.
+"""csbl_cli — Commercial-grade unified CLI (`csbl` v2.5) for csbl_skills.
 
 Commands:
   csbl doctor            Verify Python packages, rendering tools, Korean fonts, CLIs, manifests, and .env
   csbl setup             One-command fresh-machine setup (.env + 3-tool symlinks + doctor)
-  csbl verify            Verify all plugin manifests (Claude/Codex/Antigravity), frontmatters, versions & context budget
+  csbl verify            Verify all plugin manifests (Claude/Codex/Antigravity), frontmatters, versions & proof tests
   csbl sync              Cross-project skill sync: symlink audit, PII/leak guard, --lesson patcher, --pull & --push
   csbl list              List all installed csbl-* skills with invocation mode & description
   csbl research          Compile a verified domain evidence fact-sheet (facts.md) before drafting
-  csbl guard             Run zero-LLM deterministic mechanical pre-guard (em-dashes, AI clichés, Unicode μ)
+  csbl guard             Run zero-LLM deterministic EN+KO mechanical pre-guard (verbs, redundancy, structure, --parity)
+  csbl template-check    Render & audit structural + side-by-side visual fidelity against a reference report template
   csbl run               End-to-end pipeline: (Research) -> Single/3-LLM Compare (--resume) -> Goldfish Refine -> Distill
   csbl compare           Run a skill identically across Claude, Codex, and Gemini and pick Peer-2 winner
   csbl benchmark-efforts Benchmark Model x Reasoning Effort (low/medium/high/xhigh) speed vs Peer-2 quality
@@ -52,9 +53,31 @@ def cmd_verify(args) -> int:
 
 
 def cmd_guard(args) -> int:
+    if args.parity:
+        cmd = [sys.executable, str(SCRIPTS_DIR / "ko_report_guard.py"), args.target, "--parity", args.parity]
+        if args.apply:
+            cmd.append("--apply")
+        if args.json:
+            cmd.append("--json")
+        return _run(cmd)
     cmd = [sys.executable, str(SCRIPTS_DIR / "mechanical_guard.py"), args.target]
     if args.apply:
         cmd.append("--apply")
+    if args.json:
+        cmd.append("--json")
+    return _run(cmd)
+
+
+def cmd_template_check(args) -> int:
+    cmd = [
+        sys.executable, str(SCRIPTS_DIR / "template_fidelity.py"),
+        "--template", args.template,
+        "--output", args.output,
+        "--render-dir", args.render_dir,
+        "--dpi", str(args.dpi),
+    ]
+    if args.strict:
+        cmd.append("--strict")
     if args.json:
         cmd.append("--json")
     return _run(cmd)
@@ -295,7 +318,7 @@ def build_parser() -> argparse.ArgumentParser:
     def_rounds = int(os.environ.get("CSBL_DEFAULT_ROUNDS", "2"))
     def_target = float(os.environ.get("CSBL_DEFAULT_TARGET_SCORE", "95.0"))
 
-    ap = argparse.ArgumentParser(prog="csbl", description="CSBL Cross-LLM Research & Scientific Skill Suite CLI (v2.4)")
+    ap = argparse.ArgumentParser(prog="csbl", description="CSBL Cross-LLM Research & Scientific Skill Suite CLI (v2.5)")
     sub = ap.add_subparsers(dest="command", required=True)
 
     sub.add_parser("doctor", help="Check environment, fonts, rendering tools, CLIs, and .env").set_defaults(func=cmd_doctor)
@@ -317,11 +340,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_syn.add_argument("--no-rebase", action="store_true")
     p_syn.set_defaults(func=cmd_sync)
 
-    p_grd = sub.add_parser("guard", help="Run zero-LLM deterministic mechanical pre-guard on text/HTML/SVG files")
+    p_grd = sub.add_parser("guard", help="Run zero-LLM deterministic EN+KO mechanical pre-guard on text/HTML/SVG files")
     p_grd.add_argument("target", help="File or run directory")
     p_grd.add_argument("--apply", action="store_true", help="Apply safe deterministic fixes in-place")
+    p_grd.add_argument("--parity", default="", help="Optional paired KO/EN file to verify number & structure parity")
     p_grd.add_argument("--json", action="store_true")
     p_grd.set_defaults(func=cmd_guard)
+
+    p_tpl = sub.add_parser("template-check", help="Render & audit structural + side-by-side visual fidelity against a reference template")
+    p_tpl.add_argument("--template", required=True, help="Reference template file (.hwpx/.docx/.pptx/.html/.pdf)")
+    p_tpl.add_argument("--output", required=True, help="Generated report/deck file")
+    p_tpl.add_argument("--render-dir", default="./_template_qa", help="Output folder for rendered pages & side-by-side comparison PNGs")
+    p_tpl.add_argument("--dpi", type=int, default=130)
+    p_tpl.add_argument("--strict", action="store_true")
+    p_tpl.add_argument("--json", action="store_true")
+    p_tpl.set_defaults(func=cmd_template_check)
 
     p_frk = sub.add_parser("fork", help="Fork an existing run into an isolated What-If branch")
     p_frk.add_argument("--from-dir", required=True)

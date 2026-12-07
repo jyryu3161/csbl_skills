@@ -15,7 +15,12 @@ import re
 import sys
 from pathlib import Path
 
-_PAPER_SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "csbl-academic-paper-style-editor" / "scripts"
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+import ko_report_guard as _ko_guard  # noqa: E402
+
+_PAPER_SCRIPTS = _SCRIPTS_DIR.parent / "skills" / "csbl-academic-paper-style-editor" / "scripts"
 if _PAPER_SCRIPTS.is_dir():
     sys.path.insert(0, str(_PAPER_SCRIPTS))
     import style_rules as _style_rules
@@ -46,7 +51,7 @@ FLAG_ONLY_PATTERNS: list[tuple[str, re.Pattern]] = [
 TEXT_EXTS = {".md", ".txt", ".html", ".svg"}
 
 
-def guard_text(text: str, apply_fixes: bool = True) -> tuple[str, dict]:
+def guard_text(text: str, apply_fixes: bool = True, is_markdown: bool = True) -> tuple[str, dict]:
     fixed = text
     applied = []
     for name, pat, repl in SAFE_REPLACEMENTS:
@@ -56,6 +61,14 @@ def guard_text(text: str, apply_fixes: bool = True) -> tuple[str, dict]:
             if apply_fixes:
                 fixed = pat.sub(repl, fixed)
     residual = []
+    if is_markdown and _ko_guard.has_korean(fixed if apply_fixes else text):
+        ko_fixed, ko_rep = _ko_guard.audit_korean_text(fixed if apply_fixes else text, apply_fixes=apply_fixes)
+        if apply_fixes:
+            fixed = ko_fixed
+        for item in ko_rep.get("applied_fixes", []):
+            applied.append(item)
+        for fl in ko_rep.get("flag_summary", []):
+            residual.append({"rule": fl["rule"], "count": fl["count"], "samples": fl["samples"]})
     target_for_scan = fixed if apply_fixes else text
     for name, pat in FLAG_ONLY_PATTERNS:
         hits = pat.findall(target_for_scan)
@@ -92,7 +105,7 @@ def guard_path(target: Path, apply_fixes: bool = False) -> dict:
     total_residual = 0
     for f in files:
         orig = f.read_text(encoding="utf-8", errors="ignore")
-        new_txt, rep = guard_text(orig, apply_fixes=apply_fixes)
+        new_txt, rep = guard_text(orig, apply_fixes=apply_fixes, is_markdown=(f.suffix.lower() in {".md", ".txt"}))
         if apply_fixes and new_txt != orig:
             f.write_text(new_txt, encoding="utf-8")
         n_fix = sum(a["count"] for a in rep["applied"])

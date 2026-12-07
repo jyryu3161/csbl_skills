@@ -55,6 +55,10 @@ description: >-
   4. 래스터 일러스트가 필요한 경우에만 `.env`에 `OPENAI_API_KEY`를 설정하고 저장소 루트의 `scripts/image_asset_gen.py`로 투명 PNG 에셋을 생성해 SVG에 합성한다.
 - 전체 설치는 저장소 루트의 `bash install.sh` 한 번으로 Claude Code(`~/.claude/skills`), Codex(`~/.codex/skills`, `~/.agents/skills`), Antigravity(`~/.gemini/config/skills`)에 동일 연결된다.
 
+## 참고 서식 파일 제공 시 필수 렌더링 충실도 검증 게이트
+
+사용자가 교육부·과기정통부 등 지정 양식(`.hwpx` / `.pptx` / `.pdf`)을 제공한 경우 원본 페이지 규격·여백·표 열 구조·헤더/푸터를 그대로 따르고, 완료 전 반드시 `csbl template-check --template <서식파일> --output <생성파일> --render-dir ./_template_qa`로 **양측을 PNG 렌더링해 나란히 비교 이미지(`side_by_side/compare_p*.png`)를 직접 시각 검수**한다(`verdict == PASS`, 잔여 안내문 0건).
+
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
 
 작업 착수 전 요청이 불명확하거나 핵심 조건이 빠져 있으면 바로 작성하지 말고 **1회의 간결한 사전 확인**을 수행한다(상세 규격: `docs/PREFLIGHT_PROTOCOL.md`, 통합 지휘: `csbl-workflow-orchestrator`):

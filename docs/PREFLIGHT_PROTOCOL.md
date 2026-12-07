@@ -35,7 +35,8 @@ Before drafting on an underspecified request, map ambiguity as a **design tree**
 ## Stage 2 — Execution + Mechanical Pre-Guard (`events.jsonl` Resumable)
 
 1. Execute single-tool OR 3-LLM Arena via `csbl run` / `csbl compare --resume` / `csbl manuscript`. All steps append to an immutable **`events.jsonl`** (`scripts/run_log.py`) supporting zero-cost crash resume and What-If branching (`csbl fork`).
-2. Run **Deterministic Mechanical Pre-Guard** (`csbl guard <dir> --apply`, `<1 ms`, zero LLM cost) before blind judging to clear safe mechanical defects (`µ→μ`, em-dash, safe AI phrases; verified `+2.0 Auto / +1.75 Peer-2` in Exp 3A).
+2. Run **Deterministic Mechanical Pre-Guard** (`csbl guard <dir> --apply`, `<4 ms`, zero LLM cost) before blind judging to clear safe EN+KO mechanical defects (`µ→μ`, em-dash, safe AI phrases, Korean contractions `됐다→되었다`/`했다→하였다`, redundant Korean phrases, and structural reference/register lint).
+3. **Mandatory Reference-Template Fidelity Render Gate**: Whenever the user supplies a reference form/template file (`.hwpx`, `.docx`, `.pptx`, `.html`, `.pdf`), NEVER rebuild a divergent layout from scratch. Preserve the template's page size, margins, fonts, headers/footers, and tables, remove 100% of leftover template placeholders (`작성요령`, `○○○`, `[입력]`), run `csbl template-check --template <ref> --output <gen> --render-dir ./_template_qa`, and visually inspect the rendered side-by-side PNG pages (`LEFT: Template | RIGHT: Output`) before reporting completion (`verdict == PASS`, `HIGH = 0`).
 
 ---
 

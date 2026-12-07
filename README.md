@@ -3,10 +3,10 @@
 > **Commercial-Grade Cross-LLM Research, Manuscript, Grant Proposal, Teaching & PI Operating Suite**  
 > Identical, publication-grade output quality across **Antigravity (Gemini)**, **Claude Code**, and **OpenAI Codex**.
 
-![Version](https://img.shields.io/badge/version-2.4.0-1B365D)
+![Version](https://img.shields.io/badge/version-2.5.0-1B365D)
 ![Skills](https://img.shields.io/badge/skills-30%20csbl--*-0072B2)
 ![Compatibility](https://img.shields.io/badge/plugins-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-009E73)
-![Benchmarks](https://img.shields.io/badge/blind%20judgments-342%20verified-D97706)
+![Benchmarks](https://img.shields.io/badge/blind%20judgments-368%20verified-D97706)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
 ![License](https://img.shields.io/badge/license-MIT-4B5563)
 
@@ -161,7 +161,7 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
 | [`csbl-literature-radar`](skills/csbl-literature-radar/SKILL.md) | `auto` | PubMed·bioRxiv·PDF 최신 논문을 CSBL 관점으로 브리핑(우선순위 매트릭스, 저널클럽 심층 카드, 연구실 적용 아이디어 3건, 검증된 BibTeX) | *"이번 주 AI-ADMET·GEM 최신 논문 4편 저널클럽 브리핑이랑 연구실 적용 아이디어 만들어줘"* | `literature_radar.md`, `references.bib` |
 | [`csbl-peer-review-referee`](skills/csbl-peer-review-referee/SKILL.md) | `auto` | 국제학술지 심사위원(Referee) 관점 정밀 심사(판정·누수/재현성 감사표·Major/Minor 코멘트·편집장 비공개 의견) | *"이 투고 원고 Briefings in Bioinformatics 기준으로 심사평 써줘"* | `referee_report.md` |
 | [`csbl-rebuttal-letter`](skills/csbl-rebuttal-letter/SKILL.md) | `auto` | 저널 피어리뷰 코멘트에 대한 Point-by-Point 리버틀 레터(수정 위치·전후 인용 100% 추적) | *"리뷰어 1, 2 코멘트 답변서(rebuttal) 작성해줘"* | `response_to_reviewers.md` |
-| [`csbl-korean-writing-style`](skills/csbl-korean-writing-style/SKILL.md) | `auto` | 한국어 학술·과제 문서 공통 문체 규격(보고서 평서체 vs 발표/계획서 개조식 분리, 탈-AI 린트) | *"이 보고서 문체를 개조식/평서체로 통일하고 AI 투 빼줘"* | 교정된 국문 문서 |
+| [`csbl-korean-writing-style`](skills/csbl-korean-writing-style/SKILL.md) | `auto` | 한국어 보고서·과제 문체 규격 v2.0(명사구 제목, 문어체 어미, 광의 고유어→협의 한자어, 결과 우선 BLUF, `실측/구현됨/미측정` 인라인 표기, 참조 정합성 & 서식 렌더링 게이트) | *"이 중간보고서 공식 한국어 보고 문체로 다듬고 실측/미측정 구분해줘"* | 교정된 국문 문서 |
 
 ### 3. 국가연구개발과제 · 제안서 본문 · 16:9 도식 · 특허 (5)
 | 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
@@ -253,16 +253,17 @@ csbl distill --run-dir ./work/project_deck_arena/codex --skill csbl-project-deck
 csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mfds_gold_v1 --apply --push
 ```
 
-### Complete `csbl` CLI Reference (15 Commands)
+### Complete `csbl` CLI Reference (16 Commands)
 | Command | Purpose |
 |---|---|
 | `csbl setup [--pip] [--yes] [--dry-run]` | Fresh-machine onboarding (`.env`, 30 skill + 5 command symlinks across 3 tools, `csbl` CLI, `doctor`) |
 | `csbl doctor` | Verifies Python packages, LibreOffice, Poppler, Chrome, `kordoc`, Korean fonts, CLIs, `.env` |
-| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 30 `SKILL.md` frontmatters, 49 Python scripts, style proof tests, and context budget |
+| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 30 `SKILL.md` frontmatters, 52 Python scripts, EN+KO proof tests, and context budget |
 | `csbl sync [--relink] [--lesson "..." --fix "..."] [--push] [--pull]` | Cross-project skill sync from any directory: symlink/drift audit, PII/secret/blocklist leak guard, lesson patcher, `pull --rebase` & push |
 | `csbl list` | Displays all 30 `csbl-*` skills with version, `[auto]`/`[manual]` mode, and summary |
 | `csbl research --topic "..." --out facts.md` | Compiles a citation-anchored domain & regulatory fact-sheet (`facts.md`) before drafting |
-| `csbl guard <file_or_dir> [--apply] [--json]` | Zero-LLM `<1 ms` mechanical pre-guard (`µ→μ`, em-dash, safe AI phrase fixes + residual lint) |
+| `csbl guard <file_or_dir> [--apply] [--parity <en.md>] [--json]` | Zero-LLM `<4 ms` EN+KO mechanical pre-guard (`µ→μ`, em-dash, Korean contractions `됐다→되었다`/`했다→하였다`, redundant phrases, register/heading/dangling-ref lint & KO↔EN parity) |
+| `csbl template-check --template <ref> --output <gen> [--render-dir ./_template_qa]` | Renders BOTH reference template & generated report (`.hwpx`/`.docx`/`.pptx`/`.html`/`.pdf`) to PNG, builds side-by-side comparison sheets (`LEFT: Template \| RIGHT: Output`), and verifies page/margin/font/table/placeholder fidelity |
 | `csbl run --skill ... --mode single\|compare --rounds 1..3 --target 95 [--resume] [--distill]` | Flagship end-to-end orchestrator (Research → Single/3-LLM Arena → Guard → Goldfish Refine → Distill) |
 | `csbl compare --skill ... --kind ... [--effort low\|medium\|high\|xhigh] [--resume]` | Runs any skill identically across Claude · Codex · Gemini with `events.jsonl` resume & blind Peer-2 scoring |
 | `csbl refine --kind ... --run-dir ... [--max-rounds 3] [--target 95] [--no-triage]` | Runs Stateless Goldfish Triage + in-place patching + Safe Best-Round Checkpointing & automatic rollback |
@@ -276,7 +277,17 @@ csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mf
 
 ---
 
-## Empirical Benchmark Evidence (342 Blind 3-LLM Judgments)
+## Empirical Benchmark Evidence (368 Blind 3-LLM Judgments)
+
+### Suite F — v2.5 Korean Report Writing Upgrade & Template-Fidelity Gate (Controlled A/B: 26 Blind Judgments + 12-File Mechanical Audit)
+Evaluated high-signal Korean technical report principles inspired by [`JangHyun-bin/korean-report-skills`](https://github.com/JangHyun-bin/korean-report-skills) (Apache-2.0, re-implemented cleanly in zero-dependency MIT Python preserving CSBL's `0 em-dash` invariant):
+
+| Experiment / Check | Control (`csbl-korean-writing-style` v1.0) | Treatment (`v2.0` + `ko_report_guard`) | Measured Impact | Decision |
+|---|---|---|---|---|
+| **K1 (DILI Interim Report, Codex + Gemini)** | Codex `78.00`, Gemini `86.50` (Mean `82.25`) | Codex **`85.00`**, Gemini **`88.00`** (Mean **`86.50`**) | **`+4.25 pts` Mean Peer-2** (`+7.00` Codex, `+1.50` Gemini) | **Adopted** (`csbl-korean-writing-style` v2.0) |
+| **K1-b (ADME Interim Report, Blind Score + Pairwise)** | Mean Peer-2 `87.75` (`KRS=1, KRG=1`), Pairwise `1/4` | Mean Peer-2 `87.50` (`KRS=0, KRG=0`, Judge Peer `+0.5` both), Pairwise **`3/4` (75%)** | **Combined 4-pair Mean `+2.00 pts` (`85.00→87.00`), 75% Blind Pairwise Win Rate, `0` lint defects** | **Adopted** (`ko_report_guard.py` wired into `csbl guard`) |
+| **K2 (12 Real Korean Deliverables Mechanical Scan)** | 49 spoken contractions (`됐다`/`했다`), 1 register mix, 1 heading jump | **`49/49` auto-fixed in `3.27 ms/file`** (0 false corruptions in code/quotes) | **Zero-LLM `<4 ms` Korean polish + structural ref check** | **Adopted** + unit-tested in `csbl verify --strict` |
+| **`korean-report-doc` Node/Playwright HTML Builder** | CSBL already ships native HWPX + PPTX + standalone HTML + Chrome QA | Adding Node 20 + Playwright + KaTeX bundle duplicates existing kits | Heavy runtime deps without HWPX/PPTX support | **Rejected** full rewrite; **Adopted** inline `실측/구현됨/미측정` states & `csbl template-check` render fidelity gate |
 
 ### Suite E — v2.4 Tier-1 PI & Bio-Pipeline Skills (4 New Skills × 3 LLMs = 12 Runs, 36 Blind Judgments, Round 1 `medium` Effort)
 All 4 new Tier-1 skills passed 100% completion (`12/12`), `0` High auto issues, `0` AI clichés, and `0` em-dashes on Round 1 straight out of the box:
@@ -368,9 +379,10 @@ csbl_skills/
 ├── bin/csbl                 # Unified CLI entrypoint (`~/.local/bin/csbl`)
 ├── commands/                # 5 Claude Code plugin slash commands (`/csbl-skills:csbl-*`)
 ├── skills/                  # 30 `csbl-*` skills (25 auto-invoked + 5 zero-context manual utilities)
-├── scripts/                 # `csbl_cli.py`, `sync_skills.py`, `run_3llm_compare.py`, `refine_loop.py`,
-│                            # `benchmark_efforts.py`, `eval_benchmark.py`, `mechanical_guard.py`, `run_log.py`,
-│                            # `distill_template.py`, `evolve_skill.py`, `domain_research.py`, `verify_manifests.py`, `doctor.py`, `image_asset_gen.py`
+├── scripts/                 # `csbl_cli.py`, `sync_skills.py`, `ko_report_guard.py`, `template_fidelity.py`,
+│                            # `run_3llm_compare.py`, `refine_loop.py`, `benchmark_efforts.py`, `eval_benchmark.py`,
+│                            # `mechanical_guard.py`, `run_log.py`, `distill_template.py`, `evolve_skill.py`,
+│                            # `domain_research.py`, `verify_manifests.py`, `doctor.py`, `image_asset_gen.py`
 ├── docs/                    # `PREFLIGHT_PROTOCOL.md`, `NEGATIVE_RULE_LEDGER.md`, `ONBOARDING.md`, `EVOLUTION_GUIDE.md`
 ├── benchmarks/              # Calibrated AI NAMs benchmark topic pack (`T3_ai_nams`) & 7-kind rubrics
 ├── GLOSSARY.md              # Canonical CSBL scientific & harness vocabulary

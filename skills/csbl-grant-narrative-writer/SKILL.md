@@ -56,7 +56,8 @@ description: >-
 - [ ] `facts.md` / RFP 원문 수치와 100% 일치하며, 미확인 항목은 `[확인 필요]`로 분리되었는가?
 - [ ] 선행기술 비교표, 연차별 마일스톤·Plan B, 8열 KPI 검증표, `[Figure 1~3]` 연동 지시어가 모두 포함되었는가?
 - [ ] AI 상투어(`혁신적·획기적·극대화·시너지·패러다임 전환`) 및 줄표(`—`, `–`)가 0건인가?
-- [ ] 제출 전 `csbl guard <파일> --apply`와 `csbl-drift-check`로 수치·문체 결함이 0건임을 확인했는가?
+- [ ] 제출 전 `csbl guard <파일> --apply`(한국어 문체·어미·참조 정합성)와 `csbl-drift-check`로 결함 0건을 확인했는가?
+- [ ] 참고 서식 파일(`.hwpx`/`.docx`/`.pdf`)이 지정된 경우 `csbl template-check --template <서식> --output <생성파일> --render-dir ./_template_qa`로 렌더링 및 나란히 시각 비교(`verdict == PASS`, 잔여 안내문 0건)를 통과했는가?
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
 

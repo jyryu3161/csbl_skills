@@ -35,6 +35,13 @@ description: >-
 2. `python3 <skill_dir>/../csbl-nature-plots/scripts/audit_plot.py <fig.png> <fig.svg>` → **40/40** 확인.
 3. `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check_pptx> 120` 및 `kordoc render <report.hwpx> --format png -d <_self_check_hwpx>` 실행 후, 생성된 PNG(그래프·슬라이드·HWPX 1쪽)를 이미지 읽기 도구로 직접 눈으로 확인해 텍스트 겹침·잘림·범례 충돌이 1건이라도 있으면 즉시 코드 수정 후 재생성한다.
 
+## 참고 서식 파일 제공 시 필수 렌더링 충실도 검증 게이트
+
+사용자가 기관·부처 지정 서식 파일(`.hwpx` / `.docx` / `.pptx` / `.pdf`)을 참고하라고 지정한 경우:
+1. 서식을 임의로 재설계하지 말고 원본 서식의 페이지 규격·여백·폰트·헤더/푸터·표 열 구조를 그대로 계승한다.
+2. 잔여 안내문(`작성요령`, `○○○`, `[입력]`, `{{...}}`)을 0건으로 제거하고, 한국어 문체·어미·참조 정합성은 `csbl-korean-writing-style` v2.0(`csbl guard --apply`)을 따른다.
+3. **완료 전 필수 렌더링 비교**: 반드시 `csbl template-check --template <서식파일> --output <생성파일> --render-dir ./_template_qa`로 양측 페이지를 PNG 렌더링하고, 생성된 나란히 비교 이미지(`side_by_side/compare_p*.png`)를 직접 시각 검수해 서식 일치(`verdict == PASS`, `HIGH = 0`)를 확인한다.
+
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
 
 작업 착수 전 요청이 불명확하거나 핵심 조건이 빠져 있으면 바로 작성하지 말고 **1회의 간결한 사전 확인**을 수행한다(상세 규격: `docs/PREFLIGHT_PROTOCOL.md`, 통합 지휘: `csbl-workflow-orchestrator`):

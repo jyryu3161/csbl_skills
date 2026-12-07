@@ -115,16 +115,22 @@ def main() -> int:
         if SECRET_RE.search(txt):
             errors.append(f"Potential secret/phone detected in {p.relative_to(REPO)}")
 
-    # 4. Run bundled behavioral guard tests (proves style/lint checks fail on real past mistakes)
-    guard_test = REPO / "skills" / "csbl-academic-paper-style-editor" / "scripts" / "test_style_guards.py"
-    guard_tests_ok = "skipped"
-    if guard_test.is_file():
-        tr = subprocess.run([sys.executable, str(guard_test)], capture_output=True, text=True, check=False)
-        if tr.returncode != 0:
-            errors.append(f"Style guard proof tests failed ({guard_test.relative_to(REPO)}):\n{tr.stderr[-400:]}")
-            guard_tests_ok = "FAILED"
-        else:
-            guard_tests_ok = "PASS"
+    # 4. Run bundled behavioral guard tests (EN manuscript + KO report + template placeholder guards)
+    proof_tests = [
+        REPO / "skills" / "csbl-academic-paper-style-editor" / "scripts" / "test_style_guards.py",
+        REPO / "scripts" / "test_korean_report_guards.py",
+    ]
+    passed_suites = 0
+    failed_suites = 0
+    for gt in proof_tests:
+        if gt.is_file():
+            tr = subprocess.run([sys.executable, str(gt)], capture_output=True, text=True, check=False)
+            if tr.returncode != 0:
+                errors.append(f"Guard proof tests failed ({gt.relative_to(REPO)}):\n{tr.stderr[-400:]}")
+                failed_suites += 1
+            else:
+                passed_suites += 1
+    guard_tests_ok = "FAILED" if failed_suites else (f"PASS ({passed_suites} suites)" if passed_suites else "skipped")
 
     global_chars = sum(len((REPO / f).read_text(encoding="utf-8")) for f in ("CLAUDE.md", "AGENTS.md", "GEMINI.md") if (REPO / f).is_file())
     print("=== CSBL Manifest, Frontmatter & Context-Load Verifier ===")
