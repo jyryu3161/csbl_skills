@@ -1,6 +1,6 @@
 ---
 name: csbl-english-seminar-deck
-version: "1.0"
+version: "1.1"
 updated_at: "2026-12-08"
 description: >-
   Build or revise human-editable English academic seminar PPTX decks with a true Slide Master,
@@ -76,5 +76,7 @@ python3 <skill_dir>/scripts/deck_quality_gate.py <output_en.pptx> \
 ```
 
 - **Keynote Hang Safety**: Never create `notes_slide` XML via `python-pptx` (checked as `D6 HIGH`).
+- **Real Reference Verification (`csbl ref-check`)**: Whenever slides cite papers, DOIs, PMIDs, or arXiv preprints, verify real existence and author/year/title fidelity via `csbl ref-check <output_en.pptx>` (`verdict == PASS`).
+- **Specialist Visual & Equation Routing**: Use `diagram-design` / `svg-diagram` + `diagram-review` (`PASS`) for architecture/flow diagrams, `csbl-nature-plots` for quantitative charts, `csbl-lecture-bundle/scripts/latex_math_kit.py` for native OMML equations, and `csbl image` (`OPENAI_IMAGE_MODEL=auto`, GPT Image 2.6+ `sunburst`/`flare`) for raster scientific illustrations.
 - **Full Design & Rubric Reference**: See `references/design_and_editability_spec.md`.
 - **Self-Test Suite**: `python3 <skill_dir>/scripts/test_editability_guards.py` verifies `D7` anti-stacking & `L1–L4` style guards.

@@ -1,7 +1,7 @@
 ---
 name: csbl-workflow-orchestrator
-version: "2.4"
-updated_at: "2026-12-07"
+version: "2.5"
+updated_at: "2026-12-08"
 description: >-
   CSBL 최상위 워크플로우 오케스트레이터(v2.4). 불명확한 요청·교과목 개설 계획서(개설학기·평가비율 % 사전 설문)를
   Frontier Grilling으로 확정한 뒤 도메인 조사(facts.md) -> 단일/3-LLM 비교 -> Pre-Guard -> Goldfish Triage
@@ -36,7 +36,9 @@ Antigravity(Gemini), Claude Code, OpenAI Codex **어느 도구에서 시작하�
 | 국가사업 계획서 그림+A4 HWPX+BK21 PPTX | `csbl-gov-proposal-kit` | `proposal_figure` / `report_bundle` |
 | 연구제안서 16:9 도식(SVG+PNG) | `csbl-proposal-figures` | `proposal_figure` |
 | 과제 결과보고서(HWPX+PPTX+그래프) · Nature 플롯 | `csbl-research-report`, `csbl-nature-plots` | `report_bundle` |
-| 과제·강의·국제학회 PPTX · 이미지→PPTX 복원 | `csbl-project-deck`, `csbl-lecture-deck`, `csbl-research-talk`, `csbl-image-to-pptx` | `deck` |
+| 3종 대학 강의 통합 패키지(30~40장 PPTX+Colab+HTML) · 기존 PPTX 변환 | `csbl-lecture-bundle` (단일 강의 덱은 `csbl-lecture-deck`) | `deck` |
+| 영문 세미나·초청강연 편집형 PPTX (Slide Master + 100점 QA) | `csbl-english-seminar-deck` | `deck` |
+| 국문 과제·성과보고회 PPTX · 학회 구두발표 · 이미지→PPTX 복원 | `csbl-project-deck` (`NavyReportDeck` v2.1), `csbl-research-talk`, `csbl-image-to-pptx` | `deck` |
 | 인터랙티브 HTML 강의노트 · 의사결정 분석 HTML | `csbl-interactive-html`, `csbl-analysis-report` | `interactive_html` |
 | RFP 전략 분석 · 학술지 심사평 · 실라버스/시험 · 특허 | `csbl-grant-rfp-analyzer`, `csbl-peer-review-referee`, `csbl-course-syllabus-quiz`, `csbl-patent-disclosure` | `pi_document` |
 | 리버틀 · 회의록 · ML 재현성 감사 · 개념 설명 영상 | `csbl-rebuttal-letter`, `csbl-lab-meeting-minutes`, `csbl-ml-reproducibility-audit`, `csbl-explainer-video` | `pi_document` |

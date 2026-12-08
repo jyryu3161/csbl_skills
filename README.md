@@ -3,8 +3,8 @@
 > **Commercial-Grade Cross-LLM Research, Manuscript, Grant Proposal, Teaching & PI Operating Suite**  
 > Identical, publication-grade output quality across **Antigravity (Gemini)**, **Claude Code**, and **OpenAI Codex**.
 
-![Version](https://img.shields.io/badge/version-2.8.1-1B365D)
-![Skills](https://img.shields.io/badge/skills-32%20csbl--*-0072B2)
+![Version](https://img.shields.io/badge/version-2.9.0-1B365D)
+![Skills](https://img.shields.io/badge/skills-33%20csbl--*-0072B2)
 ![Compatibility](https://img.shields.io/badge/plugins-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-009E73)
 ![Benchmarks](https://img.shields.io/badge/blind%20judgments-368%20verified-D97706)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
@@ -12,7 +12,7 @@
 
 [30-Second Install](#30-second-native-install--openai-image-api-setup) &ensp;·&ensp;
 [OpenAI Image Key Setup](#openai-image-api-key-env-설정-안내) &ensp;·&ensp;
-[32 Skills Guide (역할·호출 예시)](#complete-catalog--32-csbl--skills-역할--자연어-호출-가이드) &ensp;·&ensp;
+[33 Skills Guide (역할·호출 예시)](#complete-catalog--33-csbl--skills-역할--자연어-호출-가이드) &ensp;·&ensp;
 [Cross-Project Sync (`csbl sync`)](#타-프로젝트-세션에서-스킬-수정-반영-csbl-sync) &ensp;·&ensp;
 [Benchmarks (368 Judgments)](#empirical-benchmark-evidence-368-blind-3-llm-judgments) &ensp;·&ensp;
 [CLI Reference](#daily-playbook--csbl-cli-reference)
@@ -144,9 +144,9 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
 
 ---
 
-## Complete Catalog — 32 `csbl-*` Skills (역할 · 자연어 호출 가이드)
+## Complete Catalog — 33 `csbl-*` Skills (역할 · 자연어 호출 가이드)
 
-설치 후 **자동(`auto`, 27종)** 스킬은 자연어로 설명하면 AI가 알아서 선택하며, **수동(`manual`, 5종)** 유틸리티는 상시 토큰 절감(`~1.7k tokens`)을 위해 `/스킬명`으로 직접 호출합니다.
+설치 후 **자동(`auto`, 28종)** 스킬은 자연어로 설명하면 AI가 알아서 선택하며, **수동(`manual`, 5종)** 유틸리티는 상시 토큰 절감(`~1.7k tokens`)을 위해 `/스킬명`으로 직접 호출합니다.
 
 ### 1. 워크플로우 지휘 · 구조적 실수 근절(`pstack /correct`) · 독립 리뷰 · 동기화 유틸리티 (7)
 | 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
@@ -189,14 +189,15 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
 | 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
 |---|---|---|---|---|
 | [`csbl-english-seminar-deck`](skills/csbl-english-seminar-deck/SKILL.md) | `auto` | **후편집 최적화 영문 학술세미나 PPTX**: 진짜 Slide Master·네이티브 제목 Placeholder·무적층 단일개체(평균 5~10개/장, `D7` 강제)·111편 학술 영문(KO→EN 번역 & EN 교정)·100점 `≥95` QA 게이트 | *"이 발표자료 영문 학술세미나 PPTX로 번역/교정해서 만들어줘"*, *"수정하기 쉬운 영문 세미나 슬라이드 만들어줘"* | `*.pptx` (flat editable), `qa_scorecard_en.md` |
-| [`csbl-project-deck`](skills/csbl-project-deck/SKILL.md) | `auto` | 국가과제 선정평가·연차계획·성과발표회용 모던 네이비 프로그래매틱 PPTX (`NavyDeck`, 자동 폰트 스케일링·네이티브 표·차트) | *"과제 선정평가 15분 발표 PPTX 만들어줘"* | `*.pptx`, `build_deck.py` |
+| [`csbl-project-deck`](skills/csbl-project-deck/SKILL.md) | `auto` | 국가과제 선정평가·연차계획·성과보고회(국문) **Navy Master v2.1 PPTX** (`csbl_report_deck.py` 20색 단일 네이비·Keynote 무멈춤 + `audit_deck.py` D1–D10 자동 감사 + Nature 직접 그래프) | *"과제 선정평가·성과보고회 15분 발표 PPTX 만들어줘"* | `*.pptx`, `build_deck.py` |
 | [`csbl-lecture-deck`](skills/csbl-lecture-deck/SKILL.md) | `auto` | 대학 전공 강의용 PPTX — 국문(SSU Pantone 308/3135/325 개조식) 및 영문 EMI(Assertion-Evidence) 모두 지원 | *"생물정보학 5주차 국문/영문 강의 슬라이드 만들어줘"* | `*.pptx`, `build_lecture.py` |
 | [`csbl-research-talk`](skills/csbl-research-talk/SKILL.md) | `auto` | 국제학회·세미나·랩미팅 구두발표용 Assertion-Evidence 학술 PPTX (결론형 헤드라인·인용 각주·발표자 노트) | *"국제학회 12분 영문 구두발표 슬라이드랑 스크립트 만들어줘"* | `*.pptx`, speaker notes |
 | [`csbl-image-to-pptx`](skills/csbl-image-to-pptx/SKILL.md) | `auto` | 기존 다이어그램·슬라이드 스크린샷·논문 그림을 픽셀 좌표 실측해 완전히 편집 가능한 PPTX 도형으로 복원 | *"이 이미지랑 똑같이 편집 가능한 PPTX 슬라이드로 복원해줘"* | `*.pptx` (100% editable shapes) |
 
-### 6. 인터랙티브 교육 · 강의 운영 · 학생 지도 · 영상 · 랩 운영 (6)
+### 6. 인터랙티브 교육 · 강의 운영 · 학생 지도 · 영상 · 랩 운영 (7)
 | 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
 |---|---|---|---|---|
+| [`csbl-lecture-bundle`](skills/csbl-lecture-bundle/SKILL.md) | `auto` | **주제 중심 3종 대학 강의 통합 패키지 (Mode A 신규 + Mode B 기존 PPTX 변환)**: 네이티브 제목틀·1-shape 편집형 Slide Master 30~40장 PPTX, **LaTeX OMML/MathML 수식**, **`diagram-design`/`svg-diagram`+`diagram-review`/`csbl-nature-plots`/`csbl image` 전문 도식 라우팅**, Ponytail Colab `.ipynb`, 목적 중심 오프라인 HTML, **100점 라운드 검수 게이트(≥95)** | *"이 PDF 챕터로 35장 강의 슬라이드, Colab 실습, 인터랙티브 HTML 한 세트로 만들고 95점 넘게 검수해줘"*, *"기존 PPTX를 대학 강의 마스터 양식으로 깔끔하게 변환해줘"* | `*.pptx`, `*.ipynb`, `*.html`, `storyboard.md`, `review_summary.md` |
 | [`csbl-interactive-html`](skills/csbl-interactive-html/SKILL.md) | `auto` | ≥4개 실시간 조작 위젯·KaTeX 수식·접이식 퀴즈·420px 모바일 대응·인쇄 CSS를 갖춘 단일 자립형 Interactive HTML 강의노트 | *"QIVIVE와 Conformal Prediction 인터랙티브 HTML 강의노트 만들어줘"* | `*.html` (단일 파일) |
 | [`csbl-course-syllabus-quiz`](skills/csbl-course-syllabus-quiz/SKILL.md) | `auto` | 15주 CLO 정렬 강의계획서, Python/Colab 실습 명세, Python 검산 완료 중간/기말 시험문제 + 채점 루브릭·모범답안 | *"AI 신약개발 15주 강의계획서랑 중간고사 계산문제·루브릭 출제해줘"* | `syllabus.md`, `exam_rubric.md` |
 | [`csbl-student-mentoring-review`](skills/csbl-student-mentoring-review/SKILL.md) | `auto` | 대학원생 논문 초안·랩미팅 슬라이드·실험노트에 대한 지도교수 피드백(강점 3가지, 논리 공백 Top 5, 통계·누수 감사표, 그림 수정, 다음 주 DoD 실행표) | *"학생 논문 초안 지도교수 관점에서 논리 공백이랑 다음 주 할 일 리뷰해줘"* | `mentoring_review.md` |
@@ -262,12 +263,12 @@ csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mf
 ### Complete `csbl` CLI Reference (19 Commands)
 | Command | Purpose |
 |---|---|
-| `csbl setup [--pip] [--yes] [--dry-run]` | Fresh-machine onboarding (`.env`, 32 skill + 6 command symlinks across 3 tools, `csbl` CLI, `doctor`) |
+| `csbl setup [--pip] [--yes] [--dry-run]` | Fresh-machine onboarding (`.env`, 33 skill + 6 command symlinks across 3 tools, `csbl` CLI, `doctor`) |
 | `csbl doctor` | Verifies Python packages, LibreOffice, Poppler, Chrome, `kordoc`, Korean fonts, CLIs, `.env` |
-| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 32 `SKILL.md` frontmatters, 62 Python scripts, 5 proof test suites (EN+KO+Ref+Correct+Deck), `RULE_ENFORCEMENT_TABLE.md`, and context budget |
+| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 33 `SKILL.md` frontmatters, 74 Python scripts, 5 proof test suites (EN+KO+Ref+Correct+Deck), `RULE_ENFORCEMENT_TABLE.md`, and context budget |
 | `csbl sync [--relink] [--lesson "..." --fix "..."] [--push] [--pull]` | Cross-project skill sync from any directory: symlink/drift audit, PII/secret/blocklist leak guard, lesson patcher, `pull --rebase` & push |
 | `csbl correct audit\|mine\|record\|scaffold` | **`pstack /correct` engine**: mines git history & `LEARNED_RULES.md` for recurring mistakes, scaffolds lint + failing-then-passing proof tests, registers rules in `docs/RULE_ENFORCEMENT_TABLE.md`, and blocks repeated Tier-5 docs-only rules or expired exceptions |
-| `csbl list` | Displays all 32 `csbl-*` skills with version, `[auto]`/`[manual]` mode, and summary |
+| `csbl list` | Displays all 33 `csbl-*` skills with version, `[auto]`/`[manual]` mode, and summary |
 | `csbl research --topic "..." --out facts.md` | Compiles a citation-anchored domain & regulatory fact-sheet (`facts.md`) before drafting |
 | `csbl guard <file_or_dir> [--apply] [--parity <en.md>] [--json]` | Zero-LLM `<4 ms` EN+KO mechanical pre-guard (`µ→μ`, em-dash, Korean contractions `됐다→되었다`/`했다→하였다`, anti-AI-slop v2.1 lint, structural refs & KO↔EN parity) |
 | `csbl ref-check <file_or_dir> [--bib refs.bib] [--check-urls] [--strict] [--report-md ref_audit.md]` | Verifies real existence, author/year/title fidelity (anti-DOI-hijacking), and retraction status of every cited reference across `.md`/`.bib`/`.tex`/`.html`/`.docx`/`.hwpx`/`.pptx` via live Crossref · PubMed · OpenAlex · DataCite · arXiv (exit `2` if offline) |

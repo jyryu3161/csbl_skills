@@ -1,7 +1,7 @@
 ---
 name: csbl-research-talk
-version: "2.0"
-updated_at: "2026-12-06"
+version: "2.1"
+updated_at: "2026-12-08"
 description: >-
   국제학회·세미나·랩미팅 구두발표 PPTX(영문 또는 국문)를 Assertion-Evidence 학술 규격 프로그래매틱 빌더(`academic_talk_kit.py`)와
   Nature Genetics 직접 그래프로 제작하고 렌더링·시각 검수까지 마치는 CSBL v2.0 스킬.
@@ -20,7 +20,9 @@ description: >-
 6. **Uncertainty / Conformal Coverage & Modality Ablation**: 신뢰 포함률·판정보류율·모달리티별 ΔAUROC 기여도 분석.
 7. **Limitations & Year-2 Outlook / Take-Home**: 명시적 한계(좌측) + 2차년도 확장 로드맵 & Take-Home Message(우측), 발표자 노트 포함.
 
-## v2.0 품질 게이트 (종료 전 필수)
+## v2.1 품질 게이트 (종료 전 필수)
+- **편집형 영문 세미나 덱 연계**: 영문 초청강연·세미나 발표에서 PowerPoint/Keynote 직접 편집성과 100점 품질 게이트가 중요하면 **`csbl-english-seminar-deck`**(`csbl_seminar_en.py` + `deck_quality_gate.py`, 1-shape flat Slide Master, Keynote 무멈춤)을 우선 사용한다.
+- **전문 도식·수식·이미지 위임**: 아키텍처/흐름도는 `diagram-design`/`svg-diagram` + `diagram-review`(`PASS`), 정량 차트는 `csbl-nature-plots`, LaTeX 수식은 `csbl-lecture-bundle/scripts/latex_math_kit.py`(네이티브 OMML), 삽화는 `csbl image`(GPT Image 2.6+)로 위임한다.
 - ASCII 텍스트 표 0건(반드시 `add_table()`), 모든 슬라이드에 주장형 영문/국문 제목(Assertion Title) + 표본 수·단위·통계 검정 명시.
 - **참고문헌·각주 실존 검증 필수**: 슬라이드 본문·각주·발표자 노트에 인용된 모든 선행 논문(DOI/PMID/저자·연도)은 반드시 `csbl ref-check <talk.pptx>`로 실존 여부와 서지 일치(`verdict == PASS`)를 확인한다.
 - `bash <skill_dir>/scripts/render_pptx_preview.sh <talk.pptx> <_self_check> 120` 실행 후 모든 슬라이드 PNG를 직접 열어 표지 넘침·텍스트 겹침·그림 가독성 확인 후 0결함일 때만 종료한다.

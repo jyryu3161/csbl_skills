@@ -1,6 +1,6 @@
 # CLAUDE.md — CSBL Skills Navigation (Claude Code)
 
-31 cross-LLM `csbl-*` skills (`skills/`), 6 plugin slash commands (`commands/`), and unified `csbl` CLI (`bin/csbl`).
+33 cross-LLM `csbl-*` skills (`skills/`), 6 plugin slash commands (`commands/`), and unified `csbl` CLI (`bin/csbl`).
 
 - **Install**: `claude plugin marketplace add jyryu3161/csbl_skills && claude plugin install csbl-skills@csbl-skills` (or `bash install.sh --claude`).
 - **Workflow & Scoping**: Follow `docs/PREFLIGHT_PROTOCOL.md` (Frontier Grilling `Q1/Q2 + ➡️`, domain research into `facts.md`, `GLOSSARY.md`).

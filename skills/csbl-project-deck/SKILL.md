@@ -1,15 +1,15 @@
 ---
 name: csbl-project-deck
-version: "2.0"
-updated_at: "2026-12-06"
+version: "2.1"
+updated_at: "2026-12-08"
 description: >-
-  연구과제 선정평가·연차계획·연구성과발표회(국문) 발표자료 PPTX를 v2.0 모던 네이비 프로그래매틱 빌더(`NavyDeck`)와
-  Nature Genetics 직접 그래프(`ng_plot_kit`)로 제작하고 렌더링·시각 검수까지 마치는 CSBL v2.0 스킬.
+  연구과제 선정평가·연차계획·성과보고회(국문) 발표자료 PPTX를 Navy Master v2.1 빌더(`csbl_report_deck.py` / `NavyDeck`),
+  자동 10대 품질 감사기(`audit_deck.py` D1–D10), Nature Genetics 직접 그래프로 제작·시각 검수하는 CSBL v2.1 스킬.
 ---
 
-# CSBL Project & Research Showcase Deck v2.0 (국문 과제·성과발표회 PPTX)
+# CSBL Project & Research Showcase Deck v2.1 (국문 과제·성과보고회 PPTX)
 
-1단계 벤치마크에서 `starter.pptx` 자리표시자 방식(59.7~68.7점) 대비 +11~14점 앞선 `NavyDeck` 프로그래매틱 빌더를 v2.0으로 업그레이드해 연구과제 발표와 연구성과발표회(국문)에 공통 적용한다.
+1단계 벤치마크에서 `starter.pptx` 자리표시자 방식(59.7~68.7점) 대비 +11~14점 앞선 `NavyDeck`(`scripts/pptx_navy_kit.py`)에 더해, 실전 국가과제 성과보고회에서 검증된 **Navy Master v2.1 빌더(`scripts/csbl_report_deck.py`, `NavyReportDeck`)**와 **자동 10대 품질 감사기(`scripts/audit_deck.py` D1–D10)**를 통합한 v2.1 규격이다. *(영문 세미나·초청강연 덱은 **`csbl-english-seminar-deck`**을 사용한다.)*
 
 ## 표준 6~7장 구성 (평가자 중심)
 1. **표지 (`add_cover`)**: 제목 2줄 이내(24자/줄 이하), 핵심 성과 부제, 4열 하단 메타(기간·범위·핵심지표·수행기관).
@@ -19,11 +19,13 @@ description: >-
 5. **기전·불확실성·적용범위 심층 분석**: 모달리티 기여도/경로/등각 예측(보류율·확정 정확도) 네이티브 표 + 해석.
 6. **한계 진단 및 2차년도 후속 계획**: 현재 한계(소표본·미완료 링테스트·적용범위 외)와 2차년도 구체 대응·마일스톤 표.
 
-## v2.0 품질 게이트 (종료 전 필수)
-- 모든 본문 슬라이드: 한 줄 결론형 헤드메시지 + 간결한 개조식(`~임/~함`), AI 상투어·줄표(`—`) 0건.
+## v2.1 품질 게이트 (종료 전 필수)
+- **빌더 선택**: 연차/단계/최종평가 및 성과보고회는 `scripts/csbl_report_deck.py`(`NavyReportDeck`: 단일 20색 네이비 팔레트, 5단계 폰트 `44/26/17/14/12 pt`, `<a:ea>` NanumSquare_ac XML 지정, 그림자·발표자 노트 제거로 Keynote 멈춤 방지)를 우선 사용한다(기존 `pptx_navy_kit.py` 호환 유지).
+- **전문 도식·수식·이미지 위임**: 구조도/흐름도는 `diagram-design` 또는 `svg-diagram` + `diagram-review`(`PASS`), 정량 차트는 `csbl-nature-plots`, LaTeX 수식은 `csbl-lecture-bundle/scripts/latex_math_kit.py`(네이티브 OMML), 3D 바이오 삽화는 `csbl image`(`OPENAI_IMAGE_MODEL=auto`, GPT Image 2.6+)로 위임한다.
+- 모든 본문 슬라이드: 한 줄 결론형 개조식 헤드메시지(`~임/~함/~음/~됨`, 62자 이내), AI 상투어·줄표(`—`) 0건.
 - 모든 수치는 사실표·CSV·JSON과 100% 일치 (미제정 법률 시행일·없는 수치 창작 금지).
-- 슬라이드 본문·각주·발표자 노트에 선행 논문·DOI·PMID·공식 출처 URL을 인용한 경우 반드시 `csbl ref-check <deck.pptx> --check-urls`로 실존 및 서지 일치(`verdict == PASS`)를 확인한다.
-- `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check> 120` 실행 후 슬라이드 PNG를 직접 열어 텍스트 겹침·표지 잘림·그림 가독성 확인 후 0결함일 때만 종료한다.
+- 슬라이드 본문·각주에 선행 논문·DOI·PMID·공식 출처 URL을 인용한 경우 반드시 `csbl ref-check <deck.pptx> --check-urls`로 실존 및 서지 일치(`verdict == PASS`)를 확인한다.
+- `python3 <skill_dir>/scripts/audit_deck.py <deck.pptx>`(HIGH 0건) 및 `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check> 130` 실행 후 슬라이드 PNG를 직접 열어 텍스트 겹침·표지 잘림·그림 가독성 확인 후 0결함일 때만 종료한다.
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
 

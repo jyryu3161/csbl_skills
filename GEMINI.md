@@ -1,6 +1,6 @@
 # GEMINI.md — CSBL Skills Navigation (Antigravity / Gemini)
 
-31 cross-LLM `csbl-*` skills (`skills/`), Antigravity plugin support, and unified `csbl` CLI (`bin/csbl`).
+33 cross-LLM `csbl-*` skills (`skills/`), Antigravity plugin support, and unified `csbl` CLI (`bin/csbl`).
 
 - **Install**: `agy plugin install https://github.com/jyryu3161/csbl_skills` (or `bash install.sh --antigravity`).
 - **Workflow & Scoping**: Follow `docs/PREFLIGHT_PROTOCOL.md` (Frontier Grilling `Q1/Q2 + ➡️`, domain research into `facts.md`, `GLOSSARY.md`).

@@ -1,6 +1,6 @@
 # AGENTS.md — CSBL Skills Navigation (OpenAI Codex)
 
-31 cross-LLM `csbl-*` skills (`skills/`), native Codex plugin (`.codex-plugin/plugin.json`), and unified `csbl` CLI (`bin/csbl`).
+33 cross-LLM `csbl-*` skills (`skills/`), native Codex plugin (`.codex-plugin/plugin.json`), and unified `csbl` CLI (`bin/csbl`).
 
 - **Install**: `codex plugin marketplace add jyryu3161/csbl_skills && codex plugin add csbl-skills@csbl-skills` (or `bash install.sh --codex`).
 - **Workflow & Scoping**: Follow `docs/PREFLIGHT_PROTOCOL.md` (Frontier Grilling `Q1/Q2 + ➡️`, domain research into `facts.md`, `GLOSSARY.md`).

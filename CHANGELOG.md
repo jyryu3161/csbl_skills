@@ -2,6 +2,20 @@
 
 All notable releases and skill evolutions of the CSBL Cross-LLM Skill Suite are recorded here.
 
+## [2.9.0] — 2026-12-08 — University Lecture Bundle Skill (`csbl-lecture-bundle` v1.0) with Native LaTeX OMML/MathML & Specialist Diagram Routing
+- **New Flagship Teaching Skill (`skills/csbl-lecture-bundle/` — 33 `csbl-*` skills total: 28 auto + 5 manual)**:
+  - **Synchronized 3-Part University Lecture Package (Mode A & Mode B)**: Generates topic-only (week/course-agnostic) 30–40 slide PPTX decks, Ponytail-clean stdlib-first Google Colab notebooks (`.ipynb`), and prose-rich purposeful Interactive HTML notes (`.html`) from PDF textbook chapters or Markdown sources, plus **Mode B** (`scripts/restyle_pptx.py`) to restyle existing `.pptx` decks onto the standard Slide Master.
+  - **Editable University Slide Master (`scripts/lecture_deck_kit.py` v2.4)**: True PowerPoint native Title Placeholders (`<p:ph type="title"/>`), raised header rule (`y=1.00 in`), body-placed leads, Stanford/MIT/Beamer academic palette (White / Oxford Navy `#1B365D` / Charcoal / Academic Crimson `#9B2C2C`), zero bottom colored callout banners, and 1-shape zero-overlap cards & code blocks (`avg <= 6` shapes/slide, `0` overlapping shapes).
+  - **Professional LaTeX Math Engine (`scripts/latex_math_kit.py`)**:
+    - PPTX (`deck.add_equation`): `<mc:AlternateContent>` combining native PowerPoint click-to-edit OMML (`<mc:Choice Requires="a14">`, converted from LaTeX via `pandoc`) with a 600-dpi Computer Modern LaTeX PNG `<mc:Fallback>` (`descr="LaTeX: ..."`) for lossless preview.
+    - Interactive HTML (`latex_to_html_mathml`): Compiles LaTeX to offline-native W3C HTML5 MathML (`<math>` + `<annotation encoding="application/x-tex">`) via `pandoc --mathml` (zero external JS/CDN).
+    - Colab (`.ipynb`): Standard `$...$` / `$$...$$` LaTeX formatting with balanced-brace validation.
+  - **Specialist Diagram & Visual Skill Routing**: Delegates architecture/flow/sequence/state/pipeline diagrams to `diagram-design` or `svg-diagram` + mandatory `diagram-review` (`PASS`), quantitative data plots to `csbl-nature-plots`, textbook conceptual illustrations to `csbl image` (`OPENAI_IMAGE_MODEL=auto`, GPT Image 2.6+) / `imagegen`, and screenshot shape reconstruction to `csbl-image-to-pptx`.
+  - **100-Point Multi-Round Quality Gate (`scripts/score_bundle.py`, `references/quality_rubric.md`)**: Part A 40-pt automated audit (Slide Master, Title placeholder, 0-overlap editability, OMML/MathML/LaTeX counts, Colab execution, `stop-slop-ko` WARN 0) + Part B 60-pt Fresh-Context Goldfish Critic (`>= 95.0` PASS, 0 Hard Blockers, every dimension `>= 80%`).
+- **Presentation & Deck Suite Upgrades (`csbl-project-deck` v2.1, `csbl-english-seminar-deck` v1.1, `csbl-research-talk` v2.1, `csbl-lecture-deck` v2.1, `csbl-workflow-orchestrator` v2.5)**:
+  - Ported **Navy Master v2.1** (`skills/csbl-project-deck/scripts/csbl_report_deck.py`, `audit_deck.py` D1–D10 automated checks, Korean fontconfig `render_pptx_preview.sh`) with strict 20-token Navy palette, `<a:ea>` NanumSquare_ac tagging, font-width overflow detection, and Keynote zero-`notes_slide` safety.
+  - Cross-linked `csbl-lecture-bundle`, `csbl-english-seminar-deck`, `csbl ref-check`, `csbl image` (GPT Image 2.6+), `latex_math_kit.py` (OMML), and specialist diagram routing (`diagram-design`/`svg-diagram` + `diagram-review`) across all lecture/presentation skills and `csbl-workflow-orchestrator`.
+
 ## [2.8.1] — 2026-12-08 — Always-Latest OpenAI GPT Image 2.6+ Auto-Discovery (`Sunburst` / `Flare`) & `R14` Guard
 - **Always-Latest OpenAI Image Model Auto-Discovery (`scripts/image_asset_gen.py`, `csbl image`, `.env.example`)**:
   - Replaced legacy `gpt-image-1` default with **`OPENAI_IMAGE_MODEL=auto`** + **`OPENAI_IMAGE_TIER=sunburst`** (`sunburst` flagship detail/consistency vs `flare` fast iteration).

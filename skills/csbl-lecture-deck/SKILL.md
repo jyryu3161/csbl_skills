@@ -1,7 +1,7 @@
 ---
 name: csbl-lecture-deck
-version: "2.0"
-updated_at: "2026-12-06"
+version: "2.1"
+updated_at: "2026-12-08"
 description: >-
   대학 강의 발표자료 PPTX를 국문(SSU Pantone 308/3135/325 개조식)과 영문 EMI(Assertion-Evidence 학술 스타일)
   모두 프로그래매틱 빌더(`lecture_deck_kit.py`)로 제작하고 렌더링·시각 검수까지 마치는 CSBL v2.0 스킬.
@@ -25,10 +25,11 @@ description: >-
 
 ## v2.0 품질 게이트 (종료 전 필수)
 1. **원자료 외 수치 금지**: 강의 원자료에 없는 수치를 사실처럼 넣지 않는다. 설명용 곡선·예시 데이터는 그림 제목/캡션에 `(예시/모사)` 또는 `(Illustrative)`를 반드시 명시한다.
-2. **키커 1줄 고정**: 키커는 28자 이내 단문(`02 / DEFINED APPROACHES`)으로 유지해 제목과 절대 겹치지 않게 한다.
-3. **네이티브 표 전용**: ASCII 파이프(`|`) 텍스트 표 절대 금지 — `deck.add_table()`만 사용.
-4. **참고문헌 실존 확인**: 슬라이드 각주·읽기 자료에 인용한 모든 논문·교재·DOI·URL은 `csbl ref-check <deck.pptx> --check-urls`로 실존 여부(`verdict == PASS`)를 검증한다.
-5. `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check> 120` 실행 후 모든 슬라이드 PNG를 직접 눈으로 확인하고 결함 발견 시 수정 후 재렌더한다.
+2. **전문 LaTeX 수식 및 전문 도식 스킬 위임**: 수식은 일반 텍스트(`p^N`, `sum_i`) 대신 `csbl-lecture-bundle/scripts/latex_math_kit.py`(PowerPoint 네이티브 OMML + 600 dpi Computer Modern Fallback)로 입력하고, 구조도·흐름도·시퀀스는 `diagram-design` 또는 `svg-diagram` + `diagram-review`(`PASS`), 정량 차트는 `csbl-nature-plots`, 삽화는 `csbl image`(`OPENAI_IMAGE_MODEL=auto`, GPT Image 2.6+) 또는 `imagegen`으로 위임한다. *(30~40장 슬라이드 마스터 네이티브 제목틀 + 1-shape 수정형 PPTX · Ponytail Colab · 목적 중심 HTML 3종 통합 패키지는 **`csbl-lecture-bundle`**을 사용한다.)*
+3. **키커 1줄 고정**: 키커는 28자 이내 단문(`02 / DEFINED APPROACHES`)으로 유지해 제목과 절대 겹치지 않게 한다.
+4. **네이티브 표 전용**: ASCII 파이프(`|`) 텍스트 표 절대 금지 — `deck.add_table()`만 사용.
+5. **참고문헌 실존 확인**: 슬라이드 각주·읽기 자료에 인용한 모든 논문·교재·DOI·URL은 `csbl ref-check <deck.pptx> --check-urls`로 실존 여부(`verdict == PASS`)를 검증한다.
+6. `bash <skill_dir>/scripts/render_pptx_preview.sh <deck.pptx> <_self_check> 120` 실행 후 모든 슬라이드 PNG를 직접 눈으로 확인하고 결함 발견 시 수정 후 재렌더한다.
 
 ## Pre-Flight Scoping, Domain Research & Quality Gate (공통 프로토콜)
 
