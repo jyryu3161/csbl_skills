@@ -11,6 +11,7 @@ from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS_DIR))
+import course_spec_guard as csg  # noqa: E402
 import ko_report_guard as krg  # noqa: E402
 import template_fidelity as tf  # noqa: E402
 
@@ -93,6 +94,70 @@ class KoreanReportGuardTests(unittest.TestCase):
         self.assertIn("ko_prose_math_chain", rules)
         self.assertIn("ko_overlong_paren_wall", rules)
         self.assertIn("ko_date_period_mix", rules)
+
+    def test_catches_inline_page_pins_micro_minutes_and_unnatural_jargon_while_allowing_refs(self):
+        src = (
+            "## 1. 운영 설계\n\n"
+            "주교재 핵심 원리(Grootendorst & Alammar, 2026, pp.12–13)를 적용하였다.\n"
+            "수업은 사전 퀴즈(10분), 개념 강의(45분), 토의(20분), 실습(50분)으로 운영하였다.\n"
+            "8주차에는 실행 궤적 검토와 1:1 컨설팅을 진행하고 저장소 동결을 완료하였다.\n\n"
+            "## Ⅳ. 참고문헌\n\n"
+            "Kazemitabaar, M. (2023). Studying AI code generators. In *CHI 2023* (pp. 1–23). ACM.\n"
+        )
+        _, rep = krg.audit_korean_text(src, apply_fixes=False)
+        rules = {f["rule"] for f in rep["findings"]}
+        self.assertIn("ko_inline_page_pin", rules)
+        self.assertIn("ko_micro_minute_script", rules)
+        self.assertIn("ko_unnatural_jargon", rules)
+        # Ensure bibliography (pp. 1-23) is NOT flagged as ko_inline_page_pin
+        pin_lines = [f["line"] for f in rep["findings"] if f["rule"] == "ko_inline_page_pin"]
+        self.assertEqual(pin_lines, [3])
+
+    def test_course_spec_guard_blocks_unsettled_intake_and_bad_weight_sum(self):
+        bad_spec = {
+            "opening_semester": "미정",
+            "target_grade_semester": "",
+            "credits_hours": "3학점 3시간",
+            "formative_policy": "8주차 중간 점검",
+            "ai_policy": "기말고사 AI 금지",
+            "grading_weights": {"기말고사": 40, "프로젝트": 40, "출석 및 태도": 10},
+        }
+        issues = csg.validate_course_spec(bad_spec)
+        rules = {i["rule"] for i in issues}
+        self.assertIn("course_intake_unsettled", rules)
+        self.assertIn("course_grading_sum_not_100", rules)
+
+    def test_course_spec_guard_catches_semester_and_grading_drift_and_passes_clean(self):
+        spec = {
+            "opening_semester": "2027학년도 2학기",
+            "target_grade_semester": "3학년 2학기",
+            "credits_hours": "3학점 3시간",
+            "formative_policy": "8주차 중간 점검(성적 비반영)",
+            "ai_policy": "실습 허용(AI 기록 필수), 기말고사 AI 금지",
+            "grading_weights": {"기말고사": 40, "프로젝트": 40, "출석 및 태도": 20},
+            "forbidden_legacy_terms": ["중간평가 20%"],
+        }
+        bad_draft = (
+            "## Ⅰ. 서론\n\n"
+            "본 교과목은 2027학년도 1학기에 3학년 1학기 전공선택으로 개설한다.\n"
+            "평가는 기말고사 40%, 중간평가 20%, 출석 및 태도 20%로 한다.\n"
+        )
+        bad_rules = {i["rule"] for i in csg.audit_draft_against_spec(spec, bad_draft)}
+        self.assertIn("course_draft_missing_semester", bad_rules)
+        self.assertIn("course_draft_semester_conflict", bad_rules)
+        self.assertIn("course_draft_grade_semester_conflict", bad_rules)
+        self.assertIn("course_draft_missing_grading_item", bad_rules)
+        self.assertIn("course_draft_legacy_conflict", bad_rules)
+
+        good_draft = (
+            "□ 2027학년도 1학기 ■ 2027학년도 2학기\n\n"
+            "## Ⅰ. 서론\n\n"
+            "본 교과목은 2027학년도 2학기에 3학년 2학기 전공선택으로 개설하였다.\n"
+            "성적은 기말고사 40%, 프로젝트 40%, 출석 및 태도 20%로 산출하도록 정하였다.\n\n"
+            "## Ⅳ. 참고문헌\n\n"
+            "서울대학교. (2026). 2026학년도 1학기 강의계획서.\n"
+        )
+        self.assertEqual(csg.audit_draft_against_spec(spec, good_draft), [])
 
 
 if __name__ == "__main__":

@@ -81,10 +81,17 @@ KO_FLAG_PATTERNS: list[tuple[str, str, re.Pattern]] = [
     ("ko_dup_word_echo", "한 문장 내 동일 어근 중복 제거", re.compile(
         r"(근거해\s+근거|점검[^.\n]{0,24}으로\s+점검|시연(?:\([^)]*\))?은[^.\n]{0,40}직접\s+시연)"
     )),
+    ("ko_unnatural_jargon", "비관용 AI·컨설팅 직역어를 대학·학술 현장 표준 표현(실행 과정·기록, 개별 지도·피드백 등)으로 교정", re.compile(
+        r"(실행\s*궤적|궤적\s*검토|궤적\s*평가|실패\s*궤적|1:1\s*컨설팅|교수자\s*컨설팅|중간\s*점검\s*및\s*컨설팅"
+        r"|적절\s*보류|과잉\s*보류|무근거\s*단정|도구화\s*패턴|원자료\s*영역|저장소\s*동결|과목용\s*포크|누적\s*산출물)"
+    )),
 ]
 
 DOROK_END_RE = re.compile(r"도록\s*[가-힣]{0,4}하였다\.\s*$")
 PROSE_MATH_CHAIN_RE = re.compile(r"\d+(?:[.,]\d+)?[가-힣]{1,5}\s*×\s*\d+(?:[.,]\d+)?[가-힣]{1,5}")
+INLINE_PAGE_PIN_RE = re.compile(r"(?<![A-Za-z])pp?\.\s*\d+(?:[–\-~]\d+)?|장\(쪽\)|\bCh\d+\(\d+[–\-~]\d+\)")
+MINUTE_TOK_RE = re.compile(r"\d+분")
+REF_HEADING_RE = re.compile(r"(?:참고문헌|References|Bibliography)\b", re.I)
 YM_DOT_RE = re.compile(r"\((?:19|20)\d{2}\.\s*(?:1[0-2]|[1-9])\.\)")
 YM_NODOT_RE = re.compile(r"\((?:19|20)\d{2}\.\s*(?:1[0-2]|[1-9])\)")
 
@@ -244,13 +251,38 @@ def audit_korean_text(text: str, apply_fixes: bool = False, check_structure: boo
     fig_refs: list[tuple[int, str, int]] = []
     claim_refs: list[tuple[int, int]] = []
     prev_h_nums: dict[int, int] = {}
+    in_references = False
 
     for ln, raw, ctx in _iter_visible_lines(target):
         masked = _mask_non_prose_spans(raw)
 
+        if ctx == "heading":
+            hm_ref = ATX_RE.match(raw)
+            if hm_ref:
+                htitle = hm_ref.group(2).strip()
+                if REF_HEADING_RE.search(htitle):
+                    in_references = True
+                elif len(hm_ref.group(1)) <= 2 and in_references:
+                    in_references = False
+
         for rule_id, suggest, pat in KO_FLAG_PATTERNS:
             for m in pat.finditer(masked):
                 findings.append({"line": ln, "rule": rule_id, "found": m.group(0), "suggest": suggest})
+
+        if not in_references and ctx in ("prose", "table"):
+            for pm_pg in INLINE_PAGE_PIN_RE.finditer(masked):
+                findings.append({
+                    "line": ln, "rule": "ko_inline_page_pin",
+                    "found": pm_pg.group(0),
+                    "suggest": "본문·표의 인라인 참고 쪽수(`pp. XXX` 등) 제거(주교재는 장 단위만 표기, 학술지 쪽수는 참고문헌에만 기재)",
+                })
+            min_hits = MINUTE_TOK_RE.findall(masked)
+            if len(min_hits) >= 4:
+                findings.append({
+                    "line": ln, "rule": "ko_micro_minute_script",
+                    "found": ", ".join(min_hits[:5]),
+                    "suggest": "초시계식 분 단위 활동 분할(한 문단 4회 이상) 대신 자연스러운 단계 흐름으로 서술",
+                })
 
         if YM_DOT_RE.search(raw):
             ym_dot_lines.append(ln)

@@ -118,6 +118,7 @@ def main() -> int:
     # 4. Run bundled behavioral guard tests (EN manuscript + KO report + reference existence + pstack /correct)
     proof_tests = [
         REPO / "skills" / "csbl-academic-paper-style-editor" / "scripts" / "test_style_guards.py",
+        REPO / "skills" / "csbl-english-seminar-deck" / "scripts" / "test_editability_guards.py",
         REPO / "scripts" / "test_korean_report_guards.py",
         REPO / "scripts" / "test_verify_references.py",
         REPO / "scripts" / "test_correct_engine.py",

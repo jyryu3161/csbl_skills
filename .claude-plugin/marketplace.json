@@ -11,7 +11,7 @@
     {
       "name": "csbl-skills",
       "source": "./",
-      "description": "31 cross-LLM (Claude · Codex · Gemini) csbl-* skills + 6 slash commands + `csbl` CLI with Frontier Grilling, Stateless Goldfish Triage, `pstack /correct` structural mistake elimination (`csbl correct`), EN+KO deterministic guards, live reference existence verification (`csbl ref-check`), Exact-Fit v3.2 0-px diagrams, rendered template-fidelity verification, JSONL resume/fork, cross-project `csbl sync`, and continuous repo evolution.",
+      "description": "32 cross-LLM (Claude · Codex · Gemini) csbl-* skills + 6 slash commands + `csbl` CLI with Frontier Grilling, Stateless Goldfish Triage, `pstack /correct` structural mistake elimination (`csbl correct`), EN+KO deterministic guards, live reference existence verification (`csbl ref-check`), Exact-Fit v3.2 0-px diagrams, rendered template-fidelity verification, JSONL resume/fork, cross-project `csbl sync`, and continuous repo evolution.",
       "version": "2.8.0"
     }
   ]

@@ -1,4 +1,4 @@
-# CSBL Pre-Flight Frontier Grilling, Research & Quality Loop Protocol (v2.7)
+# CSBL Pre-Flight Frontier Grilling, Research & Quality Loop Protocol (v2.8)
 
 Every `csbl-*` skill follows this empirically verified 5-stage operating protocol integrating the strongest proven primitives from `mattpocock/skills`, `deepseek-ai/deepseek-harness`, and `google/elephant-goldfish-model`.
 
@@ -21,7 +21,18 @@ Before drafting on an underspecified request, map ambiguity as a **design tree**
   4. **Refinement Rounds & Quality Gate**: `1` (draft) / `2` (standard) / `3` (flagship) + target `Peer-2` score (`>= 90` / `>= 93` / **`>= 95`, `Auto High = 0`**).
   5. **Template Distillation & Repo Evolution**: extract `distilled_template/` (`csbl distill`) and optionally promote into `csbl_skills` (`csbl evolve --apply --push`)?
 
-> **Fast-Pass Rule**: If the user specifies all parameters or says `"기본값으로 진행"`, apply `.env` defaults (`single`, `2 rounds`, `Peer-2 >= 95.0`) immediately. Never inject bloated unverified assumptions into generator prompts (empirically confirmed in Exp 1: `-2.58 pts` when unverified assumptions bloat the brief).
+### Stage 0-C — 교과목 개설 계획서·개발 결과보고서·강의계획서 필수 사전 설문 게이트 (`R13`)
+
+교과목 개발 계획서(서식 1), 교과목 개발 결과보고서(서식 2), 또는 15주 강의계획서(Syllabus) 작성 시에는 **초안을 작성하기 전에 반드시 아래 5개 미확정 항목을 먼저 설문(`ask_question` 또는 `❓ Q1~Q5 + ➡️ 추천안`)하고 `course_spec.json` / `00_course_spec.md`로 잠근다** (`skills/csbl-course-syllabus-quiz/references/course_intake_survey.md`):
+1. **개설 시기 및 대상 학년·학기**: 최초 개설 학년도·학기(1학기/2학기), 반복 개설 주기, 대상 학년·학기, 이수 구분(전공선택/필수), 마이크로디그리(AI-MD)·트랙 참여 여부.
+2. **학점·시수·수강 규모·선수 과목**: 학점/시수(이론·실습 배분), 목표 수강 인원·팀 규모, 선수·권장 과목.
+3. **평가 기준 및 반영 비율(%) — 합계 정확히 100%**: 평가 항목(기말고사·중간고사·프로젝트·과제·출석 및 태도 등)과 각 항목의 `%` 비율, 중간고사 유무 및 성적 비반영 형성평가(예: 8주차 중간 점검·개별 지도) 방식.
+4. **실습 환경 및 생성형 AI 활용 규정**: GPU 유무·도구/API, 과제·프로젝트 AI 허용 범위(AI 활용 기록 의무), 시험 중 AI 금지 여부.
+5. **지정 서식 파일·목표 분량·문체**: 대학/사업단 원본 서식 파일(`.hwpx`/`.docx`) 유무, 참고문헌 제외 목표 쪽수, 문체(`csbl-korean-writing-style` v2.2 평서체 vs 개조식).
+
+> **강제 검증 (`scripts/course_spec_guard.py`)**: 사용자가 요청문에 이미 명시한 항목은 재질문하지 않되, **개설 학기·대상 학년·평가 항목과 `%` 비율이 하나라도 미확정이면 에이전트가 임의로 추정해 집필하지 않는다.** 설문 확정 후 `python3 scripts/course_spec_guard.py --spec course_spec.json` 통과를 확인하고, 최종본 완성 후 `--draft <문서>`로 개설 학기·평가 비율 100% 정합을 검증한다.
+
+> **Fast-Pass Rule**: If the user specifies all parameters or says `"기본값으로 진행"`, apply `.env` defaults (`single`, `2 rounds`, `Peer-2 >= 95.0`) immediately. Never inject bloated unverified assumptions into generator prompts (empirically confirmed in Exp 1: `-2.58 pts` when unverified assumptions bloat the brief). *(단, 교과목 계획서·보고서의 개설 학기와 평가 비율 `%`는 사용자가 미지정 시 반드시 1라운드 사전 설문으로 확정한다.)*
 
 ---
 

@@ -1,14 +1,14 @@
 ---
 name: csbl-proposal-figures
-version: "2.3"
+version: "2.4"
 updated_at: "2026-12-07"
 description: >-
   식약처·신진·중견 연구개발과제 제안서 16:9 편집가능 SVG+PNG 도식(`svg_figure_kit.py`, 2240×1260 px) 및
-  반-AI-slop(`diagram-review` 연계)·PIL 무여백 감사. A4 150 mm 무여백 보고서·교과목 개발보고서 도식은
+  반-AI-slop(`diagram-review` 연계)·현장 용어 정합·PIL 무여백 감사. A4 150 mm 무여백 도식은
   `csbl-gov-proposal-kit` Exact-Fit v3.2와 연계.
 ---
 
-# CSBL Proposal Figures v2.3 — 식약처형 편집가능 16:9 SVG + PNG 규격
+# CSBL Proposal Figures v2.4 — 식약처형 편집가능 16:9 SVG + PNG 규격
 
 1·2단계 3-LLM 벤치마크 1위(최고 Peer-2 93.8점) 스킬의 v2.2 업그레이드판이다.
 *(참고: **A4 150.0 mm 세로 보고서·교과목 개발보고서·국가 재정지원사업용 사방 `0 px` 무여백 Exact-Fit v3.2 도식**이 필요할 때는 `csbl-gov-proposal-kit`의 `scripts/components.py` + `scripts/icons_bio.py` + `tokens/style_exact_fit.json` + `references/exact_fit_style_prompt.md`를 함께 사용한다.)*
@@ -32,7 +32,7 @@ description: >-
 4. **색채 절제 · 반-AI-slop · 용어·사실 100% 정합**:
    - 흰 바탕 `#FFFFFF`, 연청 패널 `#F3F7FB`/`#E3EDF6`, 진청 헤더 `#1C5488`(그라데이션 `#2682BC→#4687B7`), 청록 성과 강조 `#157A6E`, 남색 본문 `#23384D`. 원색 빨강 금지. 주황(`#C9551F`) 강조는 그림 1장당 최대 3곳 이하(주황 알약 글자는 WCAG AA 대비상 `navy`).
    - **반-AI-slop 절대 금지**: 우상단 회색 부제, `M1~M5` 임의 모듈 코드, 드롭섀도(`feDropShadow`)·글로우, 장식 이모지, 파일명·경로·`snake_case` 함수명·백틱·원시 `^` 표기, **본문을 그대로 반복하는 장식 칩·중복 배지**, **실제 데이터 흐름과 다른 대칭 화살표·최하단 띠 위 무의미한 `▼`·`VS`+`확장` 충돌 기호**, **자기평가성 구호(`단계적으로 완성`, `확장 가치`, `고도화 체계`, `허브 역할`)** 금지.
-   - **본문↔도식 1:1 정합 (`diagram-review` 연계)**: 본문·사실표에 없는 정책명·수치 혼입 금지, 보도 기준/추정 단서 병기, 본문 용어 및 구성 요소 번호(`①~⑤`) 100% 일치, 다수 도식 배치 시 동일 카드 그리드 기계 복제 금지.
+   - **본문↔도식 1:1 정합 (`diagram-review` 연계)**: 본문·사실표에 없는 정책명·수치 혼입 금지, 보도 기준/추정 단서 병기, 본문 용어 및 구성 요소 번호(`①~⑤`) 100% 일치, 비관용 AI·컨설팅 직역어(`컨설팅`·`실행 궤적`·`저장소 동결`) 및 과도한 세부 문항·분 수 남발 배제, 다수 도식 배치 시 동일 카드 그리드 기계 복제 금지.
    - **외곽 공백 최소화 & HWPX 무여백 삽입**: PIL 비흰색 바운딩 박스 외곽 여백을 최소화하고, HWPX 삽입 시 이미지 문단 `ls=100%` + OWPML `<hp:pic>` 6태그 동기화를 유지한다.
    - 사실표 외 수치 창작 금지, 미제정 법률 시행 표기 금지, AI 상투어·줄표(`—`) 금지.
 

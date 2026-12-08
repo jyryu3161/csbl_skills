@@ -1,14 +1,14 @@
 ---
 name: csbl-workflow-orchestrator
-version: "2.3"
-updated_at: "2026-12-06"
+version: "2.4"
+updated_at: "2026-12-07"
 description: >-
-  CSBL 최상위 워크플로우 오케스트레이터. 불명확한 요청을 Frontier Grilling(Q1/Q2 + 추천안)으로 확정한 뒤
-  도메인 조사(facts.md) -> 단일/3-LLM Arena 비교(--resume) -> Mechanical Pre-Guard -> Stateless Goldfish Triage
-  2-3라운드 고도화(>=95, 자동 롤백) -> 템플릿 추출(distill) 및 GitHub 진화(evolve)까지 일괄 지휘.
+  CSBL 최상위 워크플로우 오케스트레이터(v2.4). 불명확한 요청·교과목 개설 계획서(개설학기·평가비율 % 사전 설문)를
+  Frontier Grilling으로 확정한 뒤 도메인 조사(facts.md) -> 단일/3-LLM 비교 -> Pre-Guard -> Goldfish Triage
+  고도화(>=95) -> 템플릿 추출·진화까지 일괄 지휘.
 ---
 
-# CSBL Cross-LLM Workflow Orchestrator (`csbl-workflow-orchestrator` v2.3)
+# CSBL Cross-LLM Workflow Orchestrator (`csbl-workflow-orchestrator` v2.4)
 
 Antigravity(Gemini), Claude Code, OpenAI Codex **어느 도구에서 시작하든 동일한 사업화급 파이프라인**을 지휘한다. 상세 규격은 `docs/PREFLIGHT_PROTOCOL.md`, `GLOSSARY.md`, `docs/NEGATIVE_RULE_LEDGER.md`를 참조한다.
 
@@ -22,6 +22,9 @@ Antigravity(Gemini), Claude Code, OpenAI Codex **어느 도구에서 시작하�
 
 ❓ Q2 - 실행 엔진 및 목표 품질: 현재 도구 단독(single)으로 진행할까요, Claude·Codex·Gemini 3-LLM 비교 후 Goldfish Triage 2-3라운드 고도화(목표 Peer-2 >= 95, 자동 롤백)로 진행할까요?
 ➡️ 추천: 핵심 산출물은 3-LLM Arena + 최대 3라운드(목표 95점), 일반 작업은 single + 2라운드
+
+❓ Q3 - [교과목 개설 계획서·개발 결과보고서·강의계획서 작성 시 필수] 개설 학년도·학기, 대상 학년·학기, 평가 항목 및 반영 비율(합계 100%), 형성평가·AI 규정을 먼저 확정할까요?
+➡️ 추천: 미지정 항목만 1라운드 사전 설문(`course_intake_survey.md`)으로 확정 후 `course_spec.json` 잠금(`course_spec_guard.py`) → 집필 착수
 ```
 
 ## 2. 작업 유형별 `csbl-*` 스킬 라우팅
@@ -29,6 +32,7 @@ Antigravity(Gemini), Claude Code, OpenAI Codex **어느 도구에서 시작하�
 | 요청 유형 | 연결 스킬 | `--kind` |
 |---|---|---|
 | 논문 영문 교정 · 한영 번역 · 커버레터 | `csbl-academic-paper-style-editor` | `manuscript` |
+| 교과목 개발 계획서·결과보고서 (서식1·2 HWPX+도식) | `csbl-gov-proposal-kit` + `csbl-course-syllabus-quiz` (`R13` 사전 설문 필수) | `report_bundle` |
 | 국가사업 계획서 그림+A4 HWPX+BK21 PPTX | `csbl-gov-proposal-kit` | `proposal_figure` / `report_bundle` |
 | 연구제안서 16:9 도식(SVG+PNG) | `csbl-proposal-figures` | `proposal_figure` |
 | 과제 결과보고서(HWPX+PPTX+그래프) · Nature 플롯 | `csbl-research-report`, `csbl-nature-plots` | `report_bundle` |

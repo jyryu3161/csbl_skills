@@ -1,17 +1,22 @@
 ---
 name: csbl-course-syllabus-quiz
-version: "1.0"
-updated_at: "2026-12-06"
+version: "1.1"
+updated_at: "2026-12-07"
 description: >-
-  대학 전공·대학원 강의(생물정보학, 시스템생물학, AI 신약개발, 대사모델링)의 15주 강의계획서(Syllabus),
-  주차별 학습목표·Colab/Python 실습 과제, 중간·기말 시험 문항(개념·계산·데이터해석) 및 채점 루브릭·모범답안을
-  한 세트로 설계하는 CSBL 강의 운영 스킬.
-  Use for 강의계획서 작성, 15주 실라버스, 시험문제 출제, 채점 루브릭, 실습 과제 설계, or $csbl-course-syllabus-quiz.
+  대학 교과목 개설 계획서·15주 강의계획서(Syllabus)·실습 과제·시험 문항·채점 루브릭을 설계하는 CSBL 스킬(v1.1).
+  작성 전 필수 사전 설문(개설 학기·대상 학년·평가 항목과 % 합계 100%·AI 규정)으로 `course_spec.json`을 잠그고
+  `csbl-korean-writing-style` v2.2 문체를 적용. Use for 교과목 개설 계획서, 강의계획서, 실라버스, 시험문제 출제.
 ---
 
-# CSBL Course Syllabus, Colab Lab & Exam Designer (`csbl-course-syllabus-quiz` v1.0)
+# CSBL Course Syllabus, Colab Lab & Exam Designer (`csbl-course-syllabus-quiz` v1.1)
 
-교수의 학기 준비 및 평가 출제 업무를 표준화하는 스킬이다. 15주 주차별 로드맵, 실습 설계, 시험문제·채점 기준이 **학습목표(CLO)와 1:1 정렬(Constructive Alignment)**되도록 작성한다. Claude Code · OpenAI Codex · Antigravity(Gemini)에서 동일하게 동작한다.
+교수의 교과목 개설 계획서·학기 강의계획서·실습·평가 출제 업무를 표준화하는 스킬이다. 15주 주차별 로드맵, 실습 설계, 시험문제·채점 기준이 **학습목표(CLO)와 1:1 정렬(Constructive Alignment)**되도록 작성한다. Claude Code · OpenAI Codex · Antigravity(Gemini)에서 동일하게 동작한다.
+
+## 0. 필수 사전 설문 게이트 (집필 전 반드시 수행 — `R13`)
+
+교과목 개설 계획서·개발 결과보고서·15주 강의계획서를 작성할 때는 **초안을 쓰기 전에** 반드시 [course_intake_survey.md](references/course_intake_survey.md) 기준의 미확정 항목을 사용자에게 1라운드 설문(`ask_question` 또는 `❓ Q1~Q5 + ➡️ 추천안`)으로 확인하고 `course_spec.json`에 잠근다.
+- **절대 임의 추정 금지**: ① **개설 예정 학년도·학기 및 반복 주기**(1학기/2학기), ② **대상 학년·학기·이수구분**(전공선택/필수, AI-MD 참여 여부), ③ **평가 기준 및 항목별 반영 비율(%)**(합계 정확히 **100%**, 중간고사 유무 vs 8주차 형성평가·개별 지도 방식), ④ **실습 환경·생성형 AI 활용 규정**(시험 AI 금지·AI 기록 의무), ⑤ **지정 서식 파일·목표 분량·문체**.
+- **자동 검증**: 집필 전 `python3 <csbl_skills>/scripts/course_spec_guard.py --spec course_spec.json`으로 누락·합계 100%를 검증하고, 완성 후 `--draft <문서>`로 개설 학기·평가 비율 100% 일치 여부를 검증한다.
 
 ## 1. 핵심 설계 원칙
 
@@ -19,7 +24,7 @@ description: >-
 2. **계산·수치 검증 필수**: 시험문제와 실습 예시의 모든 계산 답안(예: Tanimoto 유사도, AUROC, 민감도/특이도, FBA 선형계획 해, QIVIVE 용량 환산, 혼동행렬 F1/MCC)은 Python으로 직접 검산하여 오답·모호함을 원천 차단한다.
 3. **수준별 난이도 배분**: 시험 세트는 기본 개념 이해(30%), 수식·정량 계산(40%), 데이터 해석·방법론 비판(30%) 비율로 설계한다.
 4. **AI 시대 평가 무결성**: 단순 암기나 복붙 과제 대신, 데이터 누수 진단·파라미터 민감도 해석·실패 사례 분석 등 비판적 사고를 평가하는 문항과 명확한 부분점수 루브릭을 제공한다.
-5. **개인정보 및 탈-AI 문체**: 특정 학생 이름이나 비공개 연락처를 넣지 않으며, AI 상투어(`혁신적`, `획기적`, `극대화`)와 em-dash(`—`)를 금지한다.
+5. **개인정보 및 `csbl-korean-writing-style` v2.2 탈-AI 문체**: 특정 학생 이름이나 비공개 연락처를 넣지 않으며, 본문·표 인라인 쪽수(`pp. XXX`)·초시계식 분 단위 쪼개기·비관용 직역어(`실행 궤적·1:1 컨설팅·저장소 동결`)·AI 상투어(`혁신적`, `획기적`, `극대화`)·em-dash(`—`)를 금지한다.
 
 ## 2. 필수 출력 구성 (요청 범위에 따라 전체 또는 모듈별 생성)
 
@@ -38,7 +43,7 @@ description: >-
 
 ## 3. 종료 전 필수 자가 검수 체크리스트
 
-- [ ] 평가 비중 합계가 정확히 100%이고, 15주 일정(중간·기말 포함)이 누락 없이 완결되었는가?
+- [ ] 사전 설문으로 확정한 개설 학기·대상 학년·평가 비율(합계 100%)이 `course_spec_guard.py --spec course_spec.json --draft <문서>`를 통과하고, 15주 일정이 누락 없이 완결되었는가?
 - [ ] 모든 계산 문제의 정답과 풀이 단계가 검산 완료되었는가?
 - [ ] 모든 시험 문항·과제에 대응 CLO와 부분점수 채점 루브릭이 연결되었는가?
 - [ ] 주교재·참고문헌·주차별 필수 읽기 논문(DOI/PMID/arXiv/ISBN/URL)을 수록한 경우 `csbl ref-check syllabus.md --check-urls`로 실존 및 저자·연도 일치 검증(`verdict == PASS`, 날조 0건)을 마쳤는가?
