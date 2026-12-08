@@ -1,7 +1,7 @@
 ---
 name: csbl-academic-paper-style-editor
-version: "2.4"
-updated_at: "2026-12-07"
+version: "2.5"
+updated_at: "2026-12-08"
 description: >-
   Scientific manuscript English editor and zero-translationese KO->EN translator grounded in a 111-paper high-impact
   corpus across all 8 sections, 1-page prose cover letters, and Clean+Tracked DOCX packages. Use for 논문 영어 교정, 한영 번역, 커버레터.
@@ -29,9 +29,10 @@ Revise research manuscripts and cover letters in **any scientific domain** (bioi
 2. **Strict Introduction Boundary (Zero Result Leaks)**: Introduction P1–P(N-1) present background, bottleneck, prior work, and unresolved gap only. **Exactly ONE** final paragraph (`Here, we...` or `In this study, we...`) summarizes the study design and objectives with zero leaked results or ablation winners.
 3. **Zero Em-Dashes (`—`) & Crisp Rhythm**: Author prose uses **0 em-dashes** (retain en-dashes `–` solely for numeric ranges and compound modifiers), **0 independent-clause explanatory colons**, minimal clause-splicing semicolons, and **20–27 word mean sentence length**.
 4. **Anti-AI Lexicon & Formal Register Discipline**: Eliminate non-corpus LLM defaults (`versus` in prose → `compared with`/`respectively`; `attained` → `achieved`/`showed`; `lowered` → `reduced`/`decreased`; `surpassed` → `exceeded`/`outperformed`; `benchmarked` → `compared`/`evaluated`; `conferred` → `provided`; `underscored` → `revealed`/`highlighted`; `Critically,` → `Notably,`; `Nevertheless,` → `However,`; `albeit` → `although`; `precluded`/`amortizing`/`indispensable`/`merit consideration`; informal/sports verbs `trailed`/`trailing`/`pinpoint`/`roughly`/`outpaced`/`bolstered`/`showcased`).
-5. **Zero Inanimate Possessives (`'s`) & Zero Telegraphic Compression**: Never use inanimate `'s`/`’s` (`compound's`, `model's`, `endpoint's`, `subset's` → write `the X of Y`; reserve `'s` strictly for named eponyms such as `Student's t-test` and `manufacturer's`). Under strict journal word limits, compress by cutting genuinely redundant clauses—never by writing `~15%`, prose `>3,000`, `(0.37 rat; 0.39 mouse)`, `[ACR]` inside parens, dropped articles before singular `from-scratch ...`, or casual `, so ` splices. Enforced deterministically by `scripts/style_rules.py` and `audit_manuscript_style.py --strict`.
+5. **Zero Inanimate Possessives (`'s`), Zero Telegraphic Compression, Zero Domain-Alien `corpora` & Zero Pedantic Intro Meta-Definitions (`R18`)**: Never use inanimate `'s`/`’s` (`compound's`, `model's`, `endpoint's`, `subset's` → write `the X of Y`; reserve `'s` strictly for named eponyms such as `Student's t-test` and `manufacturer's`). Under strict journal word limits, compress by cutting genuinely redundant clauses—never by writing `~15%`, prose `>3,000`, `(0.37 rat; 0.39 mouse)`, `[ACR]` inside parens, dropped articles before singular `from-scratch ...`, or casual `, so ` splices. In biomedical/cheminformatics/ML manuscripts, replace NLP-borrowed `auxiliary corpora / corpus` with `auxiliary datasets / dataset` (or `data sources`), and never place pedantic meta-definitions (`Throughout this study, "modality" denotes ...`) in the Introduction—fold the distinction seamlessly into the pipeline sentence or move formal definitions to Materials and Methods. Enforced deterministically by `scripts/style_rules.py` and `audit_manuscript_style.py --strict`.
 6. **1-Page Bullet-Free Cover Letters**: Always write cover letters as **4 cohesive prose paragraphs** (~300–350 body words, zero `1. 2. 3.` numbered/bulleted lists) fitting cleanly on **1 single page** with verified journal editor salutation (`Editor-in-Chief` vs `Editors-in-Chief`) and all mandatory disclosures.
-7. **Never Modify Source Originals & Zero Post-Loop Manual Prose Edits**: Always read source manuscripts and journal templates read-only into a fresh dated submission folder. Emit final DOCX prose directly from the converged ≥95 workflow output and verify via `--require-converged <workflow_output.json> --strict` (never hand-edit prose after convergence without re-running the loop).
+7. **Baseline Triage & Minimal-Edit Author-Voice Preservation (`R17`)**: Before launching a heavy rewrite on an already-written English manuscript, ALWAYS run `audit_manuscript_style.py <draft> --triage`. If the draft is already clean publication-grade English (`LIGHT_TOUCH` recommended: `<=4.0` defects/1k words and `0` essayistic clichés), apply **surgical light-touch copyediting** (`--light-touch` / `--min-retention 0.85`), fixing ONLY actual defects, word-limit overages, and journal-guideline items while keeping clean author sentences verbatim (`>=85–95%` word retention). Reserve full multi-round adversarial paraphrasing (`FULL_ALIGN`) for rough ESL drafts, KO→EN translations, or drafts with heavy AI/essayistic drift.
+8. **Never Modify Source Originals, Canonical Track Changes Author (`R15`) & Zero Post-Loop Manual Prose Edits**: Always read source manuscripts and journal templates read-only into a fresh dated submission folder. When running the full `adversarial_95_workflow.py` loop (mining full-body Review JATS XMLs via `exemplar_loader.py` for Review tracks and actively eliminating essayistic clichés per `R16`), emit final DOCX prose directly from converged ≥95 output and verify via `--require-converged <workflow_output.json> --strict`; when running `LIGHT_TOUCH` surgical copyediting, verify via `--orig <original.docx> --min-retention 0.85 --strict`. Always attribute Track Changes revisions strictly to `w:author="Academic Paper Style Editor"` (`style_rules.CANONICAL_TRACKED_AUTHOR`).
 
 ---
 
@@ -45,10 +46,10 @@ When the user provides a Korean manuscript draft, outline, section prose, Figure
 4. **Flag Ambiguities Explicitly**: Never guess unstated *p*-values behind colloquial `유의미한`, missing `n`, or unspecified error bars; list them in a concise **Translator Verification Table**.
 5. **Run Stage 3.5 (≥95-Score Loop) & Stage 5 (Audit)** with `"source_korean"` populated in `units.json` so the post-convergence **Semantic-Drift Auditor** back-checks the final ≥95-score English directly against the original Korean meaning!
 
-### Stage 1: Baseline Diagnostic & Optional Custom Corpus Profiling
-1. Run the bundled stylometric auditor on the draft manuscript to establish baseline defects before editing:
+### Stage 1: Baseline Diagnostic, Edit-Mode Triage (`R17`) & Optional Custom Corpus Profiling
+1. Run the bundled stylometric auditor with `--triage` on the draft manuscript to establish baseline defects and decide **LIGHT_TOUCH (`--min-retention 0.85`) vs. FULL_ALIGN** before editing:
    ```bash
-   python3 <skill_dir>/scripts/audit_manuscript_style.py <draft_manuscript>
+   python3 <skill_dir>/scripts/audit_manuscript_style.py <draft_manuscript> --triage
    ```
 2. **If the user provides their own folder of reference papers** (different journal or lab style), mine that folder first and use its metrics alongside [references/corpus_style_profile.md](./references/corpus_style_profile.md):
    ```bash

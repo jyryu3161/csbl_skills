@@ -8,6 +8,7 @@ Every rule returns an actionable error message that names the exact fix.
 """
 from __future__ import annotations
 
+import difflib
 import re
 
 # ---------------------------------------------------------------------------
@@ -242,3 +243,238 @@ def extract_data_numbers(text: str) -> set[str]:
     s = AUTHOR_YEAR_CITE_RE.sub("", s)
     s = re.sub(r"\b(?:19|20)\d\d[a-z]?\b", "", s)
     return set(re.findall(r"\b\d+(?:,\d+)*(?:\.\d+)?%?\b", s))
+
+
+# ---------------------------------------------------------------------------
+# 6. Canonical Track Changes Author Identity (R15)
+#    All English manuscript revisions produced by csbl-academic-paper-style-editor
+#    MUST attribute Word Track Changes to CANONICAL_TRACKED_AUTHOR.
+# ---------------------------------------------------------------------------
+CANONICAL_TRACKED_AUTHOR = "Academic Paper Style Editor"
+
+DISALLOWED_AD_HOC_EDITOR_AUTHORS = frozenset({
+    "csbl editorial review",
+    "style editor",
+    "3-axis style editor",
+    "ml95 style editor",
+    "adversarial style editor",
+    "english proofreading",
+    "ai editor",
+    "claude",
+    "codex",
+    "gemini",
+    "antigravity",
+})
+
+
+def validate_tracked_authors(authors: set[str] | list[str]) -> list[str]:
+    """Validate Track Changes w:author labels against CANONICAL_TRACKED_AUTHOR (R15)."""
+    issues: list[str] = []
+    cleaned = sorted({a.strip() for a in authors if a and a.strip()})
+    disallowed = [a for a in cleaned if a.lower() in DISALLOWED_AD_HOC_EDITOR_AUTHORS]
+    if disallowed:
+        issues.append(
+            f"Disallowed ad-hoc Track Changes author label(s) {disallowed}. "
+            f'Set w:author="{CANONICAL_TRACKED_AUTHOR}" (style_rules.CANONICAL_TRACKED_AUTHOR) in your DOCX builder.'
+        )
+    if CANONICAL_TRACKED_AUTHOR not in cleaned:
+        issues.append(
+            f'Tracked DOCX is missing canonical revision author w:author="{CANONICAL_TRACKED_AUTHOR}" '
+            f"(found: {cleaned or ['<none>']}). Always run csbl-academic-paper-style-editor and emit "
+            f'Track Changes with w:author="{CANONICAL_TRACKED_AUTHOR}".'
+        )
+    return issues
+
+
+# ---------------------------------------------------------------------------
+# 7. Non-Corpus Journalistic / Essayistic Cliché Guard (R16)
+#    Detects op-ed / British-essayistic phrasing left untouched by timid
+#    surface copyedits so manuscripts genuinely adopt crisp KAIST/Nature prose.
+# ---------------------------------------------------------------------------
+ESSAYISTIC_CLICHE_RULES: list[tuple[str, re.Pattern, str]] = [
+    (
+        "proving_ground",
+        re.compile(r"\bproving\s+ground\b", re.I),
+        "Replace journalistic 'proving ground' with formal academic phrasing (e.g., 'the most extensively investigated application area').",
+    ),
+    (
+        "right_for_right_reasons",
+        re.compile(r"\bright\s+for\s+the\s+right\s+reasons\b", re.I),
+        "Replace colloquial 'right for the right reasons' with 'reflects the underlying biochemical mechanism'.",
+    ),
+    (
+        "occupy_different_scale",
+        re.compile(r"\boccup(?:y|ies|ied)\s+a\s+different\s+scale\b", re.I),
+        "Replace essayistic 'occupy a different scale' with 'operate at a systemic/whole-body scale'.",
+    ),
+    (
+        "cross_cutting_lessons",
+        re.compile(r"\bcross-cutting\s+lessons?\s+emerge\b", re.I),
+        "Replace essayistic 'cross-cutting lessons emerge' with 'these studies highlight key considerations'.",
+    ),
+    (
+        "scientific_curiosities",
+        re.compile(r"\bscientific\s+curiosities\b", re.I),
+        "Replace op-ed 'scientific curiosities' with 'proof-of-concept demonstrations'.",
+    ),
+    (
+        "optional_add_ons",
+        re.compile(r"\boptional\s+add-ons?\b", re.I),
+        "Replace informal 'optional add-ons' with 'secondary considerations' or state the requirement directly.",
+    ),
+    (
+        "background_to_foreground",
+        re.compile(r"\bfrom\s+background\s+to\s+foreground\b", re.I),
+        "Replace figurative 'from background to foreground' with 'has become a primary priority'.",
+    ),
+    (
+        "a_handful_of",
+        re.compile(r"\ba\s+handful\s+of\b", re.I),
+        "Replace colloquial 'a handful of' with 'a small number of' or 'a limited panel of'.",
+    ),
+    (
+        "head_on",
+        re.compile(r"\bhead-on\b", re.I),
+        "Replace informal 'head-on' with 'directly'.",
+    ),
+    (
+        "first_class_citizens",
+        re.compile(r"\bfirst-class\s+citizens?\b", re.I),
+        "Replace informal software jargon 'first-class citizens' with 'core components'.",
+    ),
+    (
+        "plausible_roadmap_unfolds",
+        re.compile(r"\bplausible\s+roadmap\b|\bunfolds?\s+over\s+(?:three|several)\s+horizons?\b", re.I),
+        "Replace essayistic 'plausible roadmap unfolds' with 'a three-horizon roadmap can be outlined'.",
+    ),
+    (
+        "structural_tension",
+        re.compile(r"\bstructural\s+tension\s+underlies\b", re.I),
+        "Replace essayistic 'structural tension underlies' with 'a fundamental limitation of ... is that'.",
+    ),
+]
+
+
+def find_essayistic_cliches(text: str) -> list[dict]:
+    """Return journalistic / essayistic clichés that violate high-impact scientific review prose (R16)."""
+    hits = []
+    for name, pat, advice in ESSAYISTIC_CLICHE_RULES:
+        for m in pat.finditer(text):
+            ctx = text[max(0, m.start() - 25) : min(len(text), m.end() + 25)]
+            hits.append({
+                "rule": f"essayistic_cliche:{name}",
+                "token": m.group(0),
+                "context": ctx,
+                "advice": advice,
+            })
+    return hits
+
+
+# ---------------------------------------------------------------------------
+# 8. Domain-Alien NLP Jargon & Pedantic Intro Meta-Definitions (R18)
+#    Catches NLP-borrowed "auxiliary corpora" in molecular/biomedical ML
+#    manuscripts (while allowing legitimate text/literature corpora) and
+#    pedantic 'Throughout this study, "X" denotes ...' definitions in Intro.
+# ---------------------------------------------------------------------------
+DOMAIN_ALIEN_CORPORA_RE = re.compile(
+    r"\b(?:"
+    r"(?:auxiliary|molecular|pre-training|pretraining|bioassay|chemical|compound|"
+    r"metabolism-focused|multi-modality|multimodal|experimental|structure-derived|"
+    r"distinct\s+(?:biological\s+or\s+structure-derived|auxiliary)|"
+    r"(?:two|three|four|five|six|large|larger|smaller|remaining)(?:\s+(?:auxiliary|pre-training))?)"
+    r"\s+corpora"
+    r"|(?:auxiliary|molecular|pre-training|pretraining|bioassay|chemical|compound)\s+corpus"
+    r"|corpus-specific|corpus\s+size|corpus\s+construction"
+    r")\b",
+    re.I,
+)
+
+INTRO_META_DEFINITION_RE = re.compile(
+    r"\bThroughout\s+this\s+(?:study|paper|work|article|manuscript),\s+"
+    r"(?:the\s+term\s+)?[\"\u201c']?[A-Za-z][A-Za-z0-9\-\s]{0,24}[\"\u201d']?\s+"
+    r"(?:denotes|refers\s+to)\b",
+    re.I,
+)
+
+
+def find_domain_alien_corpora(text: str) -> list[dict]:
+    """Detect NLP-borrowed 'auxiliary/molecular corpora' in biomedical/cheminformatics prose (R18)."""
+    hits = []
+    for m in DOMAIN_ALIEN_CORPORA_RE.finditer(text):
+        token = m.group(0)
+        ctx = text[max(0, m.start() - 25) : min(len(text), m.end() + 25)]
+        # Never flag genuine NLP/text/literature corpus discussions
+        if re.search(r"\b(?:text|literature|pubmed|clinical\s+notes?|biomedical\s+text|document|paper)\s+corpor", ctx, re.I):
+            continue
+        repl = "datasets" if "corpora" in token.lower() else "dataset"
+        hits.append({
+            "rule": "domain_alien_corpora",
+            "token": token,
+            "context": ctx,
+            "advice": f"Replace NLP-borrowed '{token}' with domain-standard '{repl}' (or 'data sources') in molecular/biomedical ML prose.",
+        })
+    return hits
+
+
+def find_intro_meta_definitions(text: str) -> list[dict]:
+    """Detect pedantic 'Throughout this study, \"X\" denotes ...' sentences in Introduction (R18)."""
+    hits = []
+    for m in INTRO_META_DEFINITION_RE.finditer(text):
+        token = m.group(0)
+        ctx = text[max(0, m.start() - 15) : min(len(text), m.end() + 35)]
+        hits.append({
+            "rule": "intro_meta_definition",
+            "token": token,
+            "context": ctx,
+            "advice": (
+                "Remove pedantic meta-definition ('Throughout this study, \"X\" denotes ...') from Introduction; "
+                "fold the distinction naturally into the pipeline description or move formal notation to Materials and Methods."
+            ),
+        })
+    return hits
+
+
+# ---------------------------------------------------------------------------
+# 9. Author-Voice Word Retention & Pre-Edit Baseline Triage (R17)
+#    Prevents over-editing already well-written English manuscripts by
+#    computing token-level retention vs. original and routing clean drafts
+#    into LIGHT_TOUCH (surgical copyedit, >=85% retention) mode.
+# ---------------------------------------------------------------------------
+def compute_word_retention(orig_text: str, rev_text: str) -> float:
+    """Return word-level SequenceMatcher similarity in [0.0, 1.0] between original and revised prose."""
+    orig_toks = orig_text.split()
+    rev_toks = rev_text.split()
+    if not orig_toks and not rev_toks:
+        return 1.0
+    if not orig_toks or not rev_toks:
+        return 0.0
+    return difflib.SequenceMatcher(None, orig_toks, rev_toks).ratio()
+
+
+def triage_edit_mode(text: str, intro_text: str = "") -> dict:
+    """Assess baseline English cleanliness to recommend 'light_touch' vs 'full_align' (R17)."""
+    words = len(text.split())
+    if words == 0:
+        return {"recommended_mode": "light_touch", "defect_count": 0, "defects_per_1k": 0.0}
+    hard_defects = (
+        text.count("—")
+        + len(find_inanimate_possessives(text))
+        + len(find_telegraphic_slips(text, hard_only=True))
+        + len(find_essayistic_cliches(text))
+        + len(SEMICOLON_CLAUSE_RE.findall(text))
+        + len(BANNED_AI_RE.findall(text))
+        + len(find_domain_alien_corpora(text))
+        + len(find_intro_meta_definitions(intro_text or text))
+    )
+    cliche_count = len(find_essayistic_cliches(text))
+    rate = round(1000.0 * hard_defects / max(1, words), 2)
+    # Clean, well-written English drafts (<=4.0 defects/1k words and 0 essayistic clichés) -> light_touch!
+    mode = "light_touch" if (rate <= 4.0 and cliche_count == 0) else "full_align"
+    return {
+        "recommended_mode": mode,
+        "words": words,
+        "defect_count": hard_defects,
+        "essayistic_cliches": cliche_count,
+        "defects_per_1k": rate,
+        "suggested_min_retention": 0.85 if mode == "light_touch" else 0.0,
+    }

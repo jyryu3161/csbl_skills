@@ -1,6 +1,15 @@
 # Granular ≥95-Score Adversarial Style-Alignment Loop Protocol
 
-Use this protocol when the user requests **deep, sentence-by-sentence style alignment** against the expanded 4-professor 111-paper reference corpus (distilled in `references/*.md`, with optional local full-text exemplars via `CSBL_PAPER_CORPUS_DIR` in `.env`) across **every granular section of a manuscript**, iterating until every unit reaches **≥95/100** with **0 flagged sentences**.
+Use this protocol when editing or aligning a manuscript against the expanded 4-professor 111-paper reference corpus (distilled in `references/*.md`, with optional local full-text exemplars via `CSBL_PAPER_CORPUS_DIR` in `.env`).
+
+## 0. Mandatory Pre-Loop Baseline Triage (`LIGHT_TOUCH` vs. `FULL_ALIGN`, R17)
+
+Before running a multi-round adversarial rewrite on an already-written English manuscript, ALWAYS run:
+```bash
+python3 scripts/audit_manuscript_style.py <draft.docx|md> --triage
+```
+- **If `--triage` recommends `LIGHT_TOUCH`** (`<=4.0` hard defects / 1,000 words and `0` essayistic clichés): the source manuscript is ALREADY well-written English. Do **NOT** launch aggressive multi-round paraphrasing (which drops word retention to ~68–78% and creates 700+ noisy Tracked Changes for co-authors). Apply **surgical light-touch copyediting** (`light_touch: true`, `min_retention: 0.85` in workflow, and `--orig <orig.docx> --min-retention 0.85 --strict` in the auditor), fixing ONLY genuine defects, journal word-limit overages, domain-alien `corpora`, pedantic Intro `"X" denotes` definitions, and formal journal-guideline items.
+- **If `--triage` recommends `FULL_ALIGN`** (rough ESL draft, KO→EN translation, or heavy AI/essayistic drift): run the full granular 8-section `≥95` adversarial alignment loop below.
 
 ---
 
@@ -65,7 +74,8 @@ For each unit `u` (max `R = 5–6` rounds):
    - Enforces a **per-unit word-expansion ceiling** (e.g., `+6%` max over baseline for Main Text units; exact `[min_w, max_w]` for Abstract).
 4. **Deterministic Fidelity Gate** (Python, zero-LLM, instant):
    - Exact preservation of all numerical tokens, citations (`^{1}` / `[1]`), Figure/Table/Supplementary callouts.
-   - 0 em-dashes (`—`), 0 inanimate possessives (`'s`/`’s` except named eponyms), 0 telegraphic/clipped compression slips (`~N`, prose `>N`, `(0.xx rat; ...)`, `[ACR]` in parens, casual `, so `), 0 prose `versus`, 0 clause-splicing semicolons, 0 banned AI or informal tokens (`attained`, `surpassed`, `lowered`, `benchmarked`, `conferred`, `underscored`, `albeit`, `Critically,`, `Nevertheless,`, `leveraging`, `delve`, `paramount`, `holistic`, `trailed`, `trailing`, `pinpoint`, `roughly`, `outpaced`, `bolstered`, `showcased`) — all enforced from the Single Source of Truth `scripts/style_rules.py`.
+   - 0 em-dashes (`—`), 0 inanimate possessives (`'s`/`’s` except named eponyms), 0 telegraphic/clipped compression slips (`~N`, prose `>N`, `(0.xx rat; ...)`, `[ACR]` in parens, casual `, so `), 0 prose `versus`, 0 clause-splicing semicolons, 0 domain-alien NLP jargon (`auxiliary corpora` → `auxiliary datasets`), 0 pedantic Introduction meta-definitions (`Throughout this study, "X" denotes ...`), 0 banned AI or informal tokens (`attained`, `surpassed`, `lowered`, `benchmarked`, `conferred`, `underscored`, `albeit`, `Critically,`, `Nevertheless,`, `leveraging`, `delve`, `paramount`, `holistic`, `trailed`, `trailing`, `pinpoint`, `roughly`, `outpaced`, `bolstered`, `showcased`) — all enforced from the Single Source of Truth `scripts/style_rules.py`.
+   - In `light_touch` mode (`min_retention >= 0.85`), deterministic word-retention gate rejects any rewrite that unnecessarily paraphrases clean original sentences.
    - Methods, Figure Legends, and Table Captions: `we/our` = `0%`.
    - Abstract within exact journal limits; unit word count within per-unit ceiling.
    - Any violation rejects the edit and retries automatically (up to 2 retries per round).

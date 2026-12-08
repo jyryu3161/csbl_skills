@@ -3,7 +3,7 @@
 > **Commercial-Grade Cross-LLM Research, Manuscript, Grant Proposal, Teaching & PI Operating Suite**  
 > Identical, publication-grade output quality across **Antigravity (Gemini)**, **Claude Code**, and **OpenAI Codex**.
 
-![Version](https://img.shields.io/badge/version-2.9.0-1B365D)
+![Version](https://img.shields.io/badge/version-2.9.1-1B365D)
 ![Skills](https://img.shields.io/badge/skills-33%20csbl--*-0072B2)
 ![Compatibility](https://img.shields.io/badge/plugins-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-009E73)
 ![Benchmarks](https://img.shields.io/badge/blind%20judgments-368%20verified-D97706)
@@ -162,7 +162,7 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
 ### 2. 논문 집필 · 한영 번역 · 문헌 동향 · 피어리뷰 (5)
 | 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
 |---|---|---|---|---|
-| [`csbl-academic-paper-style-editor`](skills/csbl-academic-paper-style-editor/SKILL.md) | `auto` | 111편 고영향 저널 코퍼스(4교수·8섹션) 기반 논문 영어 교정, 번역투 없는 KO→EN 번역, 1페이지 산문 커버레터, Clean+Tracked DOCX | *"이 국문 초고 Nature 스타일로 영문 번역·교정해줘"*, *"커버레터 1페이지 작성해줘"* | `revised_manuscript.md`, `*_clean.docx`, `*_tracked.docx`, `editorial_notes.md` |
+| [`csbl-academic-paper-style-editor`](skills/csbl-academic-paper-style-editor/SKILL.md) | `auto` | 111편 고영향 저널 코퍼스(4교수·8섹션·`exemplar_loader.py` Review 원문 마이닝) 기반 논문 영어 교정(**`--triage` 경량/전면 자동 판정 + `--min-retention 0.85` 원저자 문체 보존 + `R15`–`R18` 가드**), 무번역투 KO→EN 번역, 1페이지 산문 커버레터, Clean+Tracked DOCX | *"이 국문 초고 Nature 스타일로 영문 번역·교정해줘"*, *"이미 깔끔한 영문 원고 최소 침습 교정(Track Changes) + 커버레터 1페이지 작성해줘"* | `revised_manuscript.md`, `*_clean.docx`, `*_tracked.docx`, `editorial_notes.md` |
 | [`csbl-literature-radar`](skills/csbl-literature-radar/SKILL.md) | `auto` | PubMed·bioRxiv·PDF 최신 논문을 CSBL 관점으로 브리핑(우선순위 매트릭스, 저널클럽 심층 카드, 연구실 적용 아이디어 3건, 검증된 BibTeX) | *"이번 주 AI-ADMET·GEM 최신 논문 4편 저널클럽 브리핑이랑 연구실 적용 아이디어 만들어줘"* | `literature_radar.md`, `references.bib` |
 | [`csbl-peer-review-referee`](skills/csbl-peer-review-referee/SKILL.md) | `auto` | 국제학술지 심사위원(Referee) 관점 정밀 심사(판정·누수/재현성 감사표·Major/Minor 코멘트·편집장 비공개 의견) | *"이 투고 원고 Briefings in Bioinformatics 기준으로 심사평 써줘"* | `referee_report.md` |
 | [`csbl-rebuttal-letter`](skills/csbl-rebuttal-letter/SKILL.md) | `auto` | 저널 피어리뷰 코멘트에 대한 Point-by-Point 리버틀 레터(수정 위치·전후 인용 100% 추적) | *"리뷰어 1, 2 코멘트 답변서(rebuttal) 작성해줘"* | `response_to_reviewers.md` |
@@ -265,7 +265,7 @@ csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mf
 |---|---|
 | `csbl setup [--pip] [--yes] [--dry-run]` | Fresh-machine onboarding (`.env`, 33 skill + 6 command symlinks across 3 tools, `csbl` CLI, `doctor`) |
 | `csbl doctor` | Verifies Python packages, LibreOffice, Poppler, Chrome, `kordoc`, Korean fonts, CLIs, `.env` |
-| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 33 `SKILL.md` frontmatters, 74 Python scripts, 5 proof test suites (EN+KO+Ref+Correct+Deck), `RULE_ENFORCEMENT_TABLE.md`, and context budget |
+| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 33 `SKILL.md` frontmatters, 75 Python scripts, 5 proof test suites (EN+KO+Ref+Correct+Deck), `RULE_ENFORCEMENT_TABLE.md`, and context budget |
 | `csbl sync [--relink] [--lesson "..." --fix "..."] [--push] [--pull]` | Cross-project skill sync from any directory: symlink/drift audit, PII/secret/blocklist leak guard, lesson patcher, `pull --rebase` & push |
 | `csbl correct audit\|mine\|record\|scaffold` | **`pstack /correct` engine**: mines git history & `LEARNED_RULES.md` for recurring mistakes, scaffolds lint + failing-then-passing proof tests, registers rules in `docs/RULE_ENFORCEMENT_TABLE.md`, and blocks repeated Tier-5 docs-only rules or expired exceptions |
 | `csbl list` | Displays all 33 `csbl-*` skills with version, `[auto]`/`[manual]` mode, and summary |

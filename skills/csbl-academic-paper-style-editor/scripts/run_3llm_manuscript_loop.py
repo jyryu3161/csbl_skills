@@ -29,17 +29,29 @@ AUDIT_SCRIPT = SKILL_DIR / "scripts" / "audit_manuscript_style.py"
 EVAL_SCRIPT = SCRIPTS_DIR / "eval_benchmark.py"
 
 
-def build_prompt(mode: str, track: str, src_path: Path, out_dir: Path) -> str:
+def build_prompt(mode: str, track: str, src_path: Path, out_dir: Path, light_touch: bool = False, min_retention: float = 0.0) -> str:
     mode_desc = (
         "Korean -> Publication-Grade High-Impact Journal English Translation (Mode B: zero translationese, "
         "proposition-first IMRaD drafting, locked bilingual glossary, Translator Verification Table if any "
         "ambiguities exist)"
         if mode == "translate"
-        else "High-Impact Journal English Style Revision (Stage 1-5: 111-paper empirical corpus cadence, "
-        "zero em-dashes, zero AI diction, strict IMRaD boundaries, parenthetical Fig./Table callouts)"
+        else (
+            f"LIGHT-TOUCH Surgical English Copyedit (R17: preserve >={int((min_retention or 0.85) * 100)}% of original author wording; "
+            "fix ONLY genuine defects, word-limit overages, inanimate 's, domain-alien 'corpora', and awkward meta-definitions)"
+            if light_touch
+            else "High-Impact Journal English Style Revision (Stage 1-5: 111-paper empirical corpus cadence, "
+            "zero em-dashes, zero AI diction, strict IMRaD boundaries, parenthetical Fig./Table callouts)"
+        )
     )
     out_md = out_dir / "revised_manuscript.md"
     notes_md = out_dir / "editorial_notes.md"
+    ret_flag = f" --orig {src_path} --min-retention {min_retention:.2f}" if (light_touch and min_retention > 0) else (f" --orig {src_path}" if mode == "revise" else "")
+    light_rule = (
+        f"\n8. LIGHT-TOUCH AUTHOR-VOICE PRESERVATION (R17): Preserve >={int(min_retention * 100)}% of the original author prose verbatim. "
+        "NEVER paraphrase already-idiomatic sentences; apply pinpoint surgical fixes ONLY where actual defects or word-limit overages exist."
+        if light_touch
+        else ""
+    )
     return f"""You are executing the CSBL Academic Paper Style Editor (`csbl-academic-paper-style-editor`) identically across Claude, Codex, and Gemini.
 
 First read these bundled references inside `{SKILL_DIR}`:
@@ -60,10 +72,10 @@ NON-NEGOTIABLE GATES (self-audit BEFORE finishing):
 1. ZERO em-dashes (`—`). Use en-dashes (`–`) ONLY for numeric ranges and compound modifiers.
 2. ZERO inanimate possessives (`'s` / `’s` such as `compound's`, `model's`, `endpoint's` -> always write `the X of Y`; keep `'s` solely for named eponyms such as `Student's t-test` and `manufacturer's`).
 3. ZERO telegraphic/clipped compression slips (`~15%` -> `approximately 15%`, prose `>3,000` -> `more than 3,000`, `(0.37 rat; 0.39 mouse)` -> `(0.37 in rats and 0.39 in mice)`, `[ACR]` inside parens, dropped articles before singular `from-scratch ...`, casual `, so ` splices).
-4. ZERO banned AI or informal diction (`attained`, `surpassed`, `lowered`, `benchmarked`, `conferred`, `underscored`, `precluded`, `amortizing`, `indispensable`, `albeit`, `Critically,`, `Nevertheless,`, `delve`, `tapestry`, `paramount`, `holistic`, `leveraging`, `trailed`, `trailing`, `pinpoint`, `roughly`, prose `versus`).
+4. ZERO banned AI or informal diction (`attained`, `surpassed`, `lowered`, `benchmarked`, `conferred`, `underscored`, `precluded`, `amortizing`, `indispensable`, `albeit`, `Critically,`, `Nevertheless,`, `delve`, `tapestry`, `paramount`, `holistic`, `leveraging`, `trailed`, `trailing`, `pinpoint`, `roughly`, prose `versus`), ZERO domain-alien NLP jargon (`auxiliary corpora` -> `auxiliary datasets`), and ZERO pedantic Introduction meta-definitions (`Throughout this study, "X" denotes ...`).
 5. Parenthetical callouts (`(Fig. 1)`, `(Table 1)`) — NEVER `Fig. 1 shows...` or `Table 1 demonstrates...`.
 6. Strict voice discipline: Methods = past passive (`we/our/us` = 0%), Figure Legends & Table Captions = 0% `we/our/us` with explicit n/error-bar/stat definitions, Introduction = zero leaked results (1 closing `Here, we...` / `In this study, we...` design paragraph only).
-7. Run `python3 {AUDIT_SCRIPT} {out_md} --strict` and fix EVERY single hard error and warning before exiting! Never edit prose manually after the final audit without re-running `--strict`.
+7. Run `python3 {AUDIT_SCRIPT} {out_md}{ret_flag} --strict` and fix EVERY single hard error and warning before exiting! Never edit prose manually after the final audit without re-running `--strict`.{light_rule}
 """
 
 
@@ -109,8 +121,12 @@ def main():
     ap.add_argument("--track", default="ML_AI", choices=["ML_AI", "Hybrid_ML_GEM", "Metabolic_Modeling", "Metabolic_Engineering", "Review"])
     ap.add_argument("--agents", default="claude,codex,gemini")
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--light-touch", action="store_true", help="Enable surgical minimal-edit mode for already-clean English drafts (R17)")
+    ap.add_argument("--min-retention", type=float, default=None, help="Hard word-retention floor (defaults to 0.85 when --light-touch is set)")
     ap.add_argument("--timeout", type=int, default=420)
     args = ap.parse_args()
+
+    min_ret = args.min_retention if args.min_retention is not None else (0.85 if args.light_touch else 0.0)
 
     src = Path(args.input).resolve()
     out_root = Path(args.out_dir).resolve()
@@ -123,7 +139,7 @@ def main():
         futs = {}
         for ag in agents:
             od = out_root / ag
-            p = build_prompt(args.mode, args.track, src, od)
+            p = build_prompt(args.mode, args.track, src, od, light_touch=args.light_touch, min_retention=min_ret)
             futs[ex.submit(run_agent, ag, p, od, src.parent, args.timeout)] = ag
         for f in cf.as_completed(futs):
             ag = futs[f]

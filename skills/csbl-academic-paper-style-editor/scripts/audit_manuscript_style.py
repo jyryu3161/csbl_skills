@@ -153,25 +153,34 @@ def audit_docx_track_changes(clean_path: Path, tracked_path: Path):
             doc = ET.fromstring(z.read("word/document.xml"))
             settings = ET.fromstring(z.read("word/settings.xml"))
             has_tr = settings.find(f"{W}trackRevisions") is not None
-            n_ins = len(list(doc.iter(f"{W}ins")))
-            n_del = len(list(doc.iter(f"{W}del")))
+            ins_els = list(doc.iter(f"{W}ins"))
+            del_els = list(doc.iter(f"{W}del"))
+            n_ins = len(ins_els)
+            n_del = len(del_els)
+            authors = sorted({
+                el.attrib.get(f"{W}author", "").strip()
+                for el in ins_els + del_els
+                if el.attrib.get(f"{W}author", "").strip()
+            })
             n_cmt = 0
             if "word/comments.xml" in z.namelist():
                 croot = ET.fromstring(z.read("word/comments.xml"))
                 n_cmt = len(list(croot.iter(f"{W}comment")))
-        return has_tr, n_ins, n_del, n_cmt
+        return has_tr, n_ins, n_del, n_cmt, authors
 
-    c_tr, c_ins, c_del, c_cmt = inspect(clean_path)
-    t_tr, t_ins, t_del, t_cmt = inspect(tracked_path)
+    c_tr, c_ins, c_del, c_cmt, _ = inspect(clean_path)
+    t_tr, t_ins, t_del, t_cmt, t_authors = inspect(tracked_path)
     print("\n=== DOCX TRACK CHANGES & ACCEPT-ALL CHECK ===")
     print(f"  Clean  : trackRev={c_tr} | ins={c_ins} | del={c_del} | comments={c_cmt}")
-    print(f"  Tracked: trackRev={t_tr} | ins={t_ins} | del={t_del} | comments={t_cmt}")
+    print(f"  Tracked: trackRev={t_tr} | ins={t_ins} | del={t_del} | comments={t_cmt} | authors={t_authors}")
     if c_tr or c_ins or c_del or c_cmt:
         issues.append(f"Clean DOCX must have trackRev=False, ins=0, del=0, comments=0 (got {c_tr},{c_ins},{c_del},{c_cmt})")
     if not t_tr:
         issues.append("Tracked DOCX is missing <w:trackRevisions/> in word/settings.xml")
     if t_ins == 0 and t_del == 0:
         issues.append("Tracked DOCX has 0 <w:ins> and 0 <w:del> elements")
+    else:
+        issues.extend(style_rules.validate_tracked_authors(t_authors))
 
     clean_paras = read_docx_paragraphs(clean_path, accept_tracked=False)
     accepted_paras = read_docx_paragraphs(tracked_path, accept_tracked=True)
@@ -232,6 +241,8 @@ def main():
     ap.add_argument("--require-converged", type=Path, default=None, help="JSON output from adversarial_95_workflow.py to prove zero post-loop manual edits")
     ap.add_argument("--cover-letter", action="store_true", help="Apply 1-page prose Cover Letter checks")
     ap.add_argument("--max-sent", type=int, default=45, help="Flag sentences exceeding this word count (default: 45)")
+    ap.add_argument("--min-retention", type=float, default=None, help="Hard floor on word-level retention vs --orig (e.g., 0.85 for light-touch copyedits, R17)")
+    ap.add_argument("--triage", action="store_true", help="Print baseline LIGHT_TOUCH vs FULL_ALIGN edit-mode recommendation (R17)")
     ap.add_argument("--strict", action="store_true", help="Exit with code 1 if any hard-gate error is found")
     args = ap.parse_args()
 
@@ -262,7 +273,7 @@ def main():
         print("  " + "-" * 86)
         prose_keys = ["abstract", "intro", "methods", "results", "discussion", "conclusion", "keypoints"]
         if sum(len(buckets[k]) for k in prose_keys) == 0:
-            prose_blocks = {"body": paras}
+            prose_blocks = {"body": [p for p in paras if p.strip() != "—"]}
             prose_keys = ["body"]
         else:
             prose_blocks = {k: buckets[k] for k in prose_keys if buckets[k]}
@@ -355,6 +366,26 @@ def main():
                     print("  [FLAG]", msg)
                     hard_errors.append(msg)
 
+            # 5b. Non-corpus journalistic / essayistic clichés (R16) — HARD ERROR
+            for hit in style_rules.find_essayistic_cliches(p):
+                diction_hits += 1
+                msg = f"[{sec} P{pi}] {hit['rule']} ({hit['token']}): '...{hit['context']}...' -> {hit['advice']}"
+                print("  [FLAG]", msg)
+                hard_errors.append(msg)
+
+            # 5c. Domain-alien NLP jargon ('auxiliary corpora') & pedantic Intro meta-definitions (R18) — HARD ERROR
+            for hit in style_rules.find_domain_alien_corpora(p):
+                diction_hits += 1
+                msg = f"[{sec} P{pi}] {hit['rule']} ({hit['token']}): '...{hit['context']}...' -> {hit['advice']}"
+                print("  [FLAG]", msg)
+                hard_errors.append(msg)
+            if sec in ("intro", "introduction"):
+                for hit in style_rules.find_intro_meta_definitions(p):
+                    diction_hits += 1
+                    msg = f"[{sec} P{pi}] {hit['rule']} ({hit['token']}): '...{hit['context']}...' -> {hit['advice']}"
+                    print("  [FLAG]", msg)
+                    hard_errors.append(msg)
+
             # 6. Explanatory independent-clause colons
             for m in re.finditer(r":\s+(?:because|this|these|those|each|it|they|however|whereas)\b", p):
                 ctx = p[max(0, m.start() - 25) : min(len(p), m.end() + 30)]
@@ -378,7 +409,19 @@ def main():
         for sec, pi, sw, snip in long_sents[:12]:
             print(f"    [{sec} P{pi}] ({sw}w) {snip}...")
 
-    # Global number preservation check against original manuscript
+    # Baseline Edit-Mode Triage (R17: recommend light_touch vs full_align before editing)
+    if args.triage:
+        all_prose_txt = " ".join(p for plist in prose_blocks.values() for p in plist)
+        intro_txt = " ".join(prose_blocks.get("intro", []))
+        tri = style_rules.triage_edit_mode(all_prose_txt, intro_text=intro_txt)
+        print("\n=== BASELINE EDIT-MODE TRIAGE (R17) ===")
+        print(
+            f"  Recommended mode: {tri['recommended_mode'].upper()} "
+            f"(words={tri['words']}, defects={tri['defect_count']}, rate={tri['defects_per_1k']}/1k, "
+            f"suggested --min-retention={tri['suggested_min_retention']})"
+        )
+
+    # Global number preservation & author-voice word retention check against original manuscript
     if args.orig:
         orig_paras = read_text_paragraphs(args.orig)
         orig_buckets = classify_sections(orig_paras)
@@ -398,6 +441,43 @@ def main():
         else:
             print(f"  [WARN] Numbers in original not found verbatim in revised prose ({len(lost)}): {lost[:25]}")
             warnings.append(f"{len(lost)} original numbers not found verbatim (verify intentional deletion or unit conversion)")
+
+        # Author-Voice Word Retention Audit (R17)
+        rev_body_only = " ".join(
+            p for k in ("abstract", "intro", "methods", "results", "discussion", "conclusion") for p in prose_blocks.get(k, [])
+        )
+        if not rev_body_only.strip():
+            rev_body_only = " ".join(p for plist in prose_blocks.values() for p in plist)
+        overall_ret = style_rules.compute_word_retention(orig_body, rev_body_only)
+        print("\n=== AUTHOR-VOICE WORD RETENTION (vs ORIGINAL, R17) ===")
+        sec_rets = {}
+        for k in ("abstract", "intro", "methods", "results", "discussion", "conclusion"):
+            if orig_buckets.get(k) and prose_blocks.get(k):
+                sr = style_rules.compute_word_retention(" ".join(orig_buckets[k]), " ".join(prose_blocks[k]))
+                sec_rets[k] = sr
+                print(f"  {k:14s}: {sr * 100:5.1f}%")
+        print(f"  {'OVERALL':14s}: {overall_ret * 100:5.1f}%")
+        if args.min_retention is not None:
+            if overall_ret < args.min_retention:
+                hard_errors.append(
+                    f"Over-editing detected (R17): overall word retention {overall_ret * 100:.1f}% is below "
+                    f"--min-retention {args.min_retention * 100:.1f}%. Preserve clean author sentences and apply surgical edits only."
+                )
+            for k, sr in sec_rets.items():
+                # Allow slightly lower retention on Abstract when trimming to hard journal word limits
+                sec_floor = max(0.0, args.min_retention - (0.05 if k == "abstract" else 0.03))
+                if sr < sec_floor:
+                    hard_errors.append(
+                        f"Section over-editing detected (R17): '{k}' word retention {sr * 100:.1f}% is below "
+                        f"section floor {sec_floor * 100:.1f}%. Revert unnecessary paraphrases in '{k}'."
+                    )
+        else:
+            orig_tri = style_rules.triage_edit_mode(orig_body, intro_text=" ".join(orig_buckets.get("intro", [])))
+            if orig_tri["recommended_mode"] == "light_touch" and overall_ret < 0.78:
+                warnings.append(
+                    f"Potential over-editing (R17): clean original manuscript ({orig_tri['defects_per_1k']} defects/1k) "
+                    f"dropped to {overall_ret * 100:.1f}% word retention. Consider LIGHT_TOUCH surgical copyediting (--min-retention 0.85)."
+                )
 
     # DOCX Track Changes & Accept-All check
     if args.tracked:

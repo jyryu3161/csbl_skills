@@ -26,16 +26,19 @@ v2.2 Key Upgrades (3-Axis Multi-Granular Scoring & In-Loop Meaning Anchor):
   5. Optional `audit_only: true` mode to run a fast 1-pass 3-axis score & meaning/cohesion check without editing.
 """
 
+import csv
 import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
 DEFAULT_CORPUS = os.environ.get("CSBL_PAPER_CORPUS_DIR", "")
 sys.path.insert(0, str(SCRIPT_DIR))
+import exemplar_loader  # noqa: E402
 import style_rules  # noqa: E402
 
 BANNED_AI_RE = style_rules.BANNED_AI_RE
@@ -157,59 +160,9 @@ def strip_markup(text):
     return t
 
 def load_exemplars(exemplar_dir, genre_track, section, k=6):
-    ebank = Path(exemplar_dir) if exemplar_dir else Path("__none__")
-    if genre_track == "Hybrid_ML_GEM":
-        tracks = ["ML_AI", "Metabolic_Modeling", "Metabolic_Engineering"]
-    elif genre_track == "Review":
-        tracks = ["Review"]
-    else:
-        tracks = [genre_track, "Metabolic_Modeling", "Metabolic_Engineering"]
+    return exemplar_loader.load_exemplars(exemplar_dir, genre_track, section, k=k)
 
-    chosen, seen = [], set()
-    if ebank.is_dir():
-        quotas = {"ML_AI": 4, "Metabolic_Modeling": 2, "Metabolic_Engineering": 2} if genre_track == "Hybrid_ML_GEM" else {}
-        for tr in tracks:
-            p = ebank / tr / f"{section}.json"
-            if not p.exists():
-                continue
-            lim = quotas.get(tr, k)
-            cnt = 0
-            for item in json.loads(p.read_text(encoding="utf-8")):
-                txt = item.get("text", "").strip()
-                if not txt or txt in seen:
-                    continue
-                seen.add(txt)
-                chosen.append(f"[{tr} | {item.get('journal','')} {item.get('year','')}] {txt}")
-                cnt += 1
-                if len(chosen) >= k:
-                    return chosen
-                if cnt >= lim and len(tracks) > 1:
-                    break
-        if len(chosen) < k:
-            for tr in tracks:
-                p = ebank / tr / f"{section}.json"
-                if not p.exists():
-                    continue
-                for item in json.loads(p.read_text(encoding="utf-8")):
-                    txt = item.get("text", "").strip()
-                    if txt and txt not in seen:
-                        seen.add(txt)
-                        chosen.append(f"[{tr} | {item.get('journal','')} {item.get('year','')}] {txt}")
-                        if len(chosen) >= k:
-                            return chosen
-    if not chosen:
-        # Graceful portable fallback using bundled 111-paper distilled style profile & section templates
-        ref_files = [
-            SKILL_DIR / "references" / "corpus_style_profile.md",
-            SKILL_DIR / "references" / "section_patterns_and_moves.md",
-            SKILL_DIR / "references" / "verb_and_syntax_lexicon.md",
-        ]
-        for rf in ref_files:
-            if rf.is_file():
-                chosen.append(f"[BUNDLED {rf.name}]\n" + rf.read_text(encoding="utf-8")[:2400])
-    return chosen
-
-def check_fidelity(orig_paras, new_paras, section, abs_min, abs_max, max_exp_pct):
+def check_fidelity(orig_paras, new_paras, section, abs_min, abs_max, max_exp_pct, min_retention=0.0):
     errors = []
     if len(new_paras) != len(orig_paras):
         return [f"Paragraph count changed: {len(orig_paras)} -> {len(new_paras)}"]
@@ -236,6 +189,33 @@ def check_fidelity(orig_paras, new_paras, section, abs_min, abs_max, max_exp_pct
             "Contains telegraphic/clipped phrasing: "
             + "; ".join(f"{h['rule']}: {h['advice']}" for h in tele_hits)
         )
+    cliche_hits = style_rules.find_essayistic_cliches(new_plain)
+    if cliche_hits:
+        errors.append(
+            "Contains non-corpus journalistic/essayistic cliché(s) (rewrite into calm KAIST/Nature academic prose): "
+            + "; ".join(f"{h['token']} ({h['advice']})" for h in cliche_hits)
+        )
+    corpora_hits = style_rules.find_domain_alien_corpora(new_plain)
+    if corpora_hits:
+        errors.append(
+            "Contains domain-alien NLP jargon ('corpora/corpus' for molecular/ML datasets, R18): "
+            + "; ".join(f"{h['token']} ({h['advice']})" for h in corpora_hits)
+        )
+    if section in ("intro", "introduction"):
+        meta_def_hits = style_rules.find_intro_meta_definitions(new_plain)
+        if meta_def_hits:
+            errors.append(
+                "Contains pedantic meta-definition in Introduction (R18): "
+                + "; ".join(f"{h['token']} ({h['advice']})" for h in meta_def_hits)
+            )
+    if min_retention and min_retention > 0.0:
+        ret = style_rules.compute_word_retention(orig_plain, new_plain)
+        floor = max(0.0, min_retention - (0.05 if section == "abstract" else 0.0))
+        if ret < floor:
+            errors.append(
+                f"Over-editing violation (R17 light_touch mode): word retention {ret * 100:.1f}% < floor {floor * 100:.1f}%. "
+                "Keep already-idiomatic author sentences verbatim and fix ONLY genuine defects or word-limit overages."
+            )
     if style_rules.PROSE_VERSUS_RE.search(new_plain):
         errors.append("Contains prose 'versus' (use 'compared with' or keep hyphenated 'observed-versus-predicted').")
     if style_rules.SEMICOLON_CLAUSE_RE.search(new_plain):
@@ -302,6 +282,14 @@ async def run_unit_loop(unit, exemplars, cfg):
 
     for rnd in range(1, max_rounds + 1):
         sbs = format_side_by_side(orig_paras, cur_paras, src_kr)
+        light_touch_judge_note = (
+            "\n   - LIGHT-TOUCH SURGICAL MODE (R17): The source manuscript is ALREADY well-written English. "
+            "Do NOT flag already-idiomatic author sentences for minor stylistic paraphrasing! Flag ONLY genuine defects "
+            "(word-limit overage, inanimate 's, telegraphic slips, domain-alien 'corpora', pedantic Intro '\"X\" denotes', "
+            "factual/cohesion breaks, or genuinely unwieldy >45w sentences)."
+            if cfg.get("light_touch")
+            else ""
+        )
         judge_prompt = f"""Perform a strict 3-AXIS evaluation of `{uid}` (`{section}`) at BOTH the unit level AND every individual paragraph (P1..P{len(cur_paras)}).
 
 REFERENCE STYLE EXEMPLARS ({cfg['genre_track']} track, 111-paper 4-professor corpus):
@@ -311,8 +299,9 @@ PASSAGE TO EVALUATE (ORIGINAL immutable scientific anchor vs. CURRENT text):
 {sbs}
 
 SCORE ALL 3 AXES INDEPENDENTLY (0-100) FOR THE UNIT AND FOR EACH PARAGRAPH P1..P{len(cur_paras)}:
-1. `sentence_style_score` (0-100): Sentence-level alignment with reference exemplars (cadence, voice, verb repertoire, punctuation, anti-AI diction, parenthetical figure anchoring, panel/stat conventions for legends).
-   - STRICT FORMAL ACADEMIC ENGLISH: Flag ANY inanimate possessive (`'s`/`’s` such as `compound's`, `model's`, `endpoint's`; require `the X of Y`, eponyms like `Student's` only), ANY telegraphic/clipped compression shorthand (`~15%`, prose `>3,000`, `(0.3671 rat; 0.3850 mouse)`, `[MLP]` inside parentheses, bare `from-scratch` missing a determiner, casual `, so ` splices), and ANY informal/sports verbs (`trailed`, `trailing`, `pinpoint`, `roughly`, `outpaced`, `bolstered`, `showcased`).
+1. `sentence_style_score` (0-100): Sentence-level alignment with reference exemplars (Sang Yup Lee / Hyun Uk Kim KAIST high-impact cadence, calm authoritative objective register, verb repertoire, punctuation, anti-AI diction, parenthetical figure anchoring, panel/stat conventions for legends).
+   - ACTIVE VOICE ALIGNMENT (NO TIMID SURFACE COPYEDITING): Flag ANY lingering journalistic metaphors, op-ed rhetoric, or British-essayistic flourishes (`proving ground`, `right for the right reasons`, `occupy a different scale`, `cross-cutting lessons emerge`, `scientific curiosities`, `optional add-ons`, `from background to foreground`, `a handful of`, `head-on`, `first-class citizens`, `plausible roadmap unfolds`, `structural tension underlies`) and require genuine re-expression into crisp, objective top-journal scientific English.
+   - STRICT FORMAL ACADEMIC ENGLISH: Flag ANY inanimate possessive (`'s`/`’s` such as `compound's`, `model's`, `endpoint's`; require `the X of Y`, eponyms like `Student's` only), ANY telegraphic/clipped compression shorthand (`~15%`, prose `>3,000`, `(0.3671 rat; 0.3850 mouse)`, `[MLP]` inside parentheses, bare `from-scratch` missing a determiner, casual `, so ` splices), ANY informal/sports verbs (`trailed`, `trailing`, `pinpoint`, `roughly`, `outpaced`, `bolstered`, `showcased`), ANY domain-alien NLP jargon (`auxiliary corpora` -> `auxiliary datasets`), and ANY pedantic Introduction meta-definition (`Throughout this study, "X" denotes ...`).{light_touch_judge_note}
    - CLEAN-ENGLISH GUARD: NEVER penalize clean native grammar and NEVER request L2 article drops or typos.
 2. `paragraph_cohesion_score` (0-100): INTRA-PARAGRAPH sentence-to-sentence flow, logical progression (opener -> evidence -> contrast -> takeaway), transition naturalness, and pronoun/antecedent clarity (e.g., ensure modifying one sentence does not break flow with its neighbors or create ambiguous antecedents like 'the classifier' right after 'classifier guidance').
 3. `meaning_preservation_score` (0-100): Exact scientific meaning & intra-paragraph logical-scope fidelity of CURRENT compared with ORIGINAL (and SOURCE_KOREAN if provided). Penalize ANY factual drift, scope narrowing/widening, lost methodological qualifier (e.g., 'frozen', 'Without distance control', 'point estimates'), altered hedge strength, shifted Fig./Table/citation scope, or conflated models/classifiers. (If CURRENT == ORIGINAL and no Korean source differs, meaning_preservation_score = 100.)
@@ -377,6 +366,12 @@ PASS THRESHOLD: ALL THREE axes >= {cfg['target_score']} AND 0 flagged_sentences 
         )
         fidelity_feedback = ""
         for attempt in range(3):
+            light_touch_rev_note = (
+                f"\n8. LIGHT-TOUCH RETENTION LOCK (R17): Preserve at least {int(cfg['min_retention'] * 100)}% of ORIGINAL wording verbatim. "
+                "Do NOT paraphrase already-clean sentences; edit ONLY the exact flagged defects or word-limit overages."
+                if cfg.get("light_touch")
+                else ""
+            )
             rev_prompt = f"""Revise `{uid}` (`{section}`) holistically—balancing sentence style, intra-paragraph logical flow/cohesion, and 100% meaning fidelity against the ORIGINAL anchor.
 
 REFERENCE STYLE EXEMPLARS ({cfg['genre_track']} track):
@@ -394,14 +389,15 @@ HARD CONSTRAINTS (NON-NEGOTIABLE):
 2. PARAGRAPH-SCOPE LOCK (CRITICAL): NEVER edit a sentence in isolation AND NEVER shuffle propositions across paragraph boundaries—each paragraph P_i MUST preserve the exact thematic scope and role of ORIGINAL P_i while ensuring smooth inter-sentence transitions and unambiguous pronouns/antecedents within P_i.
 3. Fix ALL `meaning_drift_issues` first by restoring exact ORIGINAL qualifiers, caveats, comparison scopes, and Fig./Table/citation anchors.
 4. Preserve every number, citation markup (`^{{...}}` / `[...]`), inline `*italic*`/`**bold**`/`_{{sub}}`, and Fig./Table/Supplementary callout.
-5. CLEAN-ENGLISH GUARD: Write flawless formal academic English—never imitate L2 article drops or typos. ZERO em-dashes (`—`), ZERO inanimate possessives (`'s`/`’s` -> `the X of Y`; eponyms only), ZERO telegraphic compression shorthands (`~N`, prose `>N`, `(0.xx rat; ...)`, `[ACR]` in parens, casual `, so `), ZERO clause-splicing semicolons, ZERO prose `versus`, and ZERO banned AI/informal diction (`Critically,`, `Nevertheless,`, `trailed`, `trailing`, `pinpoint`, `roughly`, etc.).
+5. CLEAN-ENGLISH GUARD: Write flawless formal academic English—never imitate L2 article drops or typos. ZERO em-dashes (`—`), ZERO inanimate possessives (`'s`/`’s` -> `the X of Y`; eponyms only), ZERO telegraphic compression shorthands (`~N`, prose `>N`, `(0.xx rat; ...)`, `[ACR]` in parens, casual `, so `), ZERO clause-splicing semicolons, ZERO prose `versus`, ZERO domain-alien NLP jargon (`auxiliary corpora` -> `auxiliary datasets`), ZERO pedantic Introduction meta-definitions (`Throughout this study, "X" denotes ...`), and ZERO banned AI/informal diction (`Critically,`, `Nevertheless,`, `trailed`, `trailing`, `pinpoint`, `roughly`, etc.).
 6. For `methods`, `figure_legends`, and `table_captions`: ZERO first-person pronouns (`we`, `our`, `us`).
-7. {word_rule}"""
+7. {word_rule}{light_touch_rev_note}"""
             r_res = await agent(rev_prompt, schema=REVISER_SCHEMA, role=f"3-Axis Reviser {uid} R{rnd}.{attempt+1}")
             cand_paras = r_res["paragraphs"]
             errs = check_fidelity(
                 orig_paras, cand_paras, section,
                 cfg["abstract_min_words"], cfg["abstract_max_words"], cfg["max_unit_expansion_pct"],
+                min_retention=cfg.get("min_retention", 0.0),
             )
             if not errs:
                 cur_paras = cand_paras
@@ -464,6 +460,8 @@ cfg = {
     "max_main_text_words": int(args.get("max_main_text_words", 3500)),
     "max_unit_expansion_pct": float(args.get("max_unit_expansion_pct", 6.0)),
     "audit_only": bool(args.get("audit_only", False)),
+    "light_touch": bool(args.get("light_touch", False)),
+    "min_retention": float(args.get("min_retention", 0.85 if args.get("light_touch", False) else 0.0)),
 }
 
 units = json.loads(Path(cfg["units_json"]).read_text(encoding="utf-8"))

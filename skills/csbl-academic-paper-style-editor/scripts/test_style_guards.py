@@ -23,25 +23,49 @@ sys.path.insert(0, str(SCRIPT_DIR))
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import style_rules  # noqa: E402
+import exemplar_loader  # noqa: E402
 import mechanical_guard  # noqa: E402
 
 AUDIT_SCRIPT = SCRIPT_DIR / "audit_manuscript_style.py"
 
 
-def _make_minimal_docx(path: Path, paragraphs: list[str]) -> None:
-    """Create a valid minimal OOXML .docx containing the given plain paragraphs."""
-    body_xml = "".join(
-        f'<w:p><w:r><w:t xml:space="preserve">{p.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")}</w:t></w:r></w:p>'
-        for p in paragraphs
-    )
+def _make_minimal_docx(path: Path, paragraphs: list[str], tracked_author: str | None = None, extra_human_author: str | None = None) -> None:
+    """Create a valid minimal OOXML .docx (plain clean or with Track Changes)."""
+    def esc(s: str) -> str:
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    if tracked_author is None:
+        body_xml = "".join(f'<w:p><w:r><w:t xml:space="preserve">{esc(p)}</w:t></w:r></w:p>' for p in paragraphs)
+        settings_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>'
+        )
+    else:
+        p_xmls = []
+        for idx, p in enumerate(paragraphs):
+            if idx == 0:
+                p_xmls.append(f'<w:p><w:r><w:t xml:space="preserve">{esc(p)}</w:t></w:r></w:p>')
+            else:
+                extra_del = (
+                    f'<w:del w:id="2" w:author="{esc(extra_human_author)}" w:date="2026-12-08T00:00:00Z">'
+                    f'<w:r><w:delText>old </w:delText></w:r></w:del>'
+                    if extra_human_author else ""
+                )
+                p_xmls.append(
+                    f'<w:p>{extra_del}'
+                    f'<w:ins w:id="1" w:author="{esc(tracked_author)}" w:date="2026-12-08T00:00:00Z">'
+                    f'<w:r><w:t xml:space="preserve">{esc(p)}</w:t></w:r></w:ins></w:p>'
+                )
+        body_xml = "".join(p_xmls)
+        settings_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            "<w:trackRevisions/></w:settings>"
+        )
     doc_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
         f"<w:body>{body_xml}</w:body></w:document>"
-    )
-    settings_xml = (
-        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>'
     )
     with zipfile.ZipFile(path, "w") as z:
         z.writestr("word/document.xml", doc_xml)
@@ -184,6 +208,222 @@ class TestStyleGuardsRealMistakes(unittest.TestCase):
             )
             self.assertNotEqual(r_stray.returncode, 0)
             self.assertIn("docx_stray_markup", r_stray.stdout)
+
+    # R15 Proof Test: Canonical Track Changes author identity ("Academic Paper Style Editor")
+    def test_r15_canonical_tracked_author_enforcement(self):
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            clean_para = "Genome-scale metabolic models have been widely employed to elucidate cellular metabolism."
+            clean_docx = tdp / "clean.docx"
+            _make_minimal_docx(clean_docx, ["Introduction", clean_para])
+
+            # Real past mistakes: ad-hoc author labels MUST FAIL --strict
+            for bad_author in ("CSBL Editorial Review", "English Proofreading", "Claude", "Style Editor"):
+                bad_tracked = tdp / f"bad_{bad_author.replace(' ', '_')}.docx"
+                _make_minimal_docx(bad_tracked, ["Introduction", clean_para], tracked_author=bad_author)
+                res = subprocess.run(
+                    [sys.executable, str(AUDIT_SCRIPT), str(clean_docx), "--tracked", str(bad_tracked), "--strict"],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertNotEqual(res.returncode, 0, f"Expected FAIL for ad-hoc author '{bad_author}'")
+                self.assertIn("Academic Paper Style Editor", res.stdout)
+
+            # Canonical author (including alongside a human co-author) MUST PASS --strict
+            good_tracked = tdp / "good_tracked.docx"
+            _make_minimal_docx(
+                good_tracked,
+                ["Introduction", clean_para],
+                tracked_author=style_rules.CANONICAL_TRACKED_AUTHOR,
+                extra_human_author="Author Name",
+            )
+            res_ok = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(clean_docx), "--tracked", str(good_tracked), "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(res_ok.returncode, 0, f"Expected PASS for canonical author:\n{res_ok.stdout}\n{res_ok.stderr}")
+
+    # R16 Proof Test: Review full-body JATS XML exemplar mining + non-corpus essayistic cliché guard
+    def test_r16_review_fullbody_exemplars_and_essayistic_cliche_guard(self):
+        # 1. Past mistake: sparse Review/discussion.json (2 snippets) alongside full-body Review XML
+        with tempfile.TemporaryDirectory() as td:
+            corpus = Path(td)
+            rev_dir = corpus / "exemplar_bank" / "Review"
+            xml_dir = corpus / "xml_pmc"
+            rev_dir.mkdir(parents=True)
+            xml_dir.mkdir(parents=True)
+            (rev_dir / "discussion.json").write_text(json.dumps([
+                {"journal": "NAR", "year": "2016", "text": "Sparse placeholder exemplar one."},
+            ]), encoding="utf-8")
+            (corpus / "manifest_master.csv").write_text(
+                "doc_id,year,genre_track,type,journal_tier,journal,professors\n"
+                "rev001,2019,Review,Review,Tier1,Genome Biology,SangYupLee; HyunUkKim\n",
+                encoding="utf-8",
+            )
+            para_template = (
+                "Genome-scale metabolic models have been widely employed to elucidate cellular metabolic "
+                "reprogramming across human tissues and disease states under steady-state constraints. "
+                "To address the challenge of context specificity, multiple transcriptomic and proteomic "
+                "integration algorithms have been developed to constrain reaction bounds and identify "
+                "condition-specific therapeutic targets in diverse clinical applications across cohorts. "
+            )
+            body_secs = "".join(
+                f"<sec><title>Applications of GEMs Part {i}</title><p>{para_template} Section detail {i} demonstrates systematic multi-omics integration and rigorous validation across independent benchmark datasets.</p></sec>"
+                for i in range(1, 5)
+            )
+            (xml_dir / "rev001_PMC0001.xml").write_text(
+                f"<article><body>{body_secs}</body></article>", encoding="utf-8"
+            )
+            # Without xml_pmc mining we would starve at 1 exemplar; with R16 fix we load full-body Review XML paragraphs!
+            loaded = exemplar_loader.load_exemplars(corpus / "exemplar_bank", "Review", "discussion", k=3)
+            self.assertGreaterEqual(len(loaded), 3, f"Expected >=3 exemplars via Review XML mining, got {len(loaded)}")
+            self.assertTrue(any("Review/XML" in ex and "Genome Biology 2019" in ex for ex in loaded))
+
+        # 2. Past mistake: essayistic/journalistic clichés surviving surface copyedit MUST FAIL --strict
+        bad_sentences = [
+            "Cancer has long served as the primary proving ground for human genome-scale metabolic models.",
+            "This layer probes whether the predicted mechanism is right for the right reasons.",
+            "Whole-body reconstructions occupy a different scale beyond single-tissue models.",
+            "These governance requirements are not optional add-ons in clinical medicine.",
+        ]
+        for s in bad_sentences:
+            hits = style_rules.find_essayistic_cliches(s)
+            self.assertTrue(hits, f"Expected essayistic cliché failure for: {s}")
+            self.assertTrue(hits[0]["advice"])
+
+        # Clean KAIST/Nature academic rewrites MUST PASS --strict
+        good_sentences = [
+            "Cancer has been the most extensively investigated disease domain for human genome-scale metabolic models.",
+            "Mechanistic fidelity evaluates whether model predictions reflect the underlying biochemical mechanism.",
+            "Whole-body reconstructions operate at a systemic interorgan scale beyond single-tissue models.",
+            "Addressing these governance requirements is essential for equitable clinical deployment.",
+        ]
+        for s in good_sentences:
+            self.assertEqual(style_rules.find_essayistic_cliches(s), [], f"False positive cliché on: {s}")
+
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            bad_doc = tdp / "essayistic.docx"
+            _make_minimal_docx(bad_doc, ["Introduction", bad_sentences[0]])
+            r_bad = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(bad_doc), "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(r_bad.returncode, 0)
+            self.assertIn("essayistic_cliche", r_bad.stdout)
+
+    # R17 Proof Test: Baseline triage (LIGHT_TOUCH vs FULL_ALIGN) + over-editing retention guard
+    def test_r17_baseline_triage_and_over_editing_retention_guard(self):
+        clean_orig = (
+            "The pharmacokinetic (PK) profile of a compound determines whether biological activity "
+            "observed in vitro translates into activity in vivo. Although poor pharmacokinetics was "
+            "historically a primary driver of clinical attrition, its contribution declined markedly "
+            "by 2000 as ADMET screening became routine [1]. However, unfavorable ADMET properties "
+            "remain a major cause of drug candidate failure [2]. Predicting in vivo PK endpoints "
+            "directly from chemical structure enables early deprioritization before animal studies begin."
+        )
+        # 1. Clean draft triages to light_touch; rough draft with defects triages to full_align
+        tri_clean = style_rules.triage_edit_mode(clean_orig)
+        self.assertEqual(tri_clean["recommended_mode"], "light_touch")
+        self.assertGreaterEqual(tri_clean["suggested_min_retention"], 0.85)
+
+        rough_draft = (
+            "A compound's PK profile—acting as a proving ground—roughly determines in vivo outcomes across >3,000 molecules."
+        )
+        tri_rough = style_rules.triage_edit_mode(rough_draft)
+        self.assertEqual(tri_rough["recommended_mode"], "full_align")
+
+        # 2. Heavily paraphrased (~60% retention) rewrite FAILS --min-retention 0.85 --strict
+        over_edited = (
+            "Pharmacokinetic behavior governs in vitro to in vivo translation for candidate drugs. "
+            "Poor disposition once caused most clinical failures, yet routine screening lowered this "
+            "burden around 2000 [1]. Still, adverse ADMET characteristics frequently halt development [2]. "
+            "Structure-based modeling helps discard poor chemotypes prior to preclinical dosing."
+        )
+        # Surgical edit (~96% retention) PASSES --min-retention 0.85 --strict
+        surgical_edit = clean_orig.replace("enables early deprioritization", "supports early deprioritization")
+
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            orig_docx = tdp / "orig.docx"
+            over_docx = tdp / "over.docx"
+            surg_docx = tdp / "surg.docx"
+            _make_minimal_docx(orig_docx, ["Introduction", clean_orig])
+            _make_minimal_docx(over_docx, ["Introduction", over_edited])
+            _make_minimal_docx(surg_docx, ["Introduction", surgical_edit])
+
+            r_over = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(over_docx), "--orig", str(orig_docx), "--min-retention", "0.85", "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(r_over.returncode, 0, f"Expected over-edited DOCX to fail --min-retention:\n{r_over.stdout}")
+            self.assertIn("Over-editing detected", r_over.stdout)
+
+            r_surg = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(surg_docx), "--orig", str(orig_docx), "--min-retention", "0.85", "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(r_surg.returncode, 0, f"Expected surgical edit DOCX to pass --min-retention:\n{r_surg.stdout}\n{r_surg.stderr}")
+
+    # R18 Proof Test: Domain-alien NLP 'corpora' & pedantic Intro '"modality" denotes' guard
+    def test_r18_domain_alien_corpora_and_intro_meta_definitions(self):
+        bad_corpora = [
+            "Six encoders were pre-trained on distinct auxiliary corpora via masked reconstruction.",
+            "All auxiliary pre-training corpora are publicly available.",
+            "Training schedules were scaled to corpus size on the four larger corpora.",
+            "Duplicate structures were deduplicated using corpus-specific rules.",
+            "Future work should explore metabolism-focused auxiliary corpora.",
+        ]
+        for s in bad_corpora:
+            hits = style_rules.find_domain_alien_corpora(s)
+            self.assertTrue(hits, f"Expected domain_alien_corpora failure for: {s}")
+            self.assertIn("dataset", hits[0]["advice"])
+
+        # Legitimate NLP / text / literature corpora and clean 'datasets' MUST PASS
+        good_corpora = [
+            "Six encoders were pre-trained on distinct auxiliary datasets via masked reconstruction.",
+            "Named-entity recognition models were trained on a biomedical text corpus from PubMed.",
+            "Style benchmarks were derived from a 111-paper reference corpus.",
+            "The model incorporated nine in vitro ADME properties.",
+        ]
+        for s in good_corpora:
+            self.assertEqual(style_rules.find_domain_alien_corpora(s), [], f"False positive corpora on: {s}")
+
+        bad_meta = 'Throughout this study, "modality" denotes a distinct block of pre-training targets.'
+        self.assertTrue(style_rules.find_intro_meta_definitions(bad_meta))
+
+        # Mechanical guard flags both R18 patterns
+        _, rep = mechanical_guard.guard_text(bad_corpora[0] + " " + bad_meta, apply_fixes=False)
+        rules_hit = {r["rule"] for r in rep["residual_flags"]}
+        self.assertIn("domain_alien_corpora", rules_hit)
+        self.assertIn("intro_meta_definition", rules_hit)
+
+        # CLI --strict catches BOTH in Introduction, while allowing clean datasets + no meta-definition
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            bad_docx = tdp / "r18_bad.docx"
+            _make_minimal_docx(bad_docx, ["Introduction", bad_corpora[0] + " " + bad_meta])
+            r_bad = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(bad_docx), "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(r_bad.returncode, 0)
+            self.assertIn("domain_alien_corpora", r_bad.stdout)
+            self.assertIn("intro_meta_definition", r_bad.stdout)
+
+    # Regression Test: Standalone "—" N/A table cell in unstructured DOCX must NOT trigger em_dash error
+    def test_standalone_em_dash_table_cell_does_not_false_positive(self):
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            tbl_docx = tdp / "table_na.docx"
+            _make_minimal_docx(
+                tbl_docx,
+                ["Endpoint", "F", "—", "Table 3. Fold-error metrics are undefined for oral bioavailability (F)."],
+            )
+            r_ok = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(tbl_docx), "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(r_ok.returncode, 0, f"Standalone N/A cell '—' falsely failed:\n{r_ok.stdout}")
 
 
 if __name__ == "__main__":

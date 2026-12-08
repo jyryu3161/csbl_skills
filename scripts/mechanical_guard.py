@@ -89,6 +89,20 @@ def guard_text(text: str, apply_fixes: bool = True, is_markdown: bool = True) ->
                 "count": len(tele),
                 "samples": list(dict.fromkeys(f"{h['rule']}:{h['token']}" for h in tele))[:5],
             })
+        corp = _style_rules.find_domain_alien_corpora(target_for_scan)
+        if corp:
+            residual.append({
+                "rule": "domain_alien_corpora",
+                "count": len(corp),
+                "samples": list(dict.fromkeys(h["token"] for h in corp))[:5],
+            })
+        mdef = _style_rules.find_intro_meta_definitions(target_for_scan)
+        if mdef:
+            residual.append({
+                "rule": "intro_meta_definition",
+                "count": len(mdef),
+                "samples": list(dict.fromkeys(h["token"] for h in mdef))[:5],
+            })
     return fixed, {"applied": applied, "residual_flags": residual}
 
 
