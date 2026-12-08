@@ -1,6 +1,6 @@
 # Granular ≥95-Score Adversarial Style-Alignment Loop Protocol
 
-Use this protocol when editing or aligning a manuscript against the expanded 4-professor 111-paper reference corpus (distilled in `references/*.md`, with optional local full-text exemplars via `CSBL_PAPER_CORPUS_DIR` in `.env`).
+Use this protocol when editing or aligning a manuscript against the expanded balanced **377-paper 5-professor + Tier-1 reference corpus** (158 Core-5-Prof + 219 aligned Tier-1/2 papers; 2,188 balanced exemplars across all 4 tracks × 8 sections, distilled in `references/*.md`, with optional local full-text exemplars via `CSBL_PAPER_CORPUS_DIR` in `.env` loaded with `k = 8` distinct papers/section by `exemplar_loader.py`).
 
 ## 0. Mandatory Pre-Loop Baseline Triage (`LIGHT_TOUCH` vs. `FULL_ALIGN`, R17)
 

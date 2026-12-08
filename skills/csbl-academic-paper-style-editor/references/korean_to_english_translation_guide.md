@@ -1,6 +1,6 @@
 # Korean → English Scientific Manuscript Translation Guide (Corpus-Aligned Workflow)
 
-Use this guide whenever translating Korean research drafts (국문 초고, 메모, 섹션 초안, 그림 설명, 커버레터) into **publication-grade English** aligned with the 4-professor 111-paper high-impact corpus (bundled in `references/*.md`, plus optional `$CSBL_PAPER_CORPUS_DIR`).
+Use this guide whenever translating Korean research drafts (국문 초고, 메모, 섹션 초안, 그림 설명, 커버레터) into **publication-grade English** aligned with the balanced **377-paper 5-professor + Tier-1 high-impact corpus** (bundled in `references/*.md`, plus optional `$CSBL_PAPER_CORPUS_DIR`).
 
 ---
 

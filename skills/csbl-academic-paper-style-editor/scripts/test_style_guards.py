@@ -425,6 +425,24 @@ class TestStyleGuardsRealMistakes(unittest.TestCase):
             )
             self.assertEqual(r_ok.returncode, 0, f"Standalone N/A cell '—' falsely failed:\n{r_ok.stdout}")
 
+    def test_exemplar_loader_lineage_priority_and_paper_diversity(self) -> None:
+        """Verify exemplar_loader prioritizes core_5prof lineage and enforces multi-paper diversity."""
+        with tempfile.TemporaryDirectory() as td:
+            eb = Path(td) / "exemplar_bank" / "ML_AI"
+            eb.mkdir(parents=True)
+            entries = [
+                {"doc_id": "aligned1", "year": 2026, "journal": "Nat Commun", "journal_tier": 1, "lineage": "aligned_tier1", "professors": [], "parse_source": "europepmc_jats_xml", "text": "Aligned paper paragraph A."},
+                {"doc_id": "core1", "year": 2023, "journal": "Nat Commun", "journal_tier": 1, "lineage": "core_5prof", "professors": ["SangYupLee"], "parse_source": "europepmc_jats_xml", "text": "Core paper 1 paragraph A."},
+                {"doc_id": "core1", "year": 2023, "journal": "Nat Commun", "journal_tier": 1, "lineage": "core_5prof", "professors": ["SangYupLee"], "parse_source": "europepmc_jats_xml", "text": "Core paper 1 paragraph B."},
+                {"doc_id": "core2", "year": 2024, "journal": "PNAS", "journal_tier": 1, "lineage": "core_5prof", "professors": ["HyunUkKim"], "parse_source": "europepmc_jats_xml", "text": "Core paper 2 paragraph A."},
+            ]
+            (eb / "abstract.json").write_text(json.dumps(entries), encoding="utf-8")
+            loaded = exemplar_loader.load_exemplars(Path(td) / "exemplar_bank", "ML_AI", "abstract", k=3)
+            self.assertEqual(len(loaded), 3)
+            self.assertIn("Core paper 2 paragraph A.", loaded[0])
+            self.assertIn("Core paper 1 paragraph A.", loaded[1])
+            self.assertIn("Aligned paper paragraph A.", loaded[2])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

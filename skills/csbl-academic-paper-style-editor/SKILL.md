@@ -1,10 +1,10 @@
 ---
 name: csbl-academic-paper-style-editor
-version: "2.5"
+version: "2.6"
 updated_at: "2026-12-08"
 description: >-
-  Scientific manuscript English editor and zero-translationese KO->EN translator grounded in a 111-paper high-impact
-  corpus across all 8 sections, 1-page prose cover letters, and Clean+Tracked DOCX packages. Use for 논문 영어 교정, 한영 번역, 커버레터.
+  Scientific manuscript English editor and zero-translationese KO->EN translator grounded in a balanced 377-paper
+  high-impact corpus (158 Core 5-Prof + 219 Tier-1, all 4 tracks x 8 sections), 1-page prose cover letters, and Clean+Tracked DOCX packages. Use for 논문 영어 교정, 한영 번역, 커버레터.
 ---
 
 # Academic Paper Style Editor (Empirical High-Impact Corpus Workflow)
@@ -13,8 +13,8 @@ Revise research manuscripts and cover letters in **any scientific domain** (bioi
 
 ## Reference Library (Load On Demand)
 
-- **Empirical 111-Paper Style Profile (Bundled & Portable)**: All quantitative benchmarks, discourse moves, verb lexicons, and KO→EN translation rules distilled from 111 high-impact papers (4 professors, 4 genre tracks, 8 sections) are bundled directly in `references/*.md` so every user gets full out-of-the-box quality. Optionally set `CSBL_PAPER_CORPUS_DIR` in `.env` if you have a local `exemplar_bank/<genre_track>/<section>.json` folder.
-- **Empirical Corpus Targets (v2.1)**: [references/corpus_style_profile.md](./references/corpus_style_profile.md) — quantitative benchmarks from 111 published papers across all 8 sections (including Figure Legends & Table Captions) stratified by `ML_AI`, `Metabolic_Modeling`, and `Metabolic_Engineering`.
+- **Empirical 377-Paper Balanced Style Profile (Bundled & Portable)**: All quantitative benchmarks, discourse moves, verb lexicons, and KO→EN translation rules distilled from **377 high-impact papers** (**158 Core 5-Professor lineage** [Sang Yup Lee, Hyun Uk Kim, Kyeong Rok Choi, Dongsoo Yang, Jae Yong Ryu] + **219 aligned Tier-1/2 OA papers** balanced at 90–107 papers across all 4 tracks and 56–80 diverse exemplars across all 8 sections) are bundled directly in `references/*.md` so every user gets full out-of-the-box quality. Optionally set `CSBL_PAPER_CORPUS_DIR` in `.env` for local `exemplar_bank/` (`k = 8` distinct-paper Core-first sampling via `scripts/exemplar_loader.py`; expand anytime via `scripts/expand_corpus_oa.py`).
+- **Empirical Corpus Targets (v3.0)**: [references/corpus_style_profile.md](./references/corpus_style_profile.md) — quantitative benchmarks from 377 published papers (98,235 cleaned sentences across all 8 granular sections, including 1,616 Figure Legends and 436 Table Captions) stratified by `ML_AI`, `Metabolic_Modeling`, `Metabolic_Engineering`, and `Review`.
 - **Section-by-Section Discourse Patterns**: [references/section_patterns_and_moves.md](./references/section_patterns_and_moves.md) — paragraph roles, moves, and exact sentence templates for Abstract, Introduction, Materials and Methods, Results, Discussion, Limitations, Conclusion, Key Points, Figure Legends, Table Captions, and 1-page prose Cover Letters.
 - **Verbs, Transitions & Anti-AI Lexicon**: [references/verb_and_syntax_lexicon.md](./references/verb_and_syntax_lexicon.md) — high-frequency reporting/method/interpretive verbs, preferred transitions, banned AI-default diction replacements, and 6 before→after syntactic rewrite patterns.
 - **4-Gate Editorial Checklists & Multi-Agent Protocol**: [references/revision_checklists.md](./references/revision_checklists.md) — parallel 3-subagent audit roles and pass/fail gates for IMRaD structure, reference style, factual/numerical fidelity, and DOCX/PDF QA.

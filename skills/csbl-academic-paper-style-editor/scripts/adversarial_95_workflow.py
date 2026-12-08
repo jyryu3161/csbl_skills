@@ -159,7 +159,7 @@ def strip_markup(text):
     t = re.sub(r"_\{([^}]+)\}", r"\1", t)
     return t
 
-def load_exemplars(exemplar_dir, genre_track, section, k=6):
+def load_exemplars(exemplar_dir, genre_track, section, k=8):
     return exemplar_loader.load_exemplars(exemplar_dir, genre_track, section, k=k)
 
 def check_fidelity(orig_paras, new_paras, section, abs_min, abs_max, max_exp_pct, min_retention=0.0):
@@ -469,7 +469,7 @@ mode_label = "AUDIT-ONLY 3-Axis Evaluation" if cfg["audit_only"] else f"3-Axis >
 log(f"Loaded {len(units)} units | mode={mode_label} | track={cfg['genre_track']}")
 
 phase(f"Phase 1: Parallel {mode_label} (Sentence Style x Paragraph Cohesion x Meaning Preservation)")
-exemplars_by_id = {u["id"]: load_exemplars(cfg["exemplar_dir"], cfg["genre_track"], u["section"], k=6) for u in units}
+exemplars_by_id = {u["id"]: load_exemplars(cfg["exemplar_dir"], cfg["genre_track"], u["section"], k=8) for u in units}
 aligned_units = await parallel(units, lambda u: run_unit_loop(u, exemplars_by_id[u["id"]], cfg))
 
 if not cfg["audit_only"]:
