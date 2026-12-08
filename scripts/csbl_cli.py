@@ -11,6 +11,7 @@ Commands:
   csbl research          Compile a verified domain evidence fact-sheet (facts.md) before drafting
   csbl guard             Run zero-LLM deterministic EN+KO mechanical pre-guard (verbs, redundancy, structure, --parity)
   csbl ref-check         Verify real existence & metadata fidelity of references (Crossref, PubMed, OpenAlex, DataCite, arXiv)
+  csbl image             Generate scientific illustrations using the latest OpenAI GPT Image 2.6+ (`auto`: Sunburst/Flare) or Gemini
   csbl template-check    Render & audit structural + side-by-side visual fidelity against a reference report template
   csbl run               End-to-end pipeline: (Research) -> Single/3-LLM Compare (--resume) -> Goldfish Refine -> Distill
   csbl compare           Run a skill identically across Claude, Codex, and Gemini and pick Peer-2 winner
@@ -108,6 +109,38 @@ def cmd_ref_check(args) -> int:
         cmd += ["--report-md", args.report_md]
     if args.json:
         cmd.append("--json")
+    return _run(cmd)
+
+
+def cmd_image(args) -> int:
+    cmd = [
+        sys.executable, str(SCRIPTS_DIR / "image_asset_gen.py"),
+        "--provider", args.provider,
+        "--size", args.size,
+        "--output-format", args.output_format,
+    ]
+    if args.list_models:
+        cmd.append("--list-models")
+    if args.prompt:
+        cmd += ["--prompt", args.prompt]
+    if args.out:
+        cmd += ["--out", args.out]
+    if args.model:
+        cmd += ["--model", args.model]
+    if args.tier:
+        cmd += ["--tier", args.tier]
+    if args.quality:
+        cmd += ["--quality", args.quality]
+    if args.complexity:
+        cmd += ["--complexity", args.complexity]
+    if args.raw_prompt:
+        cmd.append("--raw-prompt")
+    if args.transparent:
+        cmd.append("--transparent")
+    if args.opaque:
+        cmd.append("--opaque")
+    if args.allow_legacy:
+        cmd.append("--allow-legacy")
     return _run(cmd)
 
 
@@ -433,6 +466,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_refc.add_argument("--timeout", type=float, default=12.0)
     p_refc.add_argument("--json", action="store_true")
     p_refc.set_defaults(func=cmd_ref_check)
+
+    p_img = sub.add_parser("image", help="Generate biomedical illustrations via latest OpenAI GPT Image 2.6+ (Sunburst/Flare) or Gemini")
+    p_img.add_argument("--provider", choices=["auto", "openai", "gemini"], default="auto")
+    p_img.add_argument("--model", default=None, help="Override image model (default: OPENAI_IMAGE_MODEL=auto -> latest 2.6+)")
+    p_img.add_argument("--tier", choices=["sunburst", "flare"], default=None, help="`sunburst` (flagship detail, default) or `flare` (fast)")
+    p_img.add_argument("--quality", choices=["", "auto", "low", "medium", "high"], default="")
+    p_img.add_argument("--complexity", choices=["", "low", "medium", "high"], default="")
+    p_img.add_argument("--output-format", choices=["png", "svg", "webp", "jpeg", "gif"], default="png")
+    p_img.add_argument("--prompt", default="")
+    p_img.add_argument("--raw-prompt", action="store_true")
+    p_img.add_argument("--out", default="")
+    p_img.add_argument("--size", default="1024x1024")
+    p_img.add_argument("--transparent", action="store_true")
+    p_img.add_argument("--opaque", action="store_true")
+    p_img.add_argument("--allow-legacy", action="store_true")
+    p_img.add_argument("--list-models", action="store_true", help="Print resolved latest OpenAI GPT Image models")
+    p_img.set_defaults(func=cmd_image)
 
     p_tpl = sub.add_parser("template-check", help="Render & audit structural + side-by-side visual fidelity against a reference template")
     p_tpl.add_argument("--template", required=True, help="Reference template file (.hwpx/.docx/.pptx/.html/.pdf)")

@@ -60,10 +60,14 @@ npm install -g kordoc
 
 `bash install.sh` automatically copies `.env.example` → `.env` (git-ignored). Open `.env` to add your **`OPENAI_API_KEY`** if you want AI-generated biomedical illustrations, or to override model/effort defaults:
 ```dotenv
-# Required ONLY for hybrid 3D biomedical PNG illustrations (`scripts/image_asset_gen.py`, gpt-image-1)
+# Required ONLY for hybrid 3D biomedical PNG illustrations (`scripts/image_asset_gen.py` / `csbl image`)
+# `OPENAI_IMAGE_MODEL=auto` always resolves the latest GPT Image 2.6+ model via `/v1/models`:
+#   - `sunburst` -> `gpt-image-2.6-sunburst` (default: high detail, scientific fidelity, edit consistency)
+#   - `flare`    -> `gpt-image-2.6-flare` (fast prototyping & bulk generation)
 # (Pure vector SVG schematics, matplotlib plots, HWPX/PPTX, HTML, and paper editing work without API keys!)
 OPENAI_API_KEY=sk-proj-...
-OPENAI_IMAGE_MODEL=gpt-image-1
+OPENAI_IMAGE_MODEL=auto
+OPENAI_IMAGE_TIER=sunburst
 
 # Empirically optimal 5-domain defaults (60-cell / 180-judgment benchmark: `medium` peaks all 3 models!)
 CSBL_CLAUDE_MODEL=sonnet                  # Avoids Opus false-positive [bio] blocks on toxicology/ADME
@@ -81,9 +85,10 @@ CSBL_DEFAULT_TARGET_SCORE=95.0            # Peer-2 blind score pass gate
 
 Test OpenAI image generation once your `OPENAI_API_KEY` is saved in `.env`:
 ```bash
-python3 scripts/image_asset_gen.py \
+csbl image --list-models
+csbl image \
   --prompt "Clean scientific flat-3D human hepatocyte spheroid cross-section, transparent background, no text" \
-  --out /tmp/test_organoid.png --provider openai --transparent
+  --out /tmp/test_organoid.png --tier sunburst --transparent
 ```
 
 ---

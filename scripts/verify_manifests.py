@@ -25,6 +25,10 @@ MANIFEST_PATHS = [
     REPO / "plugin.json",
 ]
 SECRET_RE = re.compile(r"(sk-[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{30,}|ghp_[A-Za-z0-9]{20,}|010-[0-9]{4}-[0-9]{4})")
+LEGACY_OPENAI_IMAGE_RE = re.compile(
+    r"""(?:OPENAI_IMAGE_MODEL\s*=\s*|["'])(?:gpt-image-1(?:\.\d+)?(?:-mini)?|chatgpt-image-latest|dall-e-[23])(?:["']|\b)""",
+    re.I,
+)
 
 
 def main() -> int:
@@ -114,6 +118,16 @@ def main() -> int:
         txt = p.read_text(encoding="utf-8", errors="ignore")
         if SECRET_RE.search(txt):
             errors.append(f"Potential secret/phone detected in {p.relative_to(REPO)}")
+        if (
+            p.name not in ("CHANGELOG.md", "image_asset_gen.py", "test_correct_engine.py", "RULE_ENFORCEMENT_TABLE.md")
+            and p.suffix.lower() in {".py", ".example", ".md"}
+            and p.name != ".env"
+            and LEGACY_OPENAI_IMAGE_RE.search(txt)
+        ):
+            errors.append(
+                f"Deprecated OpenAI image model ID in {p.relative_to(REPO)} -> "
+                "Fix: set `OPENAI_IMAGE_MODEL=auto` (`gpt-image-2.6-sunburst` / `gpt-image-2.6-flare`) via `scripts/image_asset_gen.py` (`csbl image`)."
+            )
 
     # 4. Run bundled behavioral guard tests (EN manuscript + KO report + reference existence + pstack /correct)
     proof_tests = [

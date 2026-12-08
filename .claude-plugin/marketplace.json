@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Official commercial-grade plugin marketplace for CSBL research, academic writing, proposal figures, teaching, PI workflows, and 3-LLM Arena orchestration.",
-    "version": "2.8.0"
+    "version": "2.8.1"
   },
   "plugins": [
     {
       "name": "csbl-skills",
       "source": "./",
       "description": "32 cross-LLM (Claude · Codex · Gemini) csbl-* skills + 6 slash commands + `csbl` CLI with Frontier Grilling, Stateless Goldfish Triage, `pstack /correct` structural mistake elimination (`csbl correct`), EN+KO deterministic guards, live reference existence verification (`csbl ref-check`), Exact-Fit v3.2 0-px diagrams, rendered template-fidelity verification, JSONL resume/fork, cross-project `csbl sync`, and continuous repo evolution.",
-      "version": "2.8.0"
+      "version": "2.8.1"
     }
   ]
 }

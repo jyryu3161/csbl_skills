@@ -2,6 +2,13 @@
 
 All notable releases and skill evolutions of the CSBL Cross-LLM Skill Suite are recorded here.
 
+## [2.8.1] — 2026-12-08 — Always-Latest OpenAI GPT Image 2.6+ Auto-Discovery (`Sunburst` / `Flare`) & `R14` Guard
+- **Always-Latest OpenAI Image Model Auto-Discovery (`scripts/image_asset_gen.py`, `csbl image`, `.env.example`)**:
+  - Replaced legacy `gpt-image-1` default with **`OPENAI_IMAGE_MODEL=auto`** + **`OPENAI_IMAGE_TIER=sunburst`** (`sunburst` flagship detail/consistency vs `flare` fast iteration).
+  - Dynamically queries OpenAI `GET /v1/models` to pick the highest `gpt-image-2+` version for the requested tier (currently **`gpt-image-2.6-sunburst`** / **`gpt-image-2.6-flare`**, automatically upgrading when `2.7` / `3.0` ships), with curated `2.6` fallback and automatic upgrade + warning if a user's `.env` still specifies retired `gpt-image-1*` or `dall-e-*`.
+  - Added GPT Image 2.6 controls (`--tier sunburst|flare`, `--quality`, `--complexity`, `--output-format png|svg|webp|jpeg|gif`, `--transparent`, `--list-models`) and exposed `csbl image` in `scripts/csbl_cli.py`.
+- **`pstack /correct` Rule `R14` Enforcement (`scripts/verify_manifests.py`, `scripts/test_correct_engine.py`, `docs/RULE_ENFORCEMENT_TABLE.md`)**: Added CI lint blocking legacy OpenAI image model IDs in active configs/code/docs + proof tests verifying dynamic `3.0 > 2.6` auto-discovery and legacy auto-upgrade.
+
 ## [2.8.0] — 2026-12-07 — `pstack /correct` Structural Mistake-Elimination Engine (`csbl-correct` & `csbl correct`)
 - **Native `pstack /correct` Engine (`scripts/correct_engine.py`, `csbl correct`, `skills/csbl-correct/SKILL.md`, `commands/csbl-correct.md` — 31 skills + 6 slash commands)**: Adopts Lauren Tan's `pstack /correct` structural enforcement methodology natively across Claude Code, OpenAI Codex, and Antigravity (Gemini):
   - **5-Tier Enforcement Ladder**: Forces recurring agent mistakes (`>= 2` occurrences) up the hierarchy from passive docs to **Tier 1 (Architecture/SSOT) → Tier 2 (Schema/Contract) → Tier 3 (Lint/Guard whose error names the exact fix) → Tier 4 (Behavioral Proof Test) → Tier 5 (Docs, last resort)**.

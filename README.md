@@ -3,7 +3,7 @@
 > **Commercial-Grade Cross-LLM Research, Manuscript, Grant Proposal, Teaching & PI Operating Suite**  
 > Identical, publication-grade output quality across **Antigravity (Gemini)**, **Claude Code**, and **OpenAI Codex**.
 
-![Version](https://img.shields.io/badge/version-2.8.0-1B365D)
+![Version](https://img.shields.io/badge/version-2.8.1-1B365D)
 ![Skills](https://img.shields.io/badge/skills-32%20csbl--*-0072B2)
 ![Compatibility](https://img.shields.io/badge/plugins-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-009E73)
 ![Benchmarks](https://img.shields.io/badge/blind%20judgments-368%20verified-D97706)
@@ -109,9 +109,12 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
    ```
 2. `.env`에 OpenAI 키 및 모델·Effort 기본값을 설정:
    ```dotenv
-   # [이미지 생성 필수] 3D 바이오 일러스트 PNG 생성 (`scripts/image_asset_gen.py`, gpt-image-1)
+   # [이미지 생성 필수] 3D 바이오 일러스트 PNG/SVG 생성 (`csbl image` / `scripts/image_asset_gen.py`)
+   # `auto` 설정 시 OpenAI `/v1/models`에서 항상 최신 GPT Image 2.6+ 모델을 자동 탐색합니다
+   # (현재 최신: `gpt-image-2.6-sunburst`[고정밀 기본] / `gpt-image-2.6-flare`[고속 초안], 구형 1.x 자동 업그레이드)
    OPENAI_API_KEY=sk-proj-여기에_본인_키_입력
-   OPENAI_IMAGE_MODEL=gpt-image-1
+   OPENAI_IMAGE_MODEL=auto
+   OPENAI_IMAGE_TIER=sunburst                # `sunburst`(고정밀·일관성 기본) 또는 `flare`(고속 초안)
 
    # [선택] Gemini 이미지 생성 / 직접 API 호출 시에만 입력 (일반 CLI 사용 시 비워둬도 됨)
    ANTHROPIC_API_KEY=
@@ -131,11 +134,12 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
    # [선택] 타 프로젝트 세션에서 `csbl sync --push` 시 공개 저장소 유출을 차단할 비공개 키워드(쉼표 구분)
    CSBL_PRIVATE_BLOCKLIST=
    ```
-3. OpenAI 이미지 생성 연동 테스트:
+3. OpenAI 이미지 생성 연동 및 최신 모델 자동 탐색 테스트:
    ```bash
-   python3 scripts/image_asset_gen.py \
+   csbl image --list-models
+   csbl image \
      --prompt "Clean scientific flat-3D human hepatocyte spheroid cross-section, transparent background, no text" \
-     --out /tmp/test_organoid.png --provider openai --transparent
+     --out /tmp/test_organoid.png --tier sunburst --transparent
    ```
 
 ---
@@ -255,18 +259,19 @@ csbl distill --run-dir ./work/project_deck_arena/codex --skill csbl-project-deck
 csbl evolve --skill csbl-project-deck --from-template ./work/distilled --name mfds_gold_v1 --apply --push
 ```
 
-### Complete `csbl` CLI Reference (18 Commands)
+### Complete `csbl` CLI Reference (19 Commands)
 | Command | Purpose |
 |---|---|
 | `csbl setup [--pip] [--yes] [--dry-run]` | Fresh-machine onboarding (`.env`, 32 skill + 6 command symlinks across 3 tools, `csbl` CLI, `doctor`) |
 | `csbl doctor` | Verifies Python packages, LibreOffice, Poppler, Chrome, `kordoc`, Korean fonts, CLIs, `.env` |
-| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 31 `SKILL.md` frontmatters, 58 Python scripts, 4 proof test suites (EN+KO+Ref+Correct), `RULE_ENFORCEMENT_TABLE.md`, and context budget |
+| `csbl verify [--strict]` | Validates all 6 plugin manifests, version sync, 32 `SKILL.md` frontmatters, 62 Python scripts, 5 proof test suites (EN+KO+Ref+Correct+Deck), `RULE_ENFORCEMENT_TABLE.md`, and context budget |
 | `csbl sync [--relink] [--lesson "..." --fix "..."] [--push] [--pull]` | Cross-project skill sync from any directory: symlink/drift audit, PII/secret/blocklist leak guard, lesson patcher, `pull --rebase` & push |
 | `csbl correct audit\|mine\|record\|scaffold` | **`pstack /correct` engine**: mines git history & `LEARNED_RULES.md` for recurring mistakes, scaffolds lint + failing-then-passing proof tests, registers rules in `docs/RULE_ENFORCEMENT_TABLE.md`, and blocks repeated Tier-5 docs-only rules or expired exceptions |
-| `csbl list` | Displays all 30 `csbl-*` skills with version, `[auto]`/`[manual]` mode, and summary |
+| `csbl list` | Displays all 32 `csbl-*` skills with version, `[auto]`/`[manual]` mode, and summary |
 | `csbl research --topic "..." --out facts.md` | Compiles a citation-anchored domain & regulatory fact-sheet (`facts.md`) before drafting |
 | `csbl guard <file_or_dir> [--apply] [--parity <en.md>] [--json]` | Zero-LLM `<4 ms` EN+KO mechanical pre-guard (`µ→μ`, em-dash, Korean contractions `됐다→되었다`/`했다→하였다`, anti-AI-slop v2.1 lint, structural refs & KO↔EN parity) |
 | `csbl ref-check <file_or_dir> [--bib refs.bib] [--check-urls] [--strict] [--report-md ref_audit.md]` | Verifies real existence, author/year/title fidelity (anti-DOI-hijacking), and retraction status of every cited reference across `.md`/`.bib`/`.tex`/`.html`/`.docx`/`.hwpx`/`.pptx` via live Crossref · PubMed · OpenAlex · DataCite · arXiv (exit `2` if offline) |
+| `csbl image --prompt "..." --out <file> [--tier sunburst\|flare] [--list-models]` | Generates scientific PNG/SVG/GIF illustrations via OpenAI API always using the latest GPT Image 2.6+ model (`OPENAI_IMAGE_MODEL=auto` -> `/v1/models` discovery; currently `gpt-image-2.6-sunburst` flagship / `gpt-image-2.6-flare` fast; auto-upgrades deprecated `1.x`) |
 | `csbl template-check --template <ref> --output <gen> [--render-dir ./_template_qa]` | Renders BOTH reference template & generated report (`.hwpx`/`.docx`/`.pptx`/`.html`/`.pdf`) to PNG, builds side-by-side comparison sheets (`LEFT: Template \| RIGHT: Output`), and verifies page/margin/font/table/placeholder fidelity |
 | `csbl run --skill ... --mode single\|compare --rounds 1..3 --target 95 [--resume] [--distill]` | Flagship end-to-end orchestrator (Research → Single/3-LLM Arena → Guard → Goldfish Refine → Distill) |
 | `csbl compare --skill ... --kind ... [--effort low\|medium\|high\|xhigh] [--resume]` | Runs any skill identically across Claude · Codex · Gemini with `events.jsonl` resume & blind Peer-2 scoring |

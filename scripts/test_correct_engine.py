@@ -132,6 +132,41 @@ class TestCorrectEngine(unittest.TestCase):
         self.assertIn("scripts/ko_report_guard.py", scf)
         self.assertIn("Must FAIL on real past mistake", scf)
 
+    def test_r14_openai_image_auto_latest_and_legacy_guard(self) -> None:
+        """Proof test for R14: auto-discovers latest gpt-image-2+ model and upgrades/blocks legacy 1.x IDs."""
+        import image_asset_gen as iag  # noqa: E402
+        import verify_manifests as vm  # noqa: E402
+
+        # 1. Dynamic /v1/models discovery always picks highest future version (e.g., 3.0 > 2.6 > 1.5)
+        fake_models = lambda _k: [
+            "gpt-image-1", "gpt-image-1.5", "gpt-image-2.5-sunburst",
+            "gpt-image-2.6-sunburst", "gpt-image-2.6-flare",
+            "gpt-image-3.0-sunburst", "gpt-image-3.0-flare", "gpt-image-3.0-sunburst-2027-01-15",
+        ]
+        res_sun = iag.resolve_openai_image_model(requested_model="auto", tier="sunburst", api_key="k", fetch_models_fn=fake_models)
+        self.assertEqual(res_sun["model"], "gpt-image-3.0-sunburst")
+        self.assertEqual(res_sun["source"], "live_models_api")
+
+        res_flr = iag.resolve_openai_image_model(requested_model="auto", tier="flare", api_key="k", fetch_models_fn=fake_models)
+        self.assertEqual(res_flr["model"], "gpt-image-3.0-flare")
+
+        # 2. Curated fallback (offline / no key) uses current latest 2.6 Sunburst / Flare
+        fb_sun = iag.resolve_openai_image_model(requested_model="auto", tier="sunburst", api_key="")
+        fb_flr = iag.resolve_openai_image_model(requested_model="auto", tier="flare", api_key="")
+        self.assertEqual(fb_sun["model"], "gpt-image-2.6-sunburst")
+        self.assertEqual(fb_flr["model"], "gpt-image-2.6-flare")
+
+        # 3. Deprecated legacy IDs auto-upgrade cleanly
+        upg = iag.resolve_openai_image_model(requested_model="gpt-image-1", tier="sunburst", api_key="")
+        self.assertEqual(upg["model"], "gpt-image-2.6-sunburst")
+        self.assertEqual(upg["upgraded_from"], "gpt-image-1")
+
+        # 4. CI lint regex FAILS on legacy assignment & PASSES on auto / 2.6
+        self.assertIsNotNone(vm.LEGACY_OPENAI_IMAGE_RE.search("OPENAI_IMAGE_MODEL=gpt-image-1\n"))
+        self.assertIsNotNone(vm.LEGACY_OPENAI_IMAGE_RE.search('model = "gpt-image-1.5"'))
+        self.assertIsNone(vm.LEGACY_OPENAI_IMAGE_RE.search("OPENAI_IMAGE_MODEL=auto\nOPENAI_IMAGE_TIER=sunburst\n"))
+        self.assertIsNone(vm.LEGACY_OPENAI_IMAGE_RE.search('model = "gpt-image-2.6-sunburst"'))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
