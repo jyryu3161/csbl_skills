@@ -1,4 +1,4 @@
-# Learned Rules & Enforcer Table (`csbl-academic-paper-style-editor`)
+# Learned Rules & Enforcer Table (`csbl-style-editor` — CSBL style 교정)
 
 Maintained under the `pstack /correct` discipline: **Architecture → Types/Lint (naming the fix) → Behavioral Proof Test → Docs last**. Every rule below is paired with the automated enforcer that makes the mistake fail deterministically.
 

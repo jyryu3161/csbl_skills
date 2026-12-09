@@ -90,6 +90,25 @@ for skill_dir in "$SKILLS_DIR"/csbl-*; do
   done
 done
 
+# Prune broken repo-owned csbl-* symlinks left behind after skill renames
+if [ "$REMOVE" -eq 0 ]; then
+  for tdir in "${TARGETS[@]}"; do
+    [ -d "$tdir" ] || continue
+    for existing in "$tdir"/csbl-*; do
+      [ -L "$existing" ] || continue
+      if [ ! -e "$existing" ]; then
+        link_target="$(readlink "$existing" || true)"
+        case "$link_target" in
+          "$SKILLS_DIR"/*|*/csbl_skills/skills/*)
+            echo "  PRUNE  $existing (broken link -> $link_target)"
+            [ "$DRY_RUN" -eq 0 ] && rm -f "$existing"
+            ;;
+        esac
+      fi
+    done
+  done
+fi
+
 if [ "$INSTALL_CLI" -eq 1 ] && [ -f "$REPO/bin/csbl" ]; then
   cli_dest="$HOME/.local/bin/csbl"
   if [ "$REMOVE" -eq 1 ]; then

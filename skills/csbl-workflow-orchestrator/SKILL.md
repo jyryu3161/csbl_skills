@@ -31,7 +31,7 @@ Antigravity(Gemini), Claude Code, OpenAI Codex **어느 도구에서 시작하�
 
 | 요청 유형 | 연결 스킬 | `--kind` |
 |---|---|---|
-| 논문 영문 교정 · 한영 번역 · 커버레터 | `csbl-academic-paper-style-editor` | `manuscript` |
+| CSBL style 교정 (논문 영문 교정 · 한영 번역 · 커버레터) | `csbl-style-editor` | `manuscript` |
 | 교과목 개발 계획서·결과보고서 (서식1·2 HWPX+도식) | `csbl-gov-proposal-kit` + `csbl-course-syllabus-quiz` (`R13` 사전 설문 필수) | `report_bundle` |
 | 국가사업 계획서 그림+A4 HWPX+BK21 PPTX | `csbl-gov-proposal-kit` | `proposal_figure` / `report_bundle` |
 | 연구제안서 16:9 도식(SVG+PNG) | `csbl-proposal-figures` | `proposal_figure` |

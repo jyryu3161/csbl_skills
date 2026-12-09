@@ -39,7 +39,7 @@ def build_prompt(mode: str, track: str, src_path: Path, out_dir: Path, light_tou
             f"LIGHT-TOUCH Surgical English Copyedit (R17: preserve >={int((min_retention or 0.85) * 100)}% of original author wording; "
             "fix ONLY genuine defects, word-limit overages, inanimate 's, domain-alien 'corpora', and awkward meta-definitions)"
             if light_touch
-            else "High-Impact Journal English Style Revision (Stage 1-5: 111-paper empirical corpus cadence, "
+            else "CSBL style 교정 — High-Impact Journal English Style Revision (Stage 1-5: 377-paper empirical corpus cadence, "
             "zero em-dashes, zero AI diction, strict IMRaD boundaries, parenthetical Fig./Table callouts)"
         )
     )
@@ -52,7 +52,7 @@ def build_prompt(mode: str, track: str, src_path: Path, out_dir: Path, light_tou
         if light_touch
         else ""
     )
-    return f"""You are executing the CSBL Academic Paper Style Editor (`csbl-academic-paper-style-editor`) identically across Claude, Codex, and Gemini.
+    return f"""You are executing CSBL style 교정 (`csbl-style-editor`, Track Changes author `CSBL Style Editor`) identically across Claude, Codex, and Gemini.
 
 First read these bundled references inside `{SKILL_DIR}`:
 - `{SKILL_DIR}/SKILL.md`

@@ -247,12 +247,13 @@ def extract_data_numbers(text: str) -> set[str]:
 
 # ---------------------------------------------------------------------------
 # 6. Canonical Track Changes Author Identity (R15)
-#    All English manuscript revisions produced by csbl-academic-paper-style-editor
+#    All English manuscript revisions produced by csbl-style-editor (CSBL style 교정)
 #    MUST attribute Word Track Changes to CANONICAL_TRACKED_AUTHOR.
 # ---------------------------------------------------------------------------
-CANONICAL_TRACKED_AUTHOR = "Academic Paper Style Editor"
+CANONICAL_TRACKED_AUTHOR = "CSBL Style Editor"
 
 DISALLOWED_AD_HOC_EDITOR_AUTHORS = frozenset({
+    "academic paper style editor",
     "csbl editorial review",
     "style editor",
     "3-axis style editor",
@@ -280,7 +281,7 @@ def validate_tracked_authors(authors: set[str] | list[str]) -> list[str]:
     if CANONICAL_TRACKED_AUTHOR not in cleaned:
         issues.append(
             f'Tracked DOCX is missing canonical revision author w:author="{CANONICAL_TRACKED_AUTHOR}" '
-            f"(found: {cleaned or ['<none>']}). Always run csbl-academic-paper-style-editor and emit "
+            f"(found: {cleaned or ['<none>']}). Always run csbl-style-editor (CSBL style 교정) and emit "
             f'Track Changes with w:author="{CANONICAL_TRACKED_AUTHOR}".'
         )
     return issues

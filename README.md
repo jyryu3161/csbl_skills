@@ -162,7 +162,7 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
 ### 2. 논문 집필 · 한영 번역 · 문헌 동향 · 피어리뷰 (5)
 | 스킬명 | 모드 | 핵심 역할 (Role) | 자연어 사용 예시 (When to Use) | 주요 산출물 |
 |---|---|---|---|---|
-| [`csbl-academic-paper-style-editor`](skills/csbl-academic-paper-style-editor/SKILL.md) | `auto` | **377편 균형 고영향 저널 코퍼스**(Core 5교수 158편 + Tier-1 219편, 4트랙 × 8섹션 **2,188개 균형 예시** · `expand_corpus_oa.py` + `exemplar_loader.py` 계보우선/다논문 샘플링) 기반 논문 영어 교정(**`--triage` 경량/전면 자동 판정 + `--min-retention 0.85` + `R15`–`R18` 가드**), 무번역투 KO→EN 번역, 1페이지 커버레터, Clean+Tracked DOCX | *"이 국문 초고 Nature 스타일로 영문 번역·교정해줘"*, *"이미 깔끔한 영문 원고 최소 침습 교정(Track Changes) + 커버레터 1페이지 작성해줘"* | `revised_manuscript.md`, `*_clean.docx`, `*_tracked.docx`, `editorial_notes.md` |
+| [`csbl-style-editor`](skills/csbl-style-editor/SKILL.md) | `auto` | **CSBL style 교정** — **377편 균형 고영향 저널 코퍼스**(4트랙 × 8섹션 **2,188개 균형 예시** · `expand_corpus_oa.py` + `exemplar_loader.py` 계보우선/다논문 샘플링) 기반 논문 영어 교정(**`--triage` 경량/전면 자동 판정 + `--min-retention 0.85` + `R15`–`R18` 가드, Track Changes `CSBL Style Editor`**), 무번역투 KO→EN 번역, 1페이지 커버레터, Clean+Tracked DOCX | *"이 국문 초고 CSBL style 교정으로 영문 번역해줘"*, *"이 영문 원고 CSBL style 교정(Track Changes) + 커버레터 1페이지 작성해줘"* | `revised_manuscript.md`, `*_clean.docx`, `*_tracked.docx`, `editorial_notes.md` |
 | [`csbl-literature-radar`](skills/csbl-literature-radar/SKILL.md) | `auto` | PubMed·bioRxiv·PDF 최신 논문을 CSBL 관점으로 브리핑(우선순위 매트릭스, 저널클럽 심층 카드, 연구실 적용 아이디어 3건, 검증된 BibTeX) | *"이번 주 AI-ADMET·GEM 최신 논문 4편 저널클럽 브리핑이랑 연구실 적용 아이디어 만들어줘"* | `literature_radar.md`, `references.bib` |
 | [`csbl-peer-review-referee`](skills/csbl-peer-review-referee/SKILL.md) | `auto` | 국제학술지 심사위원(Referee) 관점 정밀 심사(판정·누수/재현성 감사표·Major/Minor 코멘트·편집장 비공개 의견) | *"이 투고 원고 Briefings in Bioinformatics 기준으로 심사평 써줘"* | `referee_report.md` |
 | [`csbl-rebuttal-letter`](skills/csbl-rebuttal-letter/SKILL.md) | `auto` | 저널 피어리뷰 코멘트에 대한 Point-by-Point 리버틀 레터(수정 위치·전후 인용 100% 추적) | *"리뷰어 1, 2 코멘트 답변서(rebuttal) 작성해줘"* | `response_to_reviewers.md` |
@@ -351,7 +351,7 @@ Controlled benchmark across **5 flagship scientific workflows** (`E1` Referee Re
 ### Suite B — v2.2 Manuscript KO→EN & PI Workflow Skills (9 Runs, 27 Blind Judgments, Round 1)
 | Skill Tested (Round 1) | Codex (Auto / Peer-2 / Δ) | Claude `sonnet` (Auto / Peer-2 / Δ) | Gemini `agy` (Auto / Peer-2 / Δ) | Winner |
 |---|---:|---:|---:|---|
-| **`csbl-academic-paper-style-editor`** *(KO→EN)* | `40.0` / **91.75** / `-3.25` | `40.0` / **91.25** / `+2.75` | `40.0` / **90.25** / `+8.25` | **Codex** *(1.5-pt spread)* |
+| **`csbl-style-editor`** *(KO→EN; formerly `csbl-academic-paper-style-editor`)* | `40.0` / **91.75** / `-3.25` | `40.0` / **91.25** / `+2.75` | `40.0` / **90.25** / `+8.25` | **Codex** *(1.5-pt spread)* |
 | **`csbl-grant-rfp-analyzer`** *(2027 AI NAMs RFP)* | `40.0` / **94.25** / `-2.75` | `40.0` / **89.75** / `+2.75` | `40.0` / **86.25** / `+8.75` | **Codex** |
 | **`csbl-peer-review-referee`** *(8-Trap Paper)* | `38.0` / **93.75** / `-3.25` | `40.0` / **90.00** / `+6.50` | `40.0` / **89.00** / `+5.00` | **Codex** |
 

@@ -1,13 +1,16 @@
 ---
-name: csbl-academic-paper-style-editor
-version: "2.6"
-updated_at: "2026-12-08"
+name: csbl-style-editor
+version: "3.0"
+updated_at: "2026-12-09"
 description: >-
-  Scientific manuscript English editor and zero-translationese KO->EN translator grounded in a balanced 377-paper
-  high-impact corpus (158 Core 5-Prof + 219 Tier-1, all 4 tracks x 8 sections), 1-page prose cover letters, and Clean+Tracked DOCX packages. Use for 논문 영어 교정, 한영 번역, 커버레터.
+  CSBL style 교정: scientific manuscript English editor, zero-translationese KO->EN translator,
+  1-page prose cover letters, and Clean+Tracked DOCX packages grounded in a balanced 377-paper
+  high-impact corpus (4 tracks x 8 sections). Use for CSBL style 교정, CSBL 스타일 교정, 논문 영어 교정, 한영 번역, 커버레터.
 ---
 
-# Academic Paper Style Editor (Empirical High-Impact Corpus Workflow)
+# CSBL style 교정 (`csbl-style-editor` — Empirical High-Impact Corpus Workflow)
+
+Canonical name: **CSBL style 교정** (`csbl-style-editor`; replaces legacy `csbl-academic-paper-style-editor`). Invoke across Claude Code, OpenAI Codex, and Antigravity (Gemini) via natural language (`"CSBL style 교정"`, `"CSBL 스타일 교정"`, `"CSBL style"`) or directly as `/csbl-style-editor` / `$csbl-style-editor`.
 
 Revise research manuscripts and cover letters in **any scientific domain** (bioinformatics, AI/ML, drug discovery, biology, chemistry, materials, clinical science, engineering) to match the crisp, direct, human prose of top-tier scientific journals—enforced through empirical reference-corpus patterns, 4-gate checklists, parallel subagent audits, and automated stylometric verification.
 
@@ -32,7 +35,7 @@ Revise research manuscripts and cover letters in **any scientific domain** (bioi
 5. **Zero Inanimate Possessives (`'s`), Zero Telegraphic Compression, Zero Domain-Alien `corpora` & Zero Pedantic Intro Meta-Definitions (`R18`)**: Never use inanimate `'s`/`’s` (`compound's`, `model's`, `endpoint's`, `subset's` → write `the X of Y`; reserve `'s` strictly for named eponyms such as `Student's t-test` and `manufacturer's`). Under strict journal word limits, compress by cutting genuinely redundant clauses—never by writing `~15%`, prose `>3,000`, `(0.37 rat; 0.39 mouse)`, `[ACR]` inside parens, dropped articles before singular `from-scratch ...`, or casual `, so ` splices. In biomedical/cheminformatics/ML manuscripts, replace NLP-borrowed `auxiliary corpora / corpus` with `auxiliary datasets / dataset` (or `data sources`), and never place pedantic meta-definitions (`Throughout this study, "modality" denotes ...`) in the Introduction—fold the distinction seamlessly into the pipeline sentence or move formal definitions to Materials and Methods. Enforced deterministically by `scripts/style_rules.py` and `audit_manuscript_style.py --strict`.
 6. **1-Page Bullet-Free Cover Letters**: Always write cover letters as **4 cohesive prose paragraphs** (~300–350 body words, zero `1. 2. 3.` numbered/bulleted lists) fitting cleanly on **1 single page** with verified journal editor salutation (`Editor-in-Chief` vs `Editors-in-Chief`) and all mandatory disclosures.
 7. **Baseline Triage & Minimal-Edit Author-Voice Preservation (`R17`)**: Before launching a heavy rewrite on an already-written English manuscript, ALWAYS run `audit_manuscript_style.py <draft> --triage`. If the draft is already clean publication-grade English (`LIGHT_TOUCH` recommended: `<=4.0` defects/1k words and `0` essayistic clichés), apply **surgical light-touch copyediting** (`--light-touch` / `--min-retention 0.85`), fixing ONLY actual defects, word-limit overages, and journal-guideline items while keeping clean author sentences verbatim (`>=85–95%` word retention). Reserve full multi-round adversarial paraphrasing (`FULL_ALIGN`) for rough ESL drafts, KO→EN translations, or drafts with heavy AI/essayistic drift.
-8. **Never Modify Source Originals, Canonical Track Changes Author (`R15`) & Zero Post-Loop Manual Prose Edits**: Always read source manuscripts and journal templates read-only into a fresh dated submission folder. When running the full `adversarial_95_workflow.py` loop (mining full-body Review JATS XMLs via `exemplar_loader.py` for Review tracks and actively eliminating essayistic clichés per `R16`), emit final DOCX prose directly from converged ≥95 output and verify via `--require-converged <workflow_output.json> --strict`; when running `LIGHT_TOUCH` surgical copyediting, verify via `--orig <original.docx> --min-retention 0.85 --strict`. Always attribute Track Changes revisions strictly to `w:author="Academic Paper Style Editor"` (`style_rules.CANONICAL_TRACKED_AUTHOR`).
+8. **Never Modify Source Originals, Canonical Track Changes Author (`R15`) & Zero Post-Loop Manual Prose Edits**: Always read source manuscripts and journal templates read-only into a fresh dated submission folder. When running the full `adversarial_95_workflow.py` loop (mining full-body Review JATS XMLs via `exemplar_loader.py` for Review tracks and actively eliminating essayistic clichés per `R16`), emit final DOCX prose directly from converged ≥95 output and verify via `--require-converged <workflow_output.json> --strict`; when running `LIGHT_TOUCH` surgical copyediting, verify via `--orig <original.docx> --min-retention 0.85 --strict`. Always attribute Track Changes revisions strictly to `w:author="CSBL Style Editor"` (`style_rules.CANONICAL_TRACKED_AUTHOR`).
 
 ---
 
@@ -92,9 +95,9 @@ This workflow runs **identically across Claude Code, OpenAI Codex, and Antigravi
 ## Cross-Tool Usage (Claude Code · OpenAI Codex · Antigravity/Gemini)
 | Tool | Invocation | Recommended Model (`.env`) | Notes |
 |---|---|---|---|
-| **Claude Code** | `/csbl-academic-paper-style-editor` or natural request | `CSBL_CLAUDE_MODEL=sonnet` | Uses bundled references + `audit_manuscript_style.py`; zero platform lock-in |
-| **OpenAI Codex** | `$csbl-academic-paper-style-editor` or natural request | default Codex CLI model | Uses identical references, glossary lock, and `audit_manuscript_style.py --strict` |
-| **Antigravity (Gemini)** | `/csbl-academic-paper-style-editor` or natural request | `CSBL_GEMINI_GEN_MODEL=gemini-4-neon-high` | Supports both `run_3llm_manuscript_loop.py` and native `run_workflow` |
+| **Claude Code** | `/csbl-style-editor` or `"CSBL style 교정"` | `CSBL_CLAUDE_MODEL=sonnet` | Uses bundled references + `audit_manuscript_style.py`; zero platform lock-in |
+| **OpenAI Codex** | `$csbl-style-editor` or `"CSBL style 교정"` | default Codex CLI model | Uses identical references, glossary lock, and `audit_manuscript_style.py --strict` |
+| **Antigravity (Gemini)** | `/csbl-style-editor` or `"CSBL style 교정"` | `CSBL_GEMINI_GEN_MODEL=gemini-4-neon-high` | Supports both `run_3llm_manuscript_loop.py` and native `run_workflow` |
 
 ### Stage 4: Build Synchronized Clean & Track Changes Outputs (When Delivering DOCX)
 - Preserve target journal typography, margins, heading styles, landscape/portrait table orientation, reference hyperlink formatting, and TIFF figure specs from any provided template package.
@@ -131,4 +134,4 @@ Report concisely to the user:
 1. **도메인 지식·최신 자료 조사**: 제공 원자료만 쓸지, 최신 문헌·규제(FDA/OECD/식약처·법안 계류 현황)·경쟁 기술을 사전 조사해 출처 기반 `facts.md`를 먼저 확정할지 확인한다.
 2. **실행 엔진 선택**: 현재 툴 단독 실행(`single`) vs Claude·Codex·Gemini 3-LLM 동시 비교 후 Peer-2 우승안 선택(`csbl run --mode compare`).
 3. **반복 라운드 & 목표 점수**: 1회 초안 vs 2–3라운드 자동 체크리스트 고도화(`csbl refine --max-rounds 3 --target 95.0`, `Auto High = 0`).
-4. **템플릿 추출 & 저장소 진화**: 95점+ 달성 결과물·프롬프트를 `csbl distill`로 템플릿화하고, 재사용 가치가 높으면 `csbl evolve --skill csbl-academic-paper-style-editor --from-template <dir> --apply`로 `csbl_skills`에 반영한다.
+4. **템플릿 추출 & 저장소 진화**: 95점+ 달성 결과물·프롬프트를 `csbl distill`로 템플릿화하고, 재사용 가치가 높으면 `csbl evolve --skill csbl-style-editor --from-template <dir> --apply`로 `csbl_skills`에 반영한다.

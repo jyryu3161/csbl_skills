@@ -15,6 +15,7 @@ Pure domain and harness vocabulary shared across all `csbl-*` skills and team me
 | **Self-Bias Δ** | `self_score - peer_mean`. Positive means lenient self-grading (e.g., Gemini `+5.0` to `+8.75`); negative means strict self-grading (e.g., Codex `-1.8` to `-3.25`). |
 | **Event Log (`events.jsonl`)** | Append-only JSONL provenance ledger (`scripts/run_log.py`) enabling zero-cost `--resume` and What-If `csbl fork`. |
 | **Golden Template** | Reusable distilled package (`golden_prompt.md`, `learned_rules.md`, `winning_checklist.md`, `provenance.json`, assets) extracted via `csbl distill` and promoted via `csbl evolve`. |
+| **CSBL style 교정** | Canonical cross-LLM name for `csbl-style-editor` (formerly `csbl-academic-paper-style-editor` / "이상엽 교수님 스타일 논문 교정·번역"): 377-paper high-impact scientific English editing, zero-translationese KO→EN translation, 1-page cover letters, and Track Changes attributed to `w:author="CSBL Style Editor"`. |
 
 ## CSBL Scientific Domain Terms (Default Lab Conventions)
 | Term | Canonical Meaning |

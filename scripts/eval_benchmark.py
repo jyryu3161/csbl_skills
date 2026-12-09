@@ -275,7 +275,7 @@ def auto_audit(kind: str, run_dir: str, facts_path: str) -> dict:
         docxs = sorted(glob.glob(os.path.join(run_dir, "*.docx")))
         target = mds[0] if mds else (docxs[0] if docxs else None)
         if target:
-            audit_script = REPO_ROOT / "skills" / "csbl-academic-paper-style-editor" / "scripts" / "audit_manuscript_style.py"
+            audit_script = REPO_ROOT / "skills" / "csbl-style-editor" / "scripts" / "audit_manuscript_style.py"
             r = subprocess.run([sys.executable, str(audit_script), target, "--strict"], capture_output=True, text=True, check=False)
             audit_out = (r.stdout + "\n" + r.stderr).strip()
             txt = Path(target).read_text(encoding="utf-8", errors="ignore") if target.endswith(".md") else audit_out

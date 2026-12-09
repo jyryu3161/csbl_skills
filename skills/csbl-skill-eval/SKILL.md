@@ -30,7 +30,7 @@ python3 <repo>/scripts/eval_benchmark.py \
 
 # 동일 스킬을 Claude·Codex·Gemini 3개 도구에서 동시 실행 + 블라인드 비교 + 우승 템플릿 선정
 python3 <repo>/scripts/run_3llm_compare.py \
-  --skill csbl-academic-paper-style-editor \
+  --skill csbl-style-editor \
   --kind manuscript --brief <prompt.md> --facts <source.md> --out-dir <out_dir>
 
 # Round 2~3 체크리스트 기반 자동 반복 개선 루프 (Peer-2 >= 95.0 도달까지)

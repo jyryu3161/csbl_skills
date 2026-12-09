@@ -1,4 +1,4 @@
-# Empirical Reference-Corpus Style Profile (v3.0 — 377-Paper Balanced 5-Professor + Tier-1 Corpus)
+# CSBL Style Empirical Reference-Corpus Profile (v3.0 — 377-Paper Balanced Corpus)
 
 This style profile is grounded in quantitative and discourse-level analysis of **377 full-text parsed high-impact scientific papers** (**98,235 cleaned sentences** across **287 Research articles** [72,699 sentences / 1,793,843 words] + **90 Reviews** [25,536 sentences]; **309 lossless Europe PMC JATS XMLs** + **65 MinerU 4.2.2** + **3 born-digital PNAS**; **245 Tier-1** + **132 Tier-2** venues):
 
@@ -26,7 +26,7 @@ Every track and section was expanded from the prior 111-paper imbalanced baselin
 
 ## 2. Quantitative Section-by-Section Benchmarks (All 8 Granular Sections, Research Corpus)
 
-Benchmarks below show the **Core 5-Professor Lineage (138 Research papers)** alongside the **Full Balanced Research Corpus (287 Research papers, 72,699 sentences)**. Target ranges preserve the crisp, zero-em-dash Sang Yup Lee / KAIST lineage voice:
+Benchmarks below show the **Core 5-Professor Lineage (138 Research papers)** alongside the **Full Balanced Research Corpus (287 Research papers, 72,699 sentences)**. Target ranges preserve the crisp, zero-em-dash CSBL style academic voice:
 
 | Section | Sentences (`Core` / `Full`) | Median / Mean Length (`Core` / `Full`) | Target Range (Revised MS) | Em-dash / 1k w (`Core` / `Full`) | Semicolon / 1k w (`Core`) | First-Person `we/our` (`Core` / `Full`) | Passive Voice (`Core` / `Full`) | Parenthetical `(Fig./Table)` : Subject `Fig. X shows` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

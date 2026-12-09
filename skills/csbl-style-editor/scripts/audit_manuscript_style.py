@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Automated stylometric, IMRaD-gate, number-preservation, converged-workflow lock,
-and DOCX Track Changes auditor for the csbl-academic-paper-style-editor skill.
+and DOCX Track Changes auditor for the csbl-style-editor (CSBL style 교정) skill.
 
 Usage:
   python3 audit_manuscript_style.py <manuscript.docx|md|txt>

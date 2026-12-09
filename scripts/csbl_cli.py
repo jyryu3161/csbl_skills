@@ -18,7 +18,7 @@ Commands:
   csbl benchmark-efforts Benchmark Model x Reasoning Effort (low/medium/high/xhigh) speed vs Peer-2 quality
   csbl refine            Run EGM Goldfish Triage + monotonic rollback refinement loop until Peer-2 >= target
   csbl fork              Fork an existing run (`events.jsonl` + deliverables) into a "What-If" branch
-  csbl manuscript        Run 3-LLM KO->EN translation or English manuscript editing + strict stylometric audit
+  csbl manuscript|style  Run CSBL style 교정 (3-LLM KO->EN translation or English manuscript editing + strict audit)
   csbl distill           Extract reusable Golden Template (golden_prompt.md + learned_rules.md + assets)
   csbl evolve            Fold a validated Golden Template back into csbl_skills (+ optional GitHub commit & push)
 """
@@ -250,7 +250,7 @@ def cmd_refine(args) -> int:
 
 
 def cmd_manuscript(args) -> int:
-    script = REPO_ROOT / "skills" / "csbl-academic-paper-style-editor" / "scripts" / "run_3llm_manuscript_loop.py"
+    script = REPO_ROOT / "skills" / "csbl-style-editor" / "scripts" / "run_3llm_manuscript_loop.py"
     cmd = [
         sys.executable, str(script),
         "--mode", args.mode, "--input", args.input,
@@ -569,7 +569,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ref.add_argument("--no-triage", action="store_true")
     p_ref.set_defaults(func=cmd_refine)
 
-    p_ms = sub.add_parser("manuscript", help="Run 3-LLM manuscript KO->EN translation or style editing")
+    p_ms = sub.add_parser("manuscript", aliases=["style"], help="Run CSBL style 교정 (3-LLM KO->EN translation or English manuscript editing)")
     p_ms.add_argument("--mode", default="translate", choices=["translate", "revise"])
     p_ms.add_argument("--input", required=True)
     p_ms.add_argument("--track", default="ML_AI", choices=["ML_AI", "Hybrid_ML_GEM", "Metabolic_Modeling", "Metabolic_Engineering", "Review"])

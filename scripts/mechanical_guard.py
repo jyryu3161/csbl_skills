@@ -20,7 +20,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 import ko_report_guard as _ko_guard  # noqa: E402
 
-_PAPER_SCRIPTS = _SCRIPTS_DIR.parent / "skills" / "csbl-academic-paper-style-editor" / "scripts"
+_PAPER_SCRIPTS = _SCRIPTS_DIR.parent / "skills" / "csbl-style-editor" / "scripts"
 if _PAPER_SCRIPTS.is_dir():
     sys.path.insert(0, str(_PAPER_SCRIPTS))
     import style_rules as _style_rules

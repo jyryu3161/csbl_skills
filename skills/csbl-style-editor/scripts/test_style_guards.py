@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Behavioral proof tests for `csbl-academic-paper-style-editor` style guards
+Behavioral proof tests for `csbl-style-editor` (CSBL style 교정) style guards
 (following `pstack /correct`: prove every check FAILS on a real past mistake
 and PASSES on clean publication-grade academic English & allowlisted eponyms).
 
 Run locally or via `scripts/verify_manifests.py --strict`:
-  python3 skills/csbl-academic-paper-style-editor/scripts/test_style_guards.py
+  python3 skills/csbl-style-editor/scripts/test_style_guards.py
 """
 from __future__ import annotations
 
@@ -209,7 +209,7 @@ class TestStyleGuardsRealMistakes(unittest.TestCase):
             self.assertNotEqual(r_stray.returncode, 0)
             self.assertIn("docx_stray_markup", r_stray.stdout)
 
-    # R15 Proof Test: Canonical Track Changes author identity ("Academic Paper Style Editor")
+    # R15 Proof Test: Canonical Track Changes author identity ("CSBL Style Editor")
     def test_r15_canonical_tracked_author_enforcement(self):
         with tempfile.TemporaryDirectory() as td:
             tdp = Path(td)
@@ -217,8 +217,8 @@ class TestStyleGuardsRealMistakes(unittest.TestCase):
             clean_docx = tdp / "clean.docx"
             _make_minimal_docx(clean_docx, ["Introduction", clean_para])
 
-            # Real past mistakes: ad-hoc author labels MUST FAIL --strict
-            for bad_author in ("CSBL Editorial Review", "English Proofreading", "Claude", "Style Editor"):
+            # Real past mistakes (including legacy "Academic Paper Style Editor"): ad-hoc author labels MUST FAIL --strict
+            for bad_author in ("Academic Paper Style Editor", "CSBL Editorial Review", "English Proofreading", "Claude", "Style Editor"):
                 bad_tracked = tdp / f"bad_{bad_author.replace(' ', '_')}.docx"
                 _make_minimal_docx(bad_tracked, ["Introduction", clean_para], tracked_author=bad_author)
                 res = subprocess.run(
@@ -226,7 +226,7 @@ class TestStyleGuardsRealMistakes(unittest.TestCase):
                     capture_output=True, text=True, check=False,
                 )
                 self.assertNotEqual(res.returncode, 0, f"Expected FAIL for ad-hoc author '{bad_author}'")
-                self.assertIn("Academic Paper Style Editor", res.stdout)
+                self.assertIn("CSBL Style Editor", res.stdout)
 
             # Canonical author (including alongside a human co-author) MUST PASS --strict
             good_tracked = tdp / "good_tracked.docx"

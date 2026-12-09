@@ -292,14 +292,14 @@ async def run_unit_loop(unit, exemplars, cfg):
         )
         judge_prompt = f"""Perform a strict 3-AXIS evaluation of `{uid}` (`{section}`) at BOTH the unit level AND every individual paragraph (P1..P{len(cur_paras)}).
 
-REFERENCE STYLE EXEMPLARS ({cfg['genre_track']} track, 111-paper 4-professor corpus):
+REFERENCE STYLE EXEMPLARS ({cfg['genre_track']} track, 377-paper CSBL style corpus):
 {ex_block}
 
 PASSAGE TO EVALUATE (ORIGINAL immutable scientific anchor vs. CURRENT text):
 {sbs}
 
 SCORE ALL 3 AXES INDEPENDENTLY (0-100) FOR THE UNIT AND FOR EACH PARAGRAPH P1..P{len(cur_paras)}:
-1. `sentence_style_score` (0-100): Sentence-level alignment with reference exemplars (Sang Yup Lee / Hyun Uk Kim KAIST high-impact cadence, calm authoritative objective register, verb repertoire, punctuation, anti-AI diction, parenthetical figure anchoring, panel/stat conventions for legends).
+1. `sentence_style_score` (0-100): Sentence-level alignment with CSBL style reference exemplars (crisp high-impact scientific journal cadence, calm authoritative objective register, verb repertoire, punctuation, anti-AI diction, parenthetical figure anchoring, panel/stat conventions for legends).
    - ACTIVE VOICE ALIGNMENT (NO TIMID SURFACE COPYEDITING): Flag ANY lingering journalistic metaphors, op-ed rhetoric, or British-essayistic flourishes (`proving ground`, `right for the right reasons`, `occupy a different scale`, `cross-cutting lessons emerge`, `scientific curiosities`, `optional add-ons`, `from background to foreground`, `a handful of`, `head-on`, `first-class citizens`, `plausible roadmap unfolds`, `structural tension underlies`) and require genuine re-expression into crisp, objective top-journal scientific English.
    - STRICT FORMAL ACADEMIC ENGLISH: Flag ANY inanimate possessive (`'s`/`’s` such as `compound's`, `model's`, `endpoint's`; require `the X of Y`, eponyms like `Student's` only), ANY telegraphic/clipped compression shorthand (`~15%`, prose `>3,000`, `(0.3671 rat; 0.3850 mouse)`, `[MLP]` inside parentheses, bare `from-scratch` missing a determiner, casual `, so ` splices), ANY informal/sports verbs (`trailed`, `trailing`, `pinpoint`, `roughly`, `outpaced`, `bolstered`, `showcased`), ANY domain-alien NLP jargon (`auxiliary corpora` -> `auxiliary datasets`), and ANY pedantic Introduction meta-definition (`Throughout this study, "X" denotes ...`).{light_touch_judge_note}
    - CLEAN-ENGLISH GUARD: NEVER penalize clean native grammar and NEVER request L2 article drops or typos.

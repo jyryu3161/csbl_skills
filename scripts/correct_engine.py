@@ -62,7 +62,7 @@ MISTAKE_CLUSTERS: list[tuple[str, str, re.Pattern[str], str]] = [
     ("reference_hallucination", "R01", re.compile(r"(ref-check|reference|doi|pmid|bibtex|citation|hallucinat|retract)", re.I), "scripts/verify_references.py"),
     ("template_fidelity", "R02", re.compile(r"(template|서식|placeholder|작성요령|○○○)", re.I), "scripts/template_fidelity.py"),
     ("korean_ai_slop", "R03", re.compile(r"(slop|ko_report|문체|어미|됐다|했다|압축\s*조어|이중\s*피동|em-dash|줄표|humanizer)", re.I), "scripts/ko_report_guard.py"),
-    ("english_manuscript_style", "R04", re.compile(r"(manuscript|translationese|inanimate|possessive|versus|stylometric|audit_manuscript)", re.I), "skills/csbl-academic-paper-style-editor/scripts/audit_manuscript_style.py"),
+    ("english_manuscript_style", "R04", re.compile(r"(manuscript|translationese|inanimate|possessive|versus|stylometric|audit_manuscript)", re.I), "skills/csbl-style-editor/scripts/audit_manuscript_style.py"),
     ("figure_margin_or_clipping", "R05", re.compile(r"(exact-fit|margin|clip|여백|viewbox|svg|fig_audit|contrast|wcag|feDropShadow)", re.I), "skills/csbl-gov-proposal-kit/scripts/fig_audit.py"),
     ("hwpx_layout_gap", "R06", re.compile(r"(hwpx|owpml|hp:pic|lineSpacing|ls=100|kordoc|ghost\s*gap)", re.I), "skills/csbl-research-report/scripts/hwpx_navy_kit.py"),
     ("manifest_or_frontmatter", "R07", re.compile(r"(manifest|version|frontmatter|verify_manifests|symlink|context-load)", re.I), "scripts/verify_manifests.py"),
@@ -452,7 +452,7 @@ def scaffold_rule(rule_id: str, target: str, mistake: str, fix: str) -> str:
         "ko_guard": ("scripts/ko_report_guard.py", "scripts/test_korean_report_guards.py"),
         "ref_check": ("scripts/verify_references.py", "scripts/test_verify_references.py"),
         "fig_audit": ("skills/csbl-gov-proposal-kit/scripts/fig_audit.py", "scripts/test_correct_engine.py"),
-        "manuscript": ("skills/csbl-academic-paper-style-editor/scripts/style_rules.py", "skills/csbl-academic-paper-style-editor/scripts/test_style_guards.py"),
+        "manuscript": ("skills/csbl-style-editor/scripts/style_rules.py", "skills/csbl-style-editor/scripts/test_style_guards.py"),
         "manifest": ("scripts/verify_manifests.py", "scripts/test_correct_engine.py"),
     }
     enforcer, proof = target_map.get(target, ("scripts/mechanical_guard.py", "scripts/test_correct_engine.py"))

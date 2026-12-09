@@ -2,6 +2,11 @@
 
 All notable releases and skill evolutions of the CSBL Cross-LLM Skill Suite are recorded here.
 
+## [2.11.0] — 2026-12-09 — Rename to **CSBL style 교정** (`csbl-style-editor` v3.0) & Canonical Track Changes Author (`CSBL Style Editor`)
+- **Skill Rename & Cross-LLM Trigger Unification (`csbl-academic-paper-style-editor` → `csbl-style-editor`)**: Renamed the scientific manuscript editing & KO→EN translation skill to **`csbl-style-editor`** with canonical user-facing brand and natural-language triggers **`CSBL style 교정`** / **`CSBL 스타일 교정`** across Claude Code (`/csbl-style-editor`), OpenAI Codex (`$csbl-style-editor`), Antigravity/Gemini (`/csbl-style-editor`), and CLI (`csbl style` alias alongside `csbl manuscript`), while keeping the underlying 377-paper balanced high-impact corpus and lineage-prioritized `exemplar_loader.py` fully intact.
+- **Canonical Track Changes Author (`R15` → `CSBL Style Editor`)**: Updated `style_rules.CANONICAL_TRACKED_AUTHOR` from `"Academic Paper Style Editor"` to `"CSBL Style Editor"`, added the legacy label to `DISALLOWED_AD_HOC_EDITOR_AUTHORS`, and updated `test_style_guards.py` proof tests to verify strict enforcement.
+- **Automatic Stale Symlink Cleanup (`install.sh` + `csbl sync --relink` / `--pull`)**: Prunes broken repo-owned `csbl-*` symlinks left behind after skill renames across `~/.claude/skills`, `~/.agents/skills`, and `~/.gemini/config/skills`.
+
 ## [2.10.0] — 2026-12-08 — Balanced 377-Paper Reference Corpus (`csbl-academic-paper-style-editor` v2.6) & Zero-Imbalance 8-Section Exemplar Loader
 - **Reusable Balanced OA Corpus Expander (`skills/csbl-academic-paper-style-editor/scripts/expand_corpus_oa.py`)**: Harvests verified lossless **Europe PMC JATS XML** full-text articles (strict author + institutional affiliation verification for the Core 5-Professor lineage [Sang Yup Lee, Hyun Uk Kim, Kyeong Rok Choi, Dongsoo Yang, Jae Yong Ryu] + aligned Tier-1/2 systems biology/ML collaborators & venues [Bernhard Palsson, Jens Nielsen, *Nature Communications*, *NAR*, *MSB*, *PNAS*, *Genome Biology*, *BiB*]) and repairs MinerU Markdown parsing of inline/bold abstracts, untitled introductions, table captions, and closing conclusions.
 - **3.4× Corpus Expansion & Imbalance Elimination (Local `CSBL_PAPER_CORPUS_DIR` — Zero Full-Text in Public Repo)**:

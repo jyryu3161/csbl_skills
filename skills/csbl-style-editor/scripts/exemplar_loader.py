@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Single Source of Truth (SSOT) exemplar loader for `csbl-academic-paper-style-editor` (R16 + Balanced Corpus v3).
+Single Source of Truth (SSOT) exemplar loader for `csbl-style-editor` (CSBL style 교정; R16 + Balanced Corpus v3).
 
 Features:
   1. Lineage-Priority & Paper-Diversity Sampling:

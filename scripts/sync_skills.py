@@ -112,11 +112,20 @@ def audit_symlinks(relink: bool = False, cwd: Path | None = None) -> tuple[list[
                 else:
                     issues.append(msg)
 
-        # Check stale csbl-* symlinks pointing to deleted skills
+        # Check stale csbl-* symlinks pointing to deleted/renamed skills
         if tdir.exists():
             for child in sorted(tdir.glob("csbl-*")):
                 if child.name not in repo_skills and child.is_symlink():
-                    warnings.append(f"[{label}] Stale symlink: {child} -> {child.resolve()}")
+                    raw_target = os.readlink(child)
+                    is_repo_broken = (not child.exists()) and (
+                        str(SKILLS_DIR.resolve()) in str(Path(raw_target))
+                        or "/csbl_skills/skills/" in raw_target
+                    )
+                    if relink and is_repo_broken:
+                        child.unlink(missing_ok=True)
+                        fixed += 1
+                    else:
+                        warnings.append(f"[{label}] Stale symlink: {child} -> {raw_target}")
 
     # Keep Claude slash commands (`commands/csbl-*.md`) linked into `~/.claude/commands`
     cmd_src_dir = REPO_ROOT / "commands"

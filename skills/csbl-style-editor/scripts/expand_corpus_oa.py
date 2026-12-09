@@ -16,7 +16,7 @@ Priority hierarchy:
      `Metabolic_Modeling`, `Review`, `table_captions`, `conclusion`, `abstract`, `figure_legends`).
 
 Usage:
-  python3 skills/csbl-academic-paper-style-editor/scripts/expand_corpus_oa.py \
+  python3 skills/csbl-style-editor/scripts/expand_corpus_oa.py \
       --corpus-dir /path/to/local_corpus [--target-per-track 80] [--max-exemplars 80] [--rebuild-only]
 """
 from __future__ import annotations

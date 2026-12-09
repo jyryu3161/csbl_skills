@@ -1,6 +1,6 @@
 {
   "name": "csbl-skills",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "description": "CSBL (Soongsil University) commercial-grade cross-LLM research, manuscript, grant proposal, scientific plotting, GEM/omics, teaching, and PI workflow suite (33 csbl-* skills).",
   "author": {
     "name": "Computational Systems Biology Lab (CSBL), Soongsil University"
@@ -24,7 +24,7 @@
     ],
     "defaultPrompt": [
       "Use csbl-workflow-orchestrator to plan and build a 16:9 grant proposal figure and selection deck.",
-      "Revise or translate this research manuscript using csbl-academic-paper-style-editor.",
+      "Revise or translate this research manuscript using csbl-style-editor (CSBL style 교정).",
       "Analyze this national R&D grant RFP with csbl-grant-rfp-analyzer."
     ],
     "websiteURL": "https://github.com/jyryu3161/csbl_skills",

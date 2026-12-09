@@ -60,13 +60,13 @@ from lxml import etree
 from PIL import Image, ImageFont
 from pptx import Presentation
 
-# ── Dynamically Resolve CSBL 111-Paper Style Rules SSOT (Zero Hardcoded Paths) ─
+# ── Dynamically Resolve CSBL Style Rules SSOT (Zero Hardcoded Paths) ──────────
 def _load_style_rules():
     candidates = [
-        Path(__file__).resolve().parents[2] / "csbl-academic-paper-style-editor" / "scripts",
-        Path.home() / ".gemini" / "config" / "skills" / "csbl-academic-paper-style-editor" / "scripts",
-        Path.home() / ".claude" / "skills" / "csbl-academic-paper-style-editor" / "scripts",
-        Path.home() / ".agents" / "skills" / "csbl-academic-paper-style-editor" / "scripts",
+        Path(__file__).resolve().parents[2] / "csbl-style-editor" / "scripts",
+        Path.home() / ".gemini" / "config" / "skills" / "csbl-style-editor" / "scripts",
+        Path.home() / ".claude" / "skills" / "csbl-style-editor" / "scripts",
+        Path.home() / ".agents" / "skills" / "csbl-style-editor" / "scripts",
     ]
     for cdir in candidates:
         try:
