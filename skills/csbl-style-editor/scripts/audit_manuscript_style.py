@@ -242,6 +242,8 @@ def main():
     ap.add_argument("--cover-letter", action="store_true", help="Apply 1-page prose Cover Letter checks")
     ap.add_argument("--max-sent", type=int, default=45, help="Flag sentences exceeding this word count (default: 45)")
     ap.add_argument("--min-retention", type=float, default=None, help="Hard floor on word-level retention vs --orig (e.g., 0.85 for light-touch copyedits, R17)")
+    ap.add_argument("--title", default="", help="Optional manuscript title to audit against CSBL + international/Korean title rules")
+    ap.add_argument("--journal", default="", help="Optional target journal name for title/abstract limits (e.g. 'Nature', 'Briefings in Bioinformatics')")
     ap.add_argument("--triage", action="store_true", help="Print baseline LIGHT_TOUCH vs FULL_ALIGN edit-mode recommendation (R17)")
     ap.add_argument("--strict", action="store_true", help="Exit with code 1 if any hard-gate error is found")
     args = ap.parse_args()
@@ -485,6 +487,39 @@ def main():
             hard_errors.append("--tracked requires both target and --tracked to be .docx files")
         else:
             hard_errors.extend(audit_docx_track_changes(args.target, args.tracked))
+
+    # Optional Title & Title-Abstract Alignment check
+    if args.title:
+        ta = style_rules.audit_title(args.title, journal=args.journal)
+        print("\n=== TITLE & TITLE-ABSTRACT ALIGNMENT AUDIT ===")
+        print(
+            f"  Title: '{ta['title']}' ({ta['words']}w, {ta['chars']}c, structure={ta['structure']}, "
+            f"status={'PASS' if ta['passed'] else 'FAIL'})"
+        )
+        for e in ta["hard_errors"]:
+            msg = f"[title:{e['rule']}] {e['advice']}"
+            print("  [FLAG]", msg)
+            hard_errors.append(msg)
+        for w in ta["warnings"]:
+            msg = f"[title:{w['rule']}] {w['advice']}"
+            print("  [WARN]", msg)
+            warnings.append(msg)
+        abs_text = " ".join(prose_blocks.get("abstract", []))
+        if abs_text:
+            al = style_rules.check_title_abstract_alignment(args.title, abs_text, journal=args.journal)
+            print(
+                f"  Title-Abstract coverage: {int(al['coverage_ratio'] * 100)}% "
+                f"({len(al['covered_in_abstract'])}/{len(al['title_key_terms'])}) | "
+                f"First-100w frontload: {int(al['frontloaded_in_first_100w_ratio'] * 100)}%"
+            )
+            for iss in al["issues"]:
+                msg = f"[title_abstract:{iss['rule']}] {iss['detail']}"
+                if iss["severity"] == "HIGH":
+                    print("  [FLAG]", msg)
+                    hard_errors.append(msg)
+                else:
+                    print("  [WARN]", msg)
+                    warnings.append(msg)
 
     # Converged workflow lock check (prevents post-loop manual edits)
     if args.require_converged:

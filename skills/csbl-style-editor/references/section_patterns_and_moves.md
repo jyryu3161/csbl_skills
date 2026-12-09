@@ -1,6 +1,19 @@
 # Section-by-Section Discourse Moves & Structural Patterns
 
-This guide codifies **what each section and paragraph should accomplish**, **what must be excluded**, and the **exact syntactic templates** observed across 65 high-impact reference papers. Substitute `[DOMAIN]`, `[METHOD]`, `[METRIC]`, and `[FINDING]` for any scientific field.
+This guide codifies **what each section and paragraph should accomplish**, **what must be excluded**, and the **exact syntactic templates** observed across the 377-paper CSBL reference corpus. Substitute `[DOMAIN]`, `[METHOD]`, `[METRIC]`, and `[FINDING]` for any scientific field.
+
+---
+
+## 0. Title (Evidence-Based Benchmarking; 10–15 Words / ≤ 120 Chars)
+
+Full domestic (KCSE, KAMJE, Wordvice/Editage Korea), international (*Nature*, *Science*, *Cell*, *PNAS*, *NAR*, *BiB*, Letchford 2015), and 377-paper empirical rules live in [title_and_abstract_guide.md](./title_and_abstract_guide.md).
+- **Survey similar published papers first** (`scripts/benchmark_title_abstract.py` / `csbl title-bench`) to verify comparable title structures, target-journal capitalization (`Sentence case` vs `Title Case`), and missing domain SEO terms.
+- **Core templates by track**:
+  - `ToolName: Subtitle` (`ML_AI` 32% / *NAR* / *BiB*): `[ToolName]: a [method] for [task] in [scope]`
+  - Crisp Descriptive Nominal (Core 5-Prof 79% / *Nat. Commun.* / *Metab. Eng.*): `[Core task/outcome] of [target] using/via [specific method]`
+  - Declarative Finding-First (*Science* / *Metabolic Modeling*): `[Method/System] enables/reveals [specific advance] in [domain]`
+- **Zero Tolerance in Titles**: no deadwood openers (`A study on...`), no hype (`Novel`, `Revolutionizing`, `Cutting-edge`), no long Korean-style noun stacks, no trailing period (`.`), no em-dash (`—`), no inanimate `'s`, and 100% Promise–Delivery alignment with the Abstract.
+- Always present **3–5 ranked Title proposals** in `editorial_notes.md` with real comparable peer titles.
 
 ---
 

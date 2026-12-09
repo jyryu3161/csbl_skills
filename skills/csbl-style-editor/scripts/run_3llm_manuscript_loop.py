@@ -57,6 +57,7 @@ def build_prompt(mode: str, track: str, src_path: Path, out_dir: Path, light_tou
 First read these bundled references inside `{SKILL_DIR}`:
 - `{SKILL_DIR}/SKILL.md`
 - `{SKILL_DIR}/references/corpus_style_profile.md`
+- `{SKILL_DIR}/references/title_and_abstract_guide.md`
 - `{SKILL_DIR}/references/section_patterns_and_moves.md`
 - `{SKILL_DIR}/references/verb_and_syntax_lexicon.md`
 {"- `" + str(SKILL_DIR) + "/references/korean_to_english_translation_guide.md`" if mode == "translate" else ""}
@@ -66,7 +67,7 @@ Target Genre Track: {track}
 Input Draft (READ-ONLY): `{src_path}`
 Output Files (MUST write inside `{out_dir}`):
 1. `{out_md}` — Complete, publication-ready English manuscript matching all sections of the input draft (preserving EVERY exact number, sample size n, P-value, citation, equation, and scientific hedge).
-2. `{notes_md}` — Concise bilingual terminology glossary (for KO->EN), before/after stylometric metrics, structural fixes made, and any Translator Verification items.
+2. `{notes_md}` — Concise bilingual terminology glossary (for KO->EN), **3–5 ranked Title proposals grounded in live similar published papers** (run `python3 {SKILL_DIR}/scripts/benchmark_title_abstract.py --manuscript {src_path} --track {track} --out-dir {out_dir}` first), Title–Abstract alignment check, before/after stylometric metrics, structural fixes made, and any Translator Verification items.
 
 NON-NEGOTIABLE GATES (self-audit BEFORE finishing):
 1. ZERO em-dashes (`—`). Use en-dashes (`–`) ONLY for numeric ranges and compound modifiers.

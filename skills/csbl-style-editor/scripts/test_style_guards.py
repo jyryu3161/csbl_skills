@@ -443,6 +443,85 @@ class TestStyleGuardsRealMistakes(unittest.TestCase):
             self.assertIn("Core paper 1 paragraph A.", loaded[1])
             self.assertIn("Aligned paper paragraph A.", loaded[2])
 
+    def test_title_audit_catches_korean_and_hype_defects_and_passes_corpus_titles(self) -> None:
+        """Verify CSBL title auditor catches Korean-translationese/hype/limit errors and passes real 377-paper titles."""
+        bad = style_rules.audit_title(
+            "A Study on the Novel Revolutionizing Machine Learning Based Drug Interaction Prediction Model Development.",
+            journal="Nature",
+        )
+        self.assertFalse(bad["passed"])
+        err_rules = {e["rule"] for e in bad["hard_errors"]}
+        warn_rules = {w["rule"] for w in bad["warnings"]}
+        self.assertIn("deadwood_opener", err_rules)
+        self.assertIn("trailing_period", err_rules)
+        self.assertIn("hype_or_ai_slop_title", err_rules)
+        self.assertIn("journal_char_limit_exceeded", err_rules)
+        self.assertIn("novel_filler", warn_rules)
+        self.assertIn("korean_noun_stack", warn_rules)
+
+        bad_poss = style_rules.audit_title("A Compound's Pharmacokinetics—Predicted by Deep Learning?")
+        self.assertFalse(bad_poss["passed"])
+        poss_rules = {e["rule"] for e in bad_poss["hard_errors"]}
+        self.assertIn("inanimate_possessive_in_title", poss_rules)
+        self.assertIn("em_dash_in_title", poss_rules)
+        self.assertIn("interrogative_title", {w["rule"] for w in bad_poss["warnings"]})
+
+        # Real 377-paper CSBL corpus titles MUST pass with 0 hard errors
+        corpus_titles = [
+            ("Functional annotation of enzyme-encoding genes using deep learning with transformer layers", "Nature Communications"),
+            ("DeepTFactor: A deep learning-based tool for the prediction of transcription factors", "Briefings in Bioinformatics"),
+            ("Metabolic engineering of Escherichia coli for the biosynthesis of nylon 6 and nylon 6,6 monomers", "Metabolic Engineering"),
+            ("Artificial intelligence for natural product drug discovery", "Nature"),
+        ]
+        for title, venue in corpus_titles:
+            res = style_rules.audit_title(title, journal=venue)
+            self.assertTrue(res["passed"], f"Expected PASS for corpus title '{title}' ({venue}): {res['hard_errors']}")
+
+    def test_title_abstract_alignment_and_cli_benchmark_offline(self) -> None:
+        """Verify Title-Abstract Promise-Delivery check and benchmark_title_abstract.py CLI in offline mode."""
+        bench_script = Path(__file__).resolve().parent / "benchmark_title_abstract.py"
+        clean_title = "Pre-trained graph neural networks for in vivo pharmacokinetics prediction across species"
+        clean_abs = (
+            "Accurate prediction of in vivo pharmacokinetics across species remains a bottleneck in preclinical drug discovery. "
+            "Here, we systematically evaluate pre-trained graph neural networks across 3,299 small-molecule compounds in rats and mice. "
+            "Multi-modal pre-training improved external R2 from 0.28 to 0.41 compared with from-scratch baselines. "
+            "Taken together, these findings provide a reproducible basis for preclinical pharmacokinetic screening."
+        )
+        mismatched_abs = (
+            "Genome-scale metabolic modeling enables flux prediction in Escherichia coli. "
+            "Here, we optimize amino acid production using constraint-based simulations [1]."
+        )
+
+        al_bad = style_rules.check_title_abstract_alignment(clean_title, mismatched_abs)
+        self.assertFalse(al_bad["passed"])
+        self.assertIn("title_abstract_promise_gap", {i["rule"] for i in al_bad["issues"]})
+        self.assertIn("citation_in_abstract", {i["rule"] for i in al_bad["issues"]})
+
+        al_ok = style_rules.check_title_abstract_alignment(clean_title, clean_abs, journal="Briefings in Bioinformatics")
+        self.assertTrue(al_ok["passed"], f"Expected aligned Title+Abstract PASS: {al_ok['issues']}")
+        self.assertGreaterEqual(al_ok["coverage_ratio"], 0.8)
+
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td) / "bench_out"
+            r_fail = subprocess.run(
+                [sys.executable, str(bench_script), "--title", "A Study on Novel PK Prediction.", "--abstract", clean_abs, "--offline", "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(r_fail.returncode, 0)
+
+            r_pass = subprocess.run(
+                [
+                    sys.executable, str(bench_script),
+                    "--title", clean_title, "--abstract", clean_abs,
+                    "--journal", "Briefings in Bioinformatics", "--offline", "--strict",
+                    "--out-dir", str(out_dir),
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(r_pass.returncode, 0, f"Expected offline benchmark PASS:\n{r_pass.stdout}\n{r_pass.stderr}")
+            self.assertTrue((out_dir / "title_abstract_benchmark.md").is_file())
+            self.assertTrue((out_dir / "title_abstract_benchmark.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

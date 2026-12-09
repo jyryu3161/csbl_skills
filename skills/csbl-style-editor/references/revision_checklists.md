@@ -23,7 +23,8 @@ Reconcile all three reports before editing, resolving any tension in favor of **
 ---
 
 ## Gate 1: Structure & IMRaD Paragraph-Role Checklist
-- [ ] **Abstract**: Linear 5-move arc, ~180–265 words, self-contained, fits on Page 1 with Title + Authors + Keywords (if journal template places them on Page 1).
+- [ ] **Title & Similar-Paper Benchmark**: Audited via `benchmark_title_abstract.py` (`csbl title-bench`) against real comparable papers & target-journal limits (0 deadwood openers, 0 hype/AI-slop, 0 trailing periods/em-dashes, unpacked noun stacks, matching `Sentence case`/`Title Case`), with **3–5 ranked Title proposals** delivered and 100% Promise–Delivery alignment with the Abstract.
+- [ ] **Abstract**: Linear 5-move arc, ~180–265 words (or journal cap), self-contained, zero citations, ≥60% Title key terms front-loaded in first 100 words, fits on Page 1 with Title + Authors + Keywords (if journal template places them on Page 1).
 - [ ] **Introduction**: Background and gap only in P1–P(N-1); **strictly ONE** closing paragraph (`Here, we...` or `In this study, we...`) outlining design and aims with **zero leaked results**.
 - [ ] **Materials and Methods**: Reproducible procedural steps in past passive voice (present tense for equations); all datasets, software, metrics, and split/statistical definitions stated before Results; zero ablation-winner leaks.
 - [ ] **Results**: Every paragraph opens with a clear purpose/sequence cue (`To examine..., we...`, `Next, we...`), anchors figures/tables parenthetically `(Table X)`/`(Figure X)`, places quantitative sensitivity analyses in Results (not Limitations), splits >220-word overloaded paragraphs, and has no redundant end-of-section mini-summary.
@@ -53,9 +54,10 @@ Reconcile all three reports before editing, resolving any tension in favor of **
 ---
 
 ## Gate 4: Executable Verification & Visual QA Checklist (DOCX / Submission Packages)
-- [ ] Run automated stylometric audit:
+- [ ] Run automated stylometric & title/abstract alignment audits:
   ```bash
-  python3 <skill_dir>/scripts/audit_manuscript_style.py <clean_manuscript> [--orig <orig_manuscript>] [--tracked <tracked_docx>]
+  python3 <skill_dir>/scripts/benchmark_title_abstract.py --manuscript <clean_manuscript> [--journal "<Target Journal>"] --out-dir <out_dir>
+  python3 <skill_dir>/scripts/audit_manuscript_style.py <clean_manuscript> [--title "<title>" --journal "<Target Journal>"] [--orig <orig_manuscript>] [--tracked <tracked_docx>]
   ```
 - [ ] **Clean vs. Tracked Invariant** *(when delivering both Clean and Track Changes DOCX)*:
   - Clean DOCX: `<w:trackRevisions/>` absent, `<w:ins>` = 0, `<w:del>` = 0, review comments = 0.

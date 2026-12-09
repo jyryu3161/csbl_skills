@@ -479,3 +479,404 @@ def triage_edit_mode(text: str, intro_text: str = "") -> dict:
         "defects_per_1k": rate,
         "suggested_min_retention": 0.85 if mode == "light_touch" else 0.0,
     }
+
+
+# ---------------------------------------------------------------------------
+# 10. Scientific Title & Title-Abstract Alignment Rules (CSBL style 교정)
+#     Grounded in 377-paper CSBL corpus title metrics + International journal
+#     guidelines (Nature, Science, Cell, PNAS, NAR, BiB) + Domestic Korean
+#     academic writing standards (KCSE, KAMJE, Wordvice/Editage Korea).
+# ---------------------------------------------------------------------------
+JOURNAL_TITLE_LIMITS: dict[str, dict] = {
+    "nature": {"label": "Nature", "max_chars": 75, "max_words": 15, "disallow_colon": True, "case": "sentence", "abstract_max_words": 200},
+    "nature communications": {"label": "Nature Communications", "max_words": 15, "max_chars": 135, "disallow_colon": True, "case": "sentence", "abstract_max_words": 150},
+    "nature biotechnology": {"label": "Nature Biotechnology", "max_chars": 90, "max_words": 15, "disallow_colon": False, "case": "sentence", "abstract_max_words": 150},
+    "nature methods": {"label": "Nature Methods", "max_chars": 90, "max_words": 15, "disallow_colon": False, "case": "sentence", "abstract_max_words": 150},
+    "nature machine intelligence": {"label": "Nature Machine Intelligence", "max_chars": 90, "max_words": 15, "disallow_colon": False, "case": "sentence", "abstract_max_words": 150},
+    "nature chemical biology": {"label": "Nature Chemical Biology", "max_chars": 90, "max_words": 15, "disallow_colon": False, "case": "sentence", "abstract_max_words": 150},
+    "science": {"label": "Science", "max_chars": 96, "max_words": 16, "disallow_colon": False, "case": "sentence", "abstract_max_words": 125},
+    "pnas": {"label": "PNAS", "max_chars": 135, "max_words": 20, "disallow_colon": True, "case": "sentence", "abstract_max_words": 250},
+    "proceedings of the national academy of sciences": {"label": "PNAS", "max_chars": 135, "max_words": 20, "disallow_colon": True, "case": "sentence", "abstract_max_words": 250},
+    "cell": {"label": "Cell", "max_chars": 145, "max_words": 15, "disallow_colon": False, "case": "title", "abstract_max_words": 150},
+    "cell systems": {"label": "Cell Systems", "max_chars": 145, "max_words": 15, "disallow_colon": False, "case": "title", "abstract_max_words": 150},
+    "briefings in bioinformatics": {"label": "Briefings in Bioinformatics", "max_chars": 150, "max_words": 18, "disallow_colon": False, "case": "sentence", "abstract_max_words": 265},
+    "nucleic acids research": {"label": "Nucleic Acids Research", "max_chars": 150, "max_words": 18, "disallow_colon": False, "case": "sentence", "abstract_max_words": 200},
+    "metabolic engineering": {"label": "Metabolic Engineering", "max_chars": 150, "max_words": 18, "disallow_colon": False, "case": "sentence", "abstract_max_words": 250},
+    "genome biology": {"label": "Genome Biology", "max_chars": 150, "max_words": 18, "disallow_colon": False, "case": "sentence", "abstract_max_words": 350},
+    "bioinformatics": {"label": "Bioinformatics", "max_chars": 150, "max_words": 18, "disallow_colon": False, "case": "sentence", "abstract_max_words": 250},
+}
+
+TITLE_DEADWOOD_OPENER_RE = re.compile(
+    r"^(?:a\s+|an\s+|the\s+)?(?:study|research|investigation|report)\s+(?:on|of|into|about)\b",
+    re.I,
+)
+TITLE_WEAK_OPENER_RE = re.compile(
+    r"^(?:a\s+|an\s+|the\s+)?(?:development|application)\s+of\b",
+    re.I,
+)
+TITLE_HYPE_HARD_RE = re.compile(
+    r"\b(?:revolutioniz\w*|unleash\w*|game[- ]changing|paradigm[- ]shifting|"
+    r"groundbreaking|cutting[- ]edge|pioneering|transformative|breakthrough|supercharg\w*)\b",
+    re.I,
+)
+TITLE_NOVEL_RE = re.compile(r"\bnovel\b", re.I)
+
+TITLE_BREAK_WORDS = frozenset({
+    "a", "an", "the", "of", "for", "in", "on", "by", "with", "via", "using", "from",
+    "to", "into", "across", "between", "through", "under", "over", "at", "as",
+    "against", "toward", "towards", "without", "within", "during", "among", "upon",
+    "and", "or", "nor", "but", "versus", "vs",
+    "enables", "enable", "reveals", "reveal", "predicts", "predict", "improves", "improve",
+    "identifies", "identify", "uncovers", "uncover", "accelerates", "accelerate",
+    "drives", "drive", "enhances", "enhance", "yields", "yield", "achieves", "achieve",
+    "demonstrates", "demonstrate", "mediates", "mediate", "regulates", "regulate",
+    "facilitates", "facilitate", "facilitating", "is", "are", "can", "induces", "induce",
+    "promotes", "promote", "suppresses", "suppress", "prevents", "prevent",
+})
+NOUN_STACK_HEAD_WORDS = frozenset({
+    "method", "methods", "model", "models", "system", "systems", "framework", "frameworks",
+    "approach", "approaches", "development", "evaluation", "prediction", "analysis",
+    "platform", "tool", "pipeline", "algorithm", "network", "networks", "study", "strategy",
+})
+UNIVERSAL_TITLE_ACRONYMS = frozenset({
+    "DNA", "RNA", "CRISPR", "COVID", "SARS", "AI", "ML", "LLM", "LLMS", "2D", "3D", "4D",
+    "NMR", "MRI", "CT", "PET", "ATP", "NADH", "NADPH", "HIV", "HPV", "HBV", "HCV",
+    "FDA", "OECD", "WHO", "UK", "US", "USA", "EU", "UV", "IR", "MS", "HPLC", "PCR",
+    "ELISA", "FACS", "GWAS", "TCGA", "PDB", "ESM", "GPT", "BERT", "CNN", "GNN", "GCN",
+    "GAT", "VAE", "GAN", "MLP", "SVM", "ROC", "AUC", "AUROC", "PK", "PD", "ADME",
+    "ADMET", "DDI", "DDIS", "DILI", "GEM", "GEMS", "FBA", "AAV", "EC", "TF", "TFS",
+    "BGC", "BGCS", "PHB", "PHA", "PLA", "BTEX", "STAGE", "MEMOTE", "MIBIG", "BL21", "DE3",
+})
+
+TITLE_ABSTRACT_STOPWORDS = frozenset({
+    "the", "and", "for", "with", "from", "that", "this", "these", "those", "into", "over",
+    "under", "across", "between", "through", "within", "without", "during", "using", "used",
+    "based", "driven", "study", "paper", "work", "method", "methods", "approach", "approaches",
+    "analysis", "analyses", "model", "models", "modeling", "modelling", "system", "systems",
+    "framework", "tool", "tools", "pipeline", "data", "dataset", "datasets", "high", "low",
+    "new", "novel", "comprehensive", "systematic", "large", "scale", "small", "multi",
+    "prediction", "predicting", "predict", "predicts", "evaluation", "evaluating", "benchmark",
+    "benchmarking", "review", "challenges", "opportunities", "perspectives", "current", "status",
+    "applications", "application", "development", "design", "towards", "toward", "beyond",
+    "via", "its", "our", "their", "are", "was", "were", "been", "have", "has", "can", "may",
+    "also", "such", "both", "more", "most", "than", "only", "each", "many", "other", "first",
+    "second", "well", "however", "notably", "therefore", "thus", "here", "show", "shows",
+    "showed", "demonstrate", "demonstrated", "reveal", "reveals", "revealed", "enable",
+    "enables", "enabled", "improve", "improves", "improved", "achieve", "achieves", "achieved",
+})
+
+
+def classify_title_structure(title: str) -> str:
+    """Classify a scientific paper title into CSBL empirical taxonomy."""
+    t = re.sub(r"\s+", " ", (title or "").strip()).rstrip(".")
+    if not t:
+        return "empty"
+    if "?" in t:
+        return "interrogative"
+    if ":" in t:
+        left = t.split(":", 1)[0].strip()
+        if len(left.split()) <= 3:
+            return "tool_or_short_colon"
+        return "compound_colon"
+    if re.search(
+        r"\b(?:enables?|reveals?|predicts?|identifies?|improves?|uncovers?|accelerates?|"
+        r"drives?|enhances?|yields?|achieves?|demonstrates?|mediates?|regulates?|"
+        r"induces?|promotes?|suppresses?|prevents?|is|are|can)\b",
+        t,
+    ):
+        return "declarative"
+    if re.match(r"^[A-Z][a-z]+ing\b", t):
+        return "gerund_nominal"
+    return "descriptive_nominal"
+
+
+def resolve_journal_title_policy(journal: str) -> dict | None:
+    """Match a target journal name against known international title/abstract caps."""
+    if not journal:
+        return None
+    j = re.sub(r"\s+", " ", journal.strip().lower())
+    if j in JOURNAL_TITLE_LIMITS:
+        return JOURNAL_TITLE_LIMITS[j]
+    # Exact-substring preference (longest key first so 'nature communications' beats 'nature')
+    for key in sorted(JOURNAL_TITLE_LIMITS, key=len, reverse=True):
+        if key == j or (len(key) >= 5 and key in j):
+            return JOURNAL_TITLE_LIMITS[key]
+    return None
+
+
+def _find_noun_stacks(title: str) -> list[str]:
+    """Detect Korean-style unhyphenated consecutive noun stacks (>=5-6 bare nouns)."""
+    stacks: list[str] = []
+    # Split on punctuation (: ; , — – / ())
+    for seg in re.split(r"[:;,—–/()]", title):
+        run: list[str] = []
+        for raw_tok in seg.split():
+            tok = re.sub(r"^[^A-Za-z0-9-]+|[^A-Za-z0-9-]+$", "", raw_tok)
+            if not tok:
+                continue
+            low = tok.lower()
+            if low in TITLE_BREAK_WORDS or "-" in tok or re.fullmatch(r"\d+(?:\.\d+)?", tok):
+                if len(run) >= 6 or (len(run) >= 5 and run[-1].lower() in NOUN_STACK_HEAD_WORDS):
+                    stacks.append(" ".join(run))
+                run = []
+            else:
+                run.append(tok)
+        if len(run) >= 6 or (len(run) >= 5 and run[-1].lower() in NOUN_STACK_HEAD_WORDS):
+            stacks.append(" ".join(run))
+    return stacks
+
+
+def audit_title(title: str, journal: str = "") -> dict:
+    """Deterministic CSBL title auditor (377-paper corpus + international + Korean guides)."""
+    raw = (title or "").strip()
+    norm = re.sub(r"\s+", " ", raw)
+    words = len(norm.split()) if norm else 0
+    chars = len(norm)
+    structure = classify_title_structure(norm)
+    policy = resolve_journal_title_policy(journal)
+
+    hard_errors: list[dict] = []
+    warnings: list[dict] = []
+
+    if words < 3:
+        hard_errors.append({
+            "rule": "empty_or_trivial_title",
+            "advice": "Provide a complete scientific title encoding target, method/system, and scope.",
+        })
+        return {
+            "title": norm, "words": words, "chars": chars, "structure": structure,
+            "journal_policy": policy, "hard_errors": hard_errors, "warnings": warnings,
+            "passed": False,
+        }
+
+    letters = [c for c in norm if c.isalpha()]
+    if len(letters) >= 12 and all(c.isupper() for c in letters):
+        hard_errors.append({
+            "rule": "all_caps_title",
+            "advice": "Convert ALL-CAPS title to journal-compliant Sentence case or Title Case.",
+        })
+
+    if norm.endswith("."):
+        hard_errors.append({
+            "rule": "trailing_period",
+            "advice": "Remove the trailing period (.) from the manuscript title.",
+        })
+
+    if "—" in norm:
+        hard_errors.append({
+            "rule": "em_dash_in_title",
+            "advice": "Replace em-dash (—) in the title with a colon (:) or restructure cleanly without dashes.",
+        })
+
+    for hit in find_inanimate_possessives(norm):
+        hard_errors.append({
+            "rule": "inanimate_possessive_in_title",
+            "token": hit["token"],
+            "advice": hit["advice"],
+        })
+
+    m_dead = TITLE_DEADWOOD_OPENER_RE.search(norm)
+    if m_dead:
+        hard_errors.append({
+            "rule": "deadwood_opener",
+            "token": m_dead.group(0),
+            "advice": f"Delete Korean-style literal filler opener '{m_dead.group(0)}' and front-load the core topic/finding.",
+        })
+
+    for m_hype in TITLE_HYPE_HARD_RE.finditer(norm):
+        hard_errors.append({
+            "rule": "hype_or_ai_slop_title",
+            "token": m_hype.group(0),
+            "advice": f"Remove promotional/AI-slop word '{m_hype.group(0)}' from the title; state the concrete scientific advance.",
+        })
+
+    if policy:
+        jlabel = policy["label"]
+        if policy.get("max_chars") and chars > policy["max_chars"]:
+            hard_errors.append({
+                "rule": "journal_char_limit_exceeded",
+                "advice": f"{jlabel} title cap is <= {policy['max_chars']} characters (current: {chars} chars). Compress to fit.",
+            })
+        if policy.get("max_words") and words > policy["max_words"]:
+            hard_errors.append({
+                "rule": "journal_word_limit_exceeded",
+                "advice": f"{jlabel} title cap is <= {policy['max_words']} words (current: {words} words). Trim non-essential modifiers.",
+            })
+        if policy.get("disallow_colon") and ":" in norm:
+            warnings.append({
+                "rule": "journal_colon_discouraged",
+                "advice": f"{jlabel} guidelines discourage colons/punctuation in titles; consider a single-clause nominal or declarative title.",
+            })
+    else:
+        if words > 16 or chars > 135:
+            warnings.append({
+                "rule": "title_length_above_sweet_spot",
+                "advice": f"Title is {words} words / {chars} chars (CSBL 377-paper median: 12w / 92c; sweet spot: 10–15 words, <=120 chars).",
+            })
+
+    if TITLE_NOVEL_RE.search(norm):
+        warnings.append({
+            "rule": "novel_filler",
+            "token": "novel",
+            "advice": "Avoid 'novel' in titles (0.8% in CSBL 377-paper corpus; 0.0% in ML_AI & Review); specify what is technically new instead.",
+        })
+
+    m_weak = TITLE_WEAK_OPENER_RE.search(norm)
+    if m_weak:
+        warnings.append({
+            "rule": "weak_generic_opener",
+            "token": m_weak.group(0),
+            "advice": f"Consider replacing generic opener '{m_weak.group(0)}' with a sharper topic-first or ToolName: Subtitle phrasing.",
+        })
+
+    if "?" in norm:
+        warnings.append({
+            "rule": "interrogative_title",
+            "advice": "Avoid question-mark (?) titles for original research (0.5% in CSBL corpus; lower citation rate); prefer descriptive or declarative phrasing.",
+        })
+
+    for st in _find_noun_stacks(norm):
+        warnings.append({
+            "rule": "korean_noun_stack",
+            "token": st,
+            "advice": f"Unpack long consecutive noun stack '{st}' using prepositions ('of', 'for', 'using') and hyphenated compound modifiers.",
+        })
+
+    # Flag unexplained niche ALL-CAPS acronyms outside ToolName: prefix and universal whitelist
+    tool_prefix = norm.split(":", 1)[0].strip() if ":" in norm else ""
+    for m_acr in re.finditer(r"\b([A-Z]{3,8})\b", norm):
+        tok = m_acr.group(1)
+        if tok in UNIVERSAL_TITLE_ACRONYMS:
+            continue
+        if tool_prefix and m_acr.start() < len(tool_prefix):
+            continue
+        warnings.append({
+            "rule": "unexplained_acronym_in_title",
+            "token": tok,
+            "advice": f"Verify whether acronym '{tok}' is universally understood by {policy['label'] if policy else 'target journal'} readers; spell it out if niche.",
+        })
+
+    return {
+        "title": norm,
+        "words": words,
+        "chars": chars,
+        "structure": structure,
+        "journal_policy": policy,
+        "hard_errors": hard_errors,
+        "warnings": warnings,
+        "passed": len(hard_errors) == 0,
+    }
+
+
+def _extract_content_terms(text: str) -> list[str]:
+    toks = re.findall(r"[A-Za-z][A-Za-z0-9\-]{2,}", text or "")
+    out: list[str] = []
+    seen: set[str] = set()
+    for t in toks:
+        low = t.lower().strip("-")
+        if len(low) < 3 or low in TITLE_ABSTRACT_STOPWORDS:
+            continue
+        if low not in seen:
+            seen.add(low)
+            out.append(low)
+    return out
+
+
+def _term_matches_text(term: str, haystack_lower: str) -> bool:
+    if re.search(rf"\b{re.escape(term)}\b", haystack_lower):
+        return True
+    # Stem/prefix match for inflections (e.g., pharmacokinetic/pharmacokinetics, enzyme/enzymes)
+    stem = term[:-1] if term.endswith("s") and len(term) > 4 else term
+    if len(stem) >= 5 and re.search(rf"\b{re.escape(stem[:max(5, len(stem) - 2)])}[a-z0-9\-]*", haystack_lower):
+        return True
+    # Hyphenated compound split match (e.g., "drug-drug" or "genome-scale")
+    if "-" in term:
+        parts = [p for p in term.split("-") if len(p) >= 3 and p not in TITLE_ABSTRACT_STOPWORDS]
+        if parts and all(_term_matches_text(p, haystack_lower) for p in parts):
+            return True
+    return False
+
+
+def check_title_abstract_alignment(title: str, abstract: str, journal: str = "") -> dict:
+    """Verify Promise-Delivery alignment, SEO front-loading, and CSBL Abstract gates."""
+    abs_clean = re.sub(r"\s+", " ", (abstract or "").strip())
+    abs_low = abs_clean.lower()
+    abs_words = abs_clean.split()
+    first_100 = " ".join(abs_words[:100]).lower()
+
+    key_terms = _extract_content_terms(title)
+    covered = [t for t in key_terms if _term_matches_text(t, abs_low)]
+    missing = [t for t in key_terms if t not in covered]
+    frontloaded = [t for t in key_terms if _term_matches_text(t, first_100)]
+
+    cov_ratio = round(len(covered) / max(1, len(key_terms)), 3) if key_terms else 1.0
+    front_ratio = round(len(frontloaded) / max(1, len(key_terms)), 3) if key_terms else 1.0
+
+    issues: list[dict] = []
+    if missing:
+        issues.append({
+            "severity": "HIGH" if cov_ratio < 0.6 else "MED",
+            "rule": "title_abstract_promise_gap",
+            "detail": f"Title key term(s) absent from Abstract: {missing}. Align Title scope with Abstract claims.",
+        })
+    if key_terms and front_ratio < 0.5:
+        issues.append({
+            "severity": "LOW",
+            "rule": "abstract_seo_frontloading",
+            "detail": f"Only {int(front_ratio * 100)}% of Title key terms appear in the first 100 words of the Abstract (target >= 60% for PubMed/Scholar discoverability).",
+        })
+
+    # Abstract structural/style checks
+    policy = resolve_journal_title_policy(journal)
+    max_w = (policy or {}).get("abstract_max_words", 265)
+    if len(abs_words) > max_w + 35:
+        issues.append({
+            "severity": "MED",
+            "rule": "abstract_word_count_over",
+            "detail": f"Abstract has {len(abs_words)} words (target <= {max_w} words for {(policy or {}).get('label', 'CSBL standard')}).",
+        })
+    if re.search(r"\[\d+(?:[,\s–\-]+\d+)*\]", abs_clean) or AUTHOR_YEAR_CITE_RE.search(abs_clean):
+        issues.append({
+            "severity": "MED",
+            "rule": "citation_in_abstract",
+            "detail": "Avoid numbered or author-year citations inside the Abstract unless explicitly permitted by the journal.",
+        })
+    if "—" in abs_clean:
+        issues.append({
+            "severity": "HIGH",
+            "rule": "em_dash_in_abstract",
+            "detail": "Remove em-dash (—) from the Abstract (CSBL zero em-dash invariant).",
+        })
+    ai_hits = sorted(set(BANNED_AI_RE.findall(abs_clean)))
+    if ai_hits:
+        issues.append({
+            "severity": "MED",
+            "rule": "ai_diction_in_abstract",
+            "detail": f"Replace non-corpus AI diction in Abstract: {ai_hits}.",
+        })
+    has_pivot = bool(re.search(
+        r"\b(?:here,\s*we|in\s+this\s+study,\s*we|we\s+(?:present|report|develop(?:ed)?|"
+        r"propose(?:d)?|introduce(?:d)?|investigate(?:d)?|evaluate(?:d)?|construct(?:ed)?|"
+        r"engineer(?:ed)?|describe|show|demonstrate))\b",
+        abs_clean,
+        re.I,
+    ))
+    if len(abs_words) >= 80 and not has_pivot:
+        issues.append({
+            "severity": "LOW",
+            "rule": "abstract_missing_explicit_pivot",
+            "detail": "Consider an explicit CSBL Move-3 pivot ('Here, we...' or 'In this study, we...') to separate background from your contribution.",
+        })
+
+    return {
+        "title_key_terms": key_terms,
+        "covered_in_abstract": covered,
+        "missing_from_abstract": missing,
+        "coverage_ratio": cov_ratio,
+        "frontloaded_in_first_100w_ratio": front_ratio,
+        "abstract_word_count": len(abs_words),
+        "abstract_target_max_words": max_w,
+        "has_explicit_pivot": has_pivot,
+        "issues": issues,
+        "passed": not any(i["severity"] == "HIGH" for i in issues),
+    }

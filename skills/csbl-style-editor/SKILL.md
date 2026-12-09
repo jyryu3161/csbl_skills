@@ -1,11 +1,11 @@
 ---
 name: csbl-style-editor
-version: "3.0"
+version: "3.1"
 updated_at: "2026-12-09"
 description: >-
   CSBL style 교정: scientific manuscript English editor, zero-translationese KO->EN translator,
-  1-page prose cover letters, and Clean+Tracked DOCX packages grounded in a balanced 377-paper
-  high-impact corpus (4 tracks x 8 sections). Use for CSBL style 교정, CSBL 스타일 교정, 논문 영어 교정, 한영 번역, 커버레터.
+  similar-paper Title & Abstract proposer, 1-page cover letters, and Clean+Tracked DOCX packages
+  (377-paper corpus). Use for CSBL style 교정, CSBL 스타일 교정, 논문 제목·초록 교정, 논문 영어 교정, 한영 번역.
 ---
 
 # CSBL style 교정 (`csbl-style-editor` — Empirical High-Impact Corpus Workflow)
@@ -22,6 +22,7 @@ Revise research manuscripts and cover letters in **any scientific domain** (bioi
 - **Verbs, Transitions & Anti-AI Lexicon**: [references/verb_and_syntax_lexicon.md](./references/verb_and_syntax_lexicon.md) — high-frequency reporting/method/interpretive verbs, preferred transitions, banned AI-default diction replacements, and 6 before→after syntactic rewrite patterns.
 - **4-Gate Editorial Checklists & Multi-Agent Protocol**: [references/revision_checklists.md](./references/revision_checklists.md) — parallel 3-subagent audit roles and pass/fail gates for IMRaD structure, reference style, factual/numerical fidelity, and DOCX/PDF QA.
 - **Granular ≥95-Score 3-Axis Adversarial Style-Alignment Loop (v2.2)**: [references/adversarial_95_loop_protocol.md](./references/adversarial_95_loop_protocol.md) + [scripts/adversarial_95_workflow.py](./scripts/adversarial_95_workflow.py) — parallel per-unit & per-paragraph 3-Axis Judge (**Sentence Style × Intra-Paragraph Cohesion & Flow × Meaning Preservation vs. Original Anchor**, weakest-link `min() >= 95` gate) → Holistic Reviser → Deterministic Fidelity Gate → Safe Best-Round Checkpointing → Final Semantic-Drift Auditor covering all 8 manuscript parts with Genre-Track Routing, Clean-English Guard, and optional Korean-source back-check (`source_korean`).
+- **Scientific Title & Abstract Crafting Guide (Domestic · International · 377-Paper Corpus)**: [references/title_and_abstract_guide.md](./references/title_and_abstract_guide.md) + [scripts/benchmark_title_abstract.py](./scripts/benchmark_title_abstract.py) (`csbl title-bench`) — empirical 377-paper title benchmarks by track, international journal limits (*Nature*, *Science*, *Cell*, *PNAS*, *NAR*, *BiB*) and scientometric findings (Letchford 2015, Jamali & Nikzad 2011), Korean editorial/translation guides (KCSE, KAMJE, Wordvice/Editage Korea), live OpenAlex + Europe PMC similar-paper benchmarking, Title–Abstract Promise–Delivery alignment audit, and 3–5 ranked Title proposal protocol.
 - **Korean → English Manuscript Translation Guide**: [references/korean_to_english_translation_guide.md](./references/korean_to_english_translation_guide.md) — proposition-first KO→EN drafting rules, 20+ Korean academic translationese replacements, hedge calibration, `유의미한` statistical guard, and KO→EN + ≥95-score alignment integration.
 
 ---
@@ -36,6 +37,7 @@ Revise research manuscripts and cover letters in **any scientific domain** (bioi
 6. **1-Page Bullet-Free Cover Letters**: Always write cover letters as **4 cohesive prose paragraphs** (~300–350 body words, zero `1. 2. 3.` numbered/bulleted lists) fitting cleanly on **1 single page** with verified journal editor salutation (`Editor-in-Chief` vs `Editors-in-Chief`) and all mandatory disclosures.
 7. **Baseline Triage & Minimal-Edit Author-Voice Preservation (`R17`)**: Before launching a heavy rewrite on an already-written English manuscript, ALWAYS run `audit_manuscript_style.py <draft> --triage`. If the draft is already clean publication-grade English (`LIGHT_TOUCH` recommended: `<=4.0` defects/1k words and `0` essayistic clichés), apply **surgical light-touch copyediting** (`--light-touch` / `--min-retention 0.85`), fixing ONLY actual defects, word-limit overages, and journal-guideline items while keeping clean author sentences verbatim (`>=85–95%` word retention). Reserve full multi-round adversarial paraphrasing (`FULL_ALIGN`) for rough ESL drafts, KO→EN translations, or drafts with heavy AI/essayistic drift.
 8. **Never Modify Source Originals, Canonical Track Changes Author (`R15`) & Zero Post-Loop Manual Prose Edits**: Always read source manuscripts and journal templates read-only into a fresh dated submission folder. When running the full `adversarial_95_workflow.py` loop (mining full-body Review JATS XMLs via `exemplar_loader.py` for Review tracks and actively eliminating essayistic clichés per `R16`), emit final DOCX prose directly from converged ≥95 output and verify via `--require-converged <workflow_output.json> --strict`; when running `LIGHT_TOUCH` surgical copyediting, verify via `--orig <original.docx> --min-retention 0.85 --strict`. Always attribute Track Changes revisions strictly to `w:author="CSBL Style Editor"` (`style_rules.CANONICAL_TRACKED_AUTHOR`).
+9. **Evidence-Based Title Proposal & Title–Abstract Alignment**: Whenever editing a full manuscript, translating a Korean draft, or revising a Title/Abstract, ALWAYS consult [references/title_and_abstract_guide.md](./references/title_and_abstract_guide.md) and run `scripts/benchmark_title_abstract.py` (`csbl title-bench`) to survey comparable peer-reviewed papers (OpenAlex + Europe PMC, including target journal when specified). Eliminate deadwood Korean openers (`A study on...`), hype (`Novel`, `Revolutionizing`), long noun stacks, trailing periods, em-dashes, and unexplained niche acronyms; verify Title–Abstract Promise–Delivery alignment and PubMed/Scholar SEO front-loading; and present **3–5 ranked Title proposals** alongside real comparable published titles (never fabricate comparable papers when offline).
 
 ---
 
@@ -58,6 +60,14 @@ When the user provides a Korean manuscript draft, outline, section prose, Figure
    ```bash
    python3 <skill_dir>/scripts/extract_corpus_style.py <reference_papers_dir>
    ```
+3. **Similar-Paper Title & Abstract Benchmarking (Mandatory whenever Title or Abstract is in scope)**: Run `benchmark_title_abstract.py` (`csbl title-bench`) to retrieve 15–25 real comparable papers (field + target journal) and audit Title–Abstract alignment against domestic/international standards before proposing titles or editing the abstract:
+   ```bash
+   python3 <skill_dir>/scripts/benchmark_title_abstract.py \
+       --manuscript <draft_manuscript> \
+       [--journal "<Target Journal>"] \
+       --track ML_AI|Hybrid_ML_GEM|Metabolic_Modeling|Metabolic_Engineering|Review \
+       --out-dir <out_dir>
+   ```
 
 ### Stage 2: Parallel Multi-Agent Audit (Full Manuscripts >2,500 Words)
 Invoke **3 read-only audit passes** (in parallel via subagents when supported by Claude Code, Codex, or Antigravity, or sequentially) following [references/revision_checklists.md](./references/revision_checklists.md):
@@ -69,8 +79,9 @@ Invoke **3 read-only audit passes** (in parallel via subagents when supported by
 
 ### Stage 3: Section-by-Section Revision & 1-Page Cover Letter
 1. Reconcile all subagent findings prioritizing: **Factual/Numerical Fidelity > IMRaD Structure > Reference-Corpus Style**.
-2. Revise each section strictly by its discourse template in [references/section_patterns_and_moves.md](./references/section_patterns_and_moves.md):
-   - **Abstract**: 5-move linear arc (~180–265 words), fits on Page 1 with Title + Authors + Keywords.
+2. Revise each section strictly by its discourse template in [references/section_patterns_and_moves.md](./references/section_patterns_and_moves.md) and [references/title_and_abstract_guide.md](./references/title_and_abstract_guide.md):
+   - **Title**: Audit draft title via `benchmark_title_abstract.py` / `audit_manuscript_style.py --title "..." --journal "..."`; strip deadwood (`A study on`), hype (`Novel`, `Revolutionizing`), noun stacks, trailing periods, and obscure acronyms; match target-journal caps & capitalization (`Sentence case` vs `Title Case`); deliver **3–5 ranked Title proposals** (Recommended Target-Journal Optimal, ToolName: Subtitle, CSBL Crisp Descriptive, Declarative Finding-First, Ultra-Compact ≤12w/90c) grounded in real comparable papers.
+   - **Abstract**: 5-move linear arc (~180–265 words, or journal cap e.g. *Nature* ≤200w), 100% Promise–Delivery alignment with the chosen Title, front-loaded domain SEO keywords in first 100 words, zero citations, fits on Page 1 with Title + Authors + Keywords.
    - **Introduction**: 4–6 paragraph funnel; collapse any trailing result paragraphs into **one** closing `"Here, we..."` / `"In this study, we..."` design paragraph (mark removed paragraphs as tracked deletions in Tracked DOCX).
    - **Materials and Methods**: Past passive procedural sentences (`we` < 2%), present tense for equations, all datasets/metrics defined before Results.
    - **Results**: 4-move arc (`To [verb]..., we...` → `compared with`/`respectively` report → parenthetical `(Table X)` → understated takeaway); split >220-word paragraphs cleanly.
@@ -123,6 +134,7 @@ This workflow runs **identically across Claude Code, OpenAI Codex, and Antigravi
 
 ## Completion Report Checklist
 Report concisely to the user:
+- **Title Proposals & Similar-Paper Benchmark**: 3–5 ranked Title candidates with word/char counts, rationale citing real comparable published papers (from `title_abstract_benchmark.md`) and domestic/international title rules, plus Title–Abstract alignment score.
 - Before vs. after stylometric metrics (em-dashes, mean/max sentence length, semicolons, word counts by section).
 - Structural & IMRaD fixes applied (especially Introduction consolidation and section relocations).
 - Verification results (`audit_manuscript_style.py` hard errors = 0, Clean == Accept-All(Tracked), sequential citations, 0 lost numbers, Cover Letter = 1 page).

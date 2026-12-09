@@ -19,6 +19,7 @@ Commands:
   csbl refine            Run EGM Goldfish Triage + monotonic rollback refinement loop until Peer-2 >= target
   csbl fork              Fork an existing run (`events.jsonl` + deliverables) into a "What-If" branch
   csbl manuscript|style  Run CSBL style 교정 (3-LLM KO->EN translation or English manuscript editing + strict audit)
+  csbl title-bench       Survey live similar published papers (OpenAlex+EuropePMC) & audit Title/Abstract alignment
   csbl distill           Extract reusable Golden Template (golden_prompt.md + learned_rules.md + assets)
   csbl evolve            Fold a validated Golden Template back into csbl_skills (+ optional GitHub commit & push)
 """
@@ -257,6 +258,28 @@ def cmd_manuscript(args) -> int:
         "--track", args.track, "--agents", args.agents,
         "--out-dir", args.out_dir, "--timeout", str(args.timeout),
     ]
+    return _run(cmd)
+
+
+def cmd_title_bench(args) -> int:
+    script = REPO_ROOT / "skills" / "csbl-style-editor" / "scripts" / "benchmark_title_abstract.py"
+    cmd = [sys.executable, str(script), "--track", args.track, "--years", str(args.years), "--limit", str(args.limit)]
+    if args.manuscript:
+        cmd += ["--manuscript", args.manuscript]
+    if args.title:
+        cmd += ["--title", args.title]
+    if args.abstract:
+        cmd += ["--abstract", args.abstract]
+    if args.query:
+        cmd += ["--query", args.query]
+    if args.journal:
+        cmd += ["--journal", args.journal]
+    if args.out_dir:
+        cmd += ["--out-dir", args.out_dir]
+    if args.offline:
+        cmd.append("--offline")
+    if args.strict:
+        cmd.append("--strict")
     return _run(cmd)
 
 
@@ -577,6 +600,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_ms.add_argument("--out-dir", required=True)
     p_ms.add_argument("--timeout", type=int, default=420)
     p_ms.set_defaults(func=cmd_manuscript)
+
+    p_tb = sub.add_parser("title-bench", help="Survey similar published papers (OpenAlex/Europe PMC) & audit Title/Abstract")
+    p_tb.add_argument("--manuscript", default="", help="Draft manuscript path (.docx, .md, .txt)")
+    p_tb.add_argument("--title", default="", help="Draft title (overrides extracted title)")
+    p_tb.add_argument("--abstract", default="", help="Draft abstract text or file path")
+    p_tb.add_argument("--query", default="", help="Custom search query (auto-derived if omitted)")
+    p_tb.add_argument("--journal", default="", help="Target journal name (e.g. 'Briefings in Bioinformatics')")
+    p_tb.add_argument("--track", default="ML_AI", choices=["ML_AI", "Hybrid_ML_GEM", "Metabolic_Modeling", "Metabolic_Engineering", "Review"])
+    p_tb.add_argument("--years", type=int, default=7)
+    p_tb.add_argument("--limit", type=int, default=15)
+    p_tb.add_argument("--out-dir", default="")
+    p_tb.add_argument("--offline", action="store_true")
+    p_tb.add_argument("--strict", action="store_true")
+    p_tb.set_defaults(func=cmd_title_bench)
 
     p_dis = sub.add_parser("distill", help="Extract reusable Golden Template from a winning deliverable")
     p_dis.add_argument("--run-dir", required=True)
