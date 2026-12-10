@@ -3,7 +3,7 @@
 > **Commercial-Grade Cross-LLM Research, Manuscript, Grant Proposal, Teaching & PI Operating Suite**  
 > Identical, publication-grade output quality across **Antigravity (Gemini)**, **Claude Code**, and **OpenAI Codex**.
 
-![Version](https://img.shields.io/badge/version-2.10.0-1B365D)
+![Version](https://img.shields.io/badge/version-2.15.0-1B365D)
 ![Skills](https://img.shields.io/badge/skills-33%20csbl--*-0072B2)
 ![Compatibility](https://img.shields.io/badge/plugins-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-009E73)
 ![Benchmarks](https://img.shields.io/badge/blind%20judgments-368%20verified-D97706)

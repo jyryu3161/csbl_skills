@@ -883,21 +883,25 @@ def check_title_abstract_alignment(title: str, abstract: str, journal: str = "")
 
 
 # ---------------------------------------------------------------------------
-# 11. Cross-Section Anti-Copy-Paste & IMRaD Section-Role Boundary Guards (R19)
-#     Empirically grounded in 267 published Research papers from the 377-paper
-#     CSBL corpus (Abstract vs Methods 0.0%, Results 0.8%, Discussion 1.9%,
-#     Conclusion 2.7%, Intro 5.2% verbatim overlap). Prevents cut-and-paste
-#     abstracts and enforces strict sentence/paragraph role boundaries.
+# 11. Cross-Section Anti-Copy-Paste & Full 8-Section IMRaD Role Guards (R19)
+#     Empirically calibrated on 267 published Research papers in the 377-paper
+#     CSBL corpus (Abstract<->Methods 0.0%, Results 0.8%, Discussion 1.9%,
+#     Conclusion 2.7%, Intro 5.2%; Discussion<->Conclusion 3.6%;
+#     Results<->Conclusion 4.5%; Figure Legends<->Discussion 1.9%;
+#     Table Captions we/our 0.0%). Enforces strict per-section roles across
+#     ALL 8 sections: Abstract, Introduction, Methods, Results, Discussion,
+#     Conclusion, Figure Legends, and Table Captions.
 # ---------------------------------------------------------------------------
 _ABBREV_DOT_RE = re.compile(r"\b(et\s+al|Fig|Figs|Eq|Eqs|Ref|Refs|Tab|Dr|Prof|No|nos|vs|e\.g|i\.e|etc|Vol|v\d)\.", re.I)
 _INLINE_MARKUP_RE = re.compile(r"\*\*\*([^*]+)\*\*\*|\*\*([^*]+)\*\*|\*([^*]+)\*|\^\{([^}]+)\}|_\{([^}]+)\}")
 _CALLOUT_PAREN_RE = re.compile(r"\((?:Supplementary\s+)?(?:Figs?\.?|Figures?|Tables?|Methods?|Text|Data)[^)]*\)", re.I)
 _BRACKET_CITE_RE = re.compile(r"\[\d+(?:[,\s–\-]+\d+)*\]")
 _ABSTRACT_FIG_CALLOUT_RE = re.compile(r"\((?:Supplementary\s+)?(?:Fig(?:ure)?s?\.?|Tables?)\s*S?\d+[A-Za-z]?(?:[,\s–\-]+[^)]*)?\)", re.I)
-_ABSTRACT_PROC_MINUTIAE_RE = re.compile(
+_PROCEDURAL_MINUTIAE_RE = re.compile(
     r"\b(?:AdamW?\s+optimizer|learning\s+rate\s+of\s+[\de.\-]+|batch\s+size\s+of\s+\d+|"
+    r"dropout\s+rate\s+of\s+0?\.\d+|weight\s+decay\s+of\s+[\de.\-]+|"
     r"random\s+seed\s+\d+|PyTorch\s+\d|TensorFlow\s+\d|Python\s+3\.\d+|"
-    r"https?://github\.com/\S+|hyperparameter\s+grid)\b",
+    r"hyperparameter\s+grid)\b",
     re.I,
 )
 _INTRO_PIVOT_OPENER_RE = re.compile(
@@ -921,11 +925,41 @@ _INTRO_OWN_STUDY_RE = re.compile(
     re.I,
 )
 _INTRO_RESULT_LEAK_RE = re.compile(
-    r"(?:\b(?:achieved|outperformed|exceeded|surpassed|selected\s+by\s+ablation|"
+    r"(?:\b(?:achieved\s+(?:an?\s+|the\s+)?(?:highest|best|superior|state-of-the-art|accuracy|AUROC|AUC|AUPRC|R[²2]|F1|\d+(?:\.\d+)?%?)|"
+    r"outperformed|exceeded|surpassed|selected\s+by\s+ablation|"
     r"reduced\s+\w+(?:\s+\w+)?\s+from\s+\d+(?:\.\d+)?%?\s+to\s+\d+(?:\.\d+)?%?|"
     r"improved\s+\w+(?:\s+\w+)?\s+(?:by|from)\s+\d+(?:\.\d+)?%?)\b"
     r"|(?:R[²2]|AUROC|AUC|AUPRC|RMSE|MAE|F1)\s*(?:=|of)\s*0?\.\d+"
     r"|\b[pP]\s*[<≤=]\s*0\.\d+)",
+)
+_METHODS_RESULT_LEAK_RE = re.compile(
+    r"(?:\b(?:achieved\s+(?:an?|the)\s+(?:highest|best|R[²2]|AUROC|AUC|accuracy|F1)|"
+    r"outperformed|exceeded\s+(?:all|the)\s+baselines?|selected\s+by\s+ablation|"
+    r"significantly\s+(?:improved|outperformed|exceeded)|"
+    r"showed\s+the\s+(?:highest|lowest|best)\s+(?:R[²2]|AUROC|AUC|RMSE|error|accuracy))\b"
+    r"|(?:R[²2]|AUROC|AUC|AUPRC|RMSE|MAE|F1)\s*(?:=|of)\s*0?\.\d+)",
+    re.I,
+)
+_METHODS_STAT_THRESHOLD_RE = re.compile(
+    r"\b(?:threshold|cutoff|cut-off|significance\s+level|considered\s+(?:statistically\s+)?significant|alpha\s*=)\b",
+    re.I,
+)
+_INTERPRETIVE_SPECULATION_RE = re.compile(
+    r"\b(?:one\s+possible\s+explanation|taken\s+together,|these\s+findings\s+(?:suggest|highlight|demonstrate|indicate)|"
+    r"limitations?\s+of\s+this\s+study|future\s+(?:work|studies)\s+(?:should|could|will|may))\b",
+    re.I,
+)
+_SUBJECT_FIG_TABLE_RE = re.compile(
+    r"(?:^|\.\s+)(?:Fig\.|Figure|Table)\s+S?\d+[A-Za-z]?\s+(?:shows|showed|demonstrates|demonstrated|illustrates|illustrated|presents|presented|summarizes|summarized|depicts|depicted)\b",
+)
+_FIRST_PERSON_RE = re.compile(r"\b(?:[Ww]e|[Oo]ur|(?<!\d\s)(?<!\d)us)\b")
+_SUMMARY_OPENER_RE = re.compile(
+    r"^(?:In\s+(?:conclusion|summary),|To\s+(?:conclude|summarize),|Taken\s+together,|Overall,\s+(?:our|these)\s+(?:results|findings))\b",
+    re.I,
+)
+_LIMITATION_CUE_RE = re.compile(
+    r"\b(?:limitations?|caveats?|future\s+(?:work|studies)|remain(?:s)?\s+to\s+be|should\s+be\s+noted|constrained\s+by|drawbacks?)\b",
+    re.I,
 )
 _DECIMAL_METRIC_RE = re.compile(r"\b(?:\d+\.\d+%?|\d{1,3}(?:,\d{3})*%)\b")
 
@@ -948,43 +982,60 @@ def _normalize_sentence_tokens(sent: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", s.lower())
 
 
+def _canonical_section_map(sections: dict[str, list[str]]) -> dict[str, list[str]]:
+    alias_map = {
+        "introduction": "intro",
+        "materials and methods": "methods",
+        "materials_and_methods": "methods",
+        "conclusions": "conclusion",
+        "figure legends": "figure_legends",
+        "table captions": "table_captions",
+    }
+    norm_sec: dict[str, list[str]] = {}
+    for raw_k, plist in (sections or {}).items():
+        k = alias_map.get(raw_k.lower().strip(), raw_k.lower().strip())
+        norm_sec.setdefault(k, []).extend([p for p in (plist or []) if p and p.strip()])
+    return norm_sec
+
+
 def find_cross_section_verbatim_overlap(
     sections: dict[str, list[str]],
     high_sim_threshold: float = 0.78,
     warn_sim_threshold: float = 0.68,
     min_words: int = 10,
 ) -> list[dict]:
-    """Detect verbatim or near-verbatim sentence copy-paste across IMRaD sections (R19).
-
-    Checks:
-      - Abstract vs. Introduction, Methods, Results, Discussion, Conclusion
-        (HIGH if sim >= 0.78 OR contiguous verbatim match >= 14 words with Jaccard >= 0.55;
-         MED if 0.68 <= sim < 0.78)
-      - Introduction vs. Discussion / Conclusion (MED if sim >= 0.80)
-    """
+    """Detect verbatim or near-verbatim sentence copy-paste across ALL 8 IMRaD sections (R19)."""
+    canon = _canonical_section_map(sections)
     norm_sec: dict[str, list[tuple[int, str, list[str]]]] = {}
-    alias_map = {"introduction": "intro", "materials and methods": "methods", "conclusions": "conclusion"}
-    for raw_k, plist in (sections or {}).items():
-        k = alias_map.get(raw_k.lower(), raw_k.lower())
+    for k, plist in canon.items():
         entries = norm_sec.setdefault(k, [])
-        for pi, para in enumerate(plist or [], 1):
+        for pi, para in enumerate(plist, 1):
             for s in split_clean_sentences(para, min_words=min_words):
                 toks = _normalize_sentence_tokens(s)
                 if len(toks) >= min_words:
                     entries.append((pi, s, toks))
 
     hits: list[dict] = []
+    # (sec_a, sec_b, high_sim, high_contig, high_jacc, warn_sim)
     pair_specs = [
-        ("abstract", "intro", True),
-        ("abstract", "methods", True),
-        ("abstract", "results", True),
-        ("abstract", "discussion", True),
-        ("abstract", "conclusion", True),
-        ("intro", "discussion", False),
-        ("intro", "conclusion", False),
+        ("abstract", "intro", high_sim_threshold, 14, 0.55, warn_sim_threshold),
+        ("abstract", "methods", high_sim_threshold, 14, 0.55, warn_sim_threshold),
+        ("abstract", "results", high_sim_threshold, 14, 0.55, warn_sim_threshold),
+        ("abstract", "discussion", high_sim_threshold, 14, 0.55, warn_sim_threshold),
+        ("abstract", "conclusion", high_sim_threshold, 14, 0.55, warn_sim_threshold),
+        ("conclusion", "intro", 0.82, 16, 0.60, 0.72),
+        ("conclusion", "results", 0.82, 16, 0.60, 0.72),
+        ("conclusion", "discussion", 0.82, 16, 0.60, 0.72),
+        ("discussion", "intro", 0.85, 16, 0.60, 0.74),
+        ("discussion", "results", 0.85, 16, 0.60, 0.74),
+        ("methods", "results", 0.85, 16, 0.60, 0.74),
+        ("figure_legends", "discussion", 0.80, 14, 0.55, 0.70),
+        ("figure_legends", "results", 1.01, 999, 1.0, 0.85),  # MED-only: legends occasionally echo concise condition clauses
+        ("table_captions", "results", 0.82, 14, 0.55, 0.72),
+        ("table_captions", "discussion", 0.82, 14, 0.55, 0.72),
     ]
 
-    for sec_a, sec_b, is_abs_pair in pair_specs:
+    for sec_a, sec_b, hi_sim, hi_contig, hi_jacc, w_sim in pair_specs:
         list_a = norm_sec.get(sec_a, [])
         list_b = norm_sec.get(sec_b, [])
         if not list_a or not list_b:
@@ -1005,14 +1056,10 @@ def find_cross_section_verbatim_overlap(
                 longest = sm.find_longest_match(0, len(ta), 0, len(tb)).size
 
                 sev = ""
-                if is_abs_pair:
-                    if sim >= high_sim_threshold or (longest >= 14 and jacc >= 0.55):
-                        sev = "HIGH"
-                    elif sim >= warn_sim_threshold:
-                        sev = "MED"
-                else:
-                    if sim >= 0.80 or (longest >= 16 and jacc >= 0.60):
-                        sev = "MED"
+                if sim >= hi_sim or (longest >= hi_contig and jacc >= hi_jacc):
+                    sev = "HIGH"
+                elif sim >= w_sim:
+                    sev = "MED"
 
                 if sev and (best_hit is None or sim > best_hit["similarity"]):
                     best_hit = {
@@ -1027,7 +1074,7 @@ def find_cross_section_verbatim_overlap(
                         "source_excerpt": sa[:150],
                         "target_excerpt": sb[:150],
                         "advice": (
-                            f"Rewrite {sec_a} P{pa_idx} at {sec_a}-appropriate synthesis altitude instead of "
+                            f"Rewrite {sec_a} P{pa_idx} at {sec_a}-appropriate functional altitude instead of "
                             f"copying {sec_b} P{pb_idx} verbatim (sim={sim:.2f}, contiguous={longest}w; R19)."
                         ),
                     }
@@ -1039,13 +1086,8 @@ def find_cross_section_verbatim_overlap(
 
 
 def audit_section_roles(sections: dict[str, list[str]]) -> list[dict]:
-    """Audit section-specific IMRaD functional boundaries (Abstract, Introduction, Conclusion; R19)."""
-    alias_map = {"introduction": "intro", "materials and methods": "methods", "conclusions": "conclusion"}
-    norm_sec: dict[str, list[str]] = {}
-    for raw_k, plist in (sections or {}).items():
-        k = alias_map.get(raw_k.lower(), raw_k.lower())
-        norm_sec.setdefault(k, []).extend(plist or [])
-
+    """Audit section-specific IMRaD functional boundaries across ALL 8 manuscript sections (R19)."""
+    norm_sec = _canonical_section_map(sections)
     issues: list[dict] = []
 
     # 1. Abstract Role Boundaries
@@ -1069,7 +1111,7 @@ def audit_section_roles(sections: dict[str, list[str]]) -> list[dict]:
                 "token": m_fig.group(0),
                 "advice": f"Remove figure/table callout '{m_fig.group(0)}' from the Abstract; Abstracts must be self-contained (R19).",
             })
-        m_proc = _ABSTRACT_PROC_MINUTIAE_RE.search(abs_text)
+        m_proc = _PROCEDURAL_MINUTIAE_RE.search(abs_text)
         if m_proc:
             issues.append({
                 "rule": "abstract_procedural_minutiae",
@@ -1086,7 +1128,7 @@ def audit_section_roles(sections: dict[str, list[str]]) -> list[dict]:
                 "advice": "Add an explicit Move-3 study pivot ('Here, we...' / 'In this study, we...' / 'We developed...') around sentence 3 of the Abstract (R19).",
             })
 
-    # 2. Introduction Role Boundaries (Funnel + Strictly ONE Closing Overview + Zero Result Leaks)
+    # 2. Introduction Role Boundaries (Funnel + Strictly ONE Closing Overview + Zero Result/Methods Leaks)
     intro_paras = norm_sec.get("intro", [])
     if intro_paras:
         pivot_indices = [
@@ -1120,7 +1162,16 @@ def audit_section_roles(sections: dict[str, list[str]]) -> list[dict]:
                 "advice": "Close Introduction with a dedicated final study-overview paragraph ('Here, we...' / 'In this study, we...') stating aims and design stages (R19).",
             })
 
-        # Detect leaked current-study results in Introduction (never flagging cited prior-work benchmarks)
+        m_iproc = _PROCEDURAL_MINUTIAE_RE.search(" ".join(intro_paras))
+        if m_iproc:
+            issues.append({
+                "rule": "intro_methods_procedural_leak",
+                "severity": "MED",
+                "section": "intro",
+                "token": m_iproc.group(0),
+                "advice": f"Move granular parameter/implementation detail '{m_iproc.group(0)}' from Introduction to Materials and Methods (R19).",
+            })
+
         for pi, para in enumerate(intro_paras, 1):
             is_final = (pi == len(intro_paras))
             for s in split_clean_sentences(para, min_words=6):
@@ -1150,20 +1201,279 @@ def audit_section_roles(sections: dict[str, list[str]]) -> list[dict]:
                         "advice": f"Verify Intro P{pi} sentence is cited prior work, not an uncited leak of current-study results: '{s[:90]}...'",
                     })
 
-    # 3. Conclusion Role Boundary (Conceptual synthesis, not a raw metric laundry list)
+    # 3. Materials & Methods Role Boundaries (Past Passive Protocol; Zero Result Leaks or Speculation)
+    meth_paras = norm_sec.get("methods", [])
+    if meth_paras:
+        meth_sents = [s for p in meth_paras for s in split_clean_sentences(p, min_words=5)]
+        if meth_sents:
+            we_cnt = sum(1 for s in meth_sents if _FIRST_PERSON_RE.search(s))
+            we_pct = 100.0 * we_cnt / len(meth_sents)
+            if we_pct > 15.0 and we_cnt >= 2:
+                issues.append({
+                    "rule": "methods_first_person_bloat",
+                    "severity": "HIGH",
+                    "section": "methods",
+                    "advice": (
+                        f"Materials and Methods uses first-person we/our in {we_pct:.1f}% of sentences ({we_cnt}/{len(meth_sents)}; "
+                        "CSBL Core benchmark <2%). Convert procedural steps to impersonal past passive voice (R19)."
+                    ),
+                })
+            elif we_pct > 5.0 and we_cnt >= 2:
+                issues.append({
+                    "rule": "methods_first_person_elevated",
+                    "severity": "MED",
+                    "section": "methods",
+                    "advice": f"Materials and Methods uses we/our in {we_pct:.1f}% of sentences (target <2% past passive; R19).",
+                })
+        for pi, para in enumerate(meth_paras, 1):
+            for s in split_clean_sentences(para, min_words=6):
+                if _METHODS_RESULT_LEAK_RE.search(s) and not _METHODS_STAT_THRESHOLD_RE.search(s) and not _BRACKET_CITE_RE.search(s):
+                    issues.append({
+                        "rule": "methods_result_or_ablation_leak",
+                        "severity": "HIGH",
+                        "section": "methods",
+                        "paragraph": pi,
+                        "excerpt": s[:140],
+                        "advice": (
+                            f"Materials and Methods P{pi} leaks benchmark outcomes or ablation winners ('{s[:90]}...'). "
+                            "Keep Methods strictly procedural and move performance outcomes to Results (R19)."
+                        ),
+                    })
+                m_spec = _INTERPRETIVE_SPECULATION_RE.search(s)
+                if m_spec:
+                    issues.append({
+                        "rule": "methods_interpretive_speculation",
+                        "severity": "HIGH",
+                        "section": "methods",
+                        "paragraph": pi,
+                        "token": m_spec.group(0),
+                        "advice": (
+                            f"Materials and Methods P{pi} contains interpretive Discussion prose ('{m_spec.group(0)}'). "
+                            "Relocate interpretation/future work to Discussion (R19)."
+                        ),
+                    })
+
+    # 4. Results Role Boundaries (Evidence-First Quantitative Report; Parenthetical Callouts; Zero Methods/Discussion Overflow)
+    res_paras = norm_sec.get("results", [])
+    if res_paras:
+        for pi, para in enumerate(res_paras, 1):
+            m_subj = _SUBJECT_FIG_TABLE_RE.search(para)
+            if m_subj:
+                issues.append({
+                    "rule": "results_subject_figure_callout",
+                    "severity": "HIGH",
+                    "section": "results",
+                    "paragraph": pi,
+                    "token": m_subj.group(0).strip(),
+                    "advice": (
+                        f"Results P{pi} uses figure/table as grammatical subject ('{m_subj.group(0).strip()}'). "
+                        "Lead with the scientific finding and anchor visually in parentheses '(Fig. X)' / '(Table X)' (99.7% CSBL Core; R19)."
+                    ),
+                })
+            m_rproc = _PROCEDURAL_MINUTIAE_RE.search(para)
+            if m_rproc:
+                issues.append({
+                    "rule": "results_methods_procedural_dump",
+                    "severity": "HIGH",
+                    "section": "results",
+                    "paragraph": pi,
+                    "token": m_rproc.group(0),
+                    "advice": (
+                        f"Results P{pi} contains granular Methods setup detail ('{m_rproc.group(0)}'). "
+                        "Move hyperparameters, software versions, and training recipes to Materials and Methods (R19)."
+                    ),
+                })
+            m_rspec = _INTERPRETIVE_SPECULATION_RE.search(para)
+            if m_rspec:
+                issues.append({
+                    "rule": "results_discussion_speculation_leak",
+                    "severity": "MED",
+                    "section": "results",
+                    "paragraph": pi,
+                    "token": m_rspec.group(0),
+                    "advice": (
+                        f"Results P{pi} contains broad Discussion/Limitations framing ('{m_rspec.group(0)}'). "
+                        "Keep Results takeaways narrowly in-scope and move explanations/limitations/future work to Discussion (R19)."
+                    ),
+                })
+        if norm_sec.get("discussion") and len(res_paras) >= 2 and _SUMMARY_OPENER_RE.match(res_paras[-1].strip()):
+            issues.append({
+                "rule": "results_redundant_summary_para",
+                "severity": "MED",
+                "section": "results",
+                "advice": "Delete or trim redundant end-of-Results mini-summary paragraph immediately preceding Discussion (R19).",
+            })
+
+    # 5. Discussion Role Boundaries (Causal Interpretation, Literature Context, Limitations; Zero Methods Dumps / Redundant Closers)
+    disc_paras = norm_sec.get("discussion", [])
+    if disc_paras:
+        disc_text = " ".join(disc_paras)
+        m_dproc = _PROCEDURAL_MINUTIAE_RE.search(disc_text)
+        if m_dproc:
+            issues.append({
+                "rule": "discussion_methods_procedural_dump",
+                "severity": "HIGH",
+                "section": "discussion",
+                "token": m_dproc.group(0),
+                "advice": f"Move granular implementation detail '{m_dproc.group(0)}' from Discussion to Materials and Methods (R19).",
+            })
+        pm_count = disc_text.count("±")
+        if pm_count >= 6:
+            issues.append({
+                "rule": "discussion_raw_metric_table_dump",
+                "severity": "MED",
+                "section": "discussion",
+                "advice": (
+                    f"Discussion repeats {pm_count} '±' mean/SD values. Keep raw metric tabulations in Results "
+                    "and synthesize qualitative patterns and mechanisms in Discussion (R19)."
+                ),
+            })
+        if norm_sec.get("conclusion") and len(disc_paras) >= 2 and _SUMMARY_OPENER_RE.match(disc_paras[-1].strip()):
+            issues.append({
+                "rule": "discussion_pre_conclusion_mini_summary",
+                "severity": "MED",
+                "section": "discussion",
+                "advice": "Remove redundant concluding mini-summary at the end of Discussion when a separate Conclusion section follows (R19).",
+            })
+        if len(disc_paras) >= 3 and not norm_sec.get("limitations") and not _LIMITATION_CUE_RE.search(disc_text):
+            issues.append({
+                "rule": "discussion_missing_limitations",
+                "severity": "MED",
+                "section": "discussion",
+                "advice": "Discussion lacks explicit methodological limitations paired with concrete future steps (Move 4 of CSBL Discussion arc; R19).",
+            })
+
+    # 6. Conclusion Role Boundaries (Conceptual Synthesis ~95–150w; Zero Metric Laundry List / Fig Pointers)
     conc_paras = norm_sec.get("conclusion", [])
     if conc_paras:
         conc_text = " ".join(conc_paras)
+        conc_words = len(conc_text.split())
         dec_metrics = _DECIMAL_METRIC_RE.findall(conc_text)
-        if len(dec_metrics) >= 5:
+        if len(dec_metrics) >= 8:
+            issues.append({
+                "rule": "conclusion_metric_laundry_list",
+                "severity": "HIGH",
+                "section": "conclusion",
+                "advice": (
+                    f"Conclusion lists {len(dec_metrics)} decimal/percentage metrics ({dec_metrics[:6]}). "
+                    "Synthesize qualitative advances and principles (~95–150w) without re-tabulating Results decimals (R19)."
+                ),
+            })
+        elif len(dec_metrics) >= 5:
             issues.append({
                 "rule": "conclusion_metric_laundry_list",
                 "severity": "MED",
                 "section": "conclusion",
                 "advice": (
                     f"Conclusion lists {len(dec_metrics)} decimal/percentage metrics ({dec_metrics[:6]}); "
-                    "keep Conclusion at qualitative synthesis altitude (~95–140w) without re-tabulating Results decimals (R19)."
+                    "keep Conclusion at qualitative synthesis altitude (~95–150w) without re-tabulating Results decimals (R19)."
                 ),
             })
+        m_cfig = _ABSTRACT_FIG_CALLOUT_RE.search(conc_text)
+        if m_cfig:
+            issues.append({
+                "rule": "conclusion_fig_table_callout",
+                "severity": "HIGH",
+                "section": "conclusion",
+                "token": m_cfig.group(0),
+                "advice": f"Remove figure/table pointer '{m_cfig.group(0)}' from Conclusion; anchor visual panels strictly in Results/Methods (R19).",
+            })
+        if _BRACKET_CITE_RE.search(conc_text) or AUTHOR_YEAR_CITE_RE.search(conc_text):
+            issues.append({
+                "rule": "conclusion_new_citation",
+                "severity": "MED",
+                "section": "conclusion",
+                "advice": "Avoid introducing citations in Conclusion; place literature comparisons in Introduction or Discussion (R19).",
+            })
+        if conc_words > 260:
+            issues.append({
+                "rule": "conclusion_word_bloat",
+                "severity": "MED",
+                "section": "conclusion",
+                "advice": f"Conclusion is {conc_words} words (CSBL target: concise ~95–150w conceptual synthesis; R19).",
+            })
+
+    # 7. Figure Legends Role Boundaries (Self-Contained Panel & Stat Key; 0% we/our; Zero Discussion Overflow)
+    fig_paras = norm_sec.get("figure_legends", [])
+    if fig_paras:
+        for pi, para in enumerate(fig_paras, 1):
+            m_fp = _FIRST_PERSON_RE.search(para)
+            if m_fp:
+                issues.append({
+                    "rule": "figure_legend_first_person",
+                    "severity": "HIGH",
+                    "section": "figure_legends",
+                    "paragraph": pi,
+                    "token": m_fp.group(0),
+                    "advice": (
+                        f"Figure Legend P{pi} uses first-person '{m_fp.group(0)}' (CSBL target: 0%). "
+                        "Describe panels objectively without 'we/our/us' (R19)."
+                    ),
+                })
+            m_fdisc = _INTERPRETIVE_SPECULATION_RE.search(para)
+            if m_fdisc:
+                issues.append({
+                    "rule": "figure_legend_discussion_overflow",
+                    "severity": "HIGH",
+                    "section": "figure_legends",
+                    "paragraph": pi,
+                    "token": m_fdisc.group(0),
+                    "advice": (
+                        f"Figure Legend P{pi} contains Discussion interpretation ('{m_fdisc.group(0)}'). "
+                        "Restrict legends to title, panel encodings, abbreviations, n, error bars, and statistical tests (R19)."
+                    ),
+                })
+            m_fproc = _PROCEDURAL_MINUTIAE_RE.search(para)
+            if m_fproc:
+                issues.append({
+                    "rule": "figure_legend_methods_dump",
+                    "severity": "MED",
+                    "section": "figure_legends",
+                    "paragraph": pi,
+                    "token": m_fproc.group(0),
+                    "advice": f"Move training/software minutiae '{m_fproc.group(0)}' from Figure Legend P{pi} to Materials and Methods (R19).",
+                })
+
+    # 8. Table Captions Role Boundaries (Terse Nominal Title + Footnotes; 0% we/our; Zero Discussion Overflow)
+    tbl_paras = norm_sec.get("table_captions", [])
+    if tbl_paras:
+        for pi, para in enumerate(tbl_paras, 1):
+            m_tp = _FIRST_PERSON_RE.search(para)
+            if m_tp:
+                issues.append({
+                    "rule": "table_caption_first_person",
+                    "severity": "HIGH",
+                    "section": "table_captions",
+                    "paragraph": pi,
+                    "token": m_tp.group(0),
+                    "advice": (
+                        f"Table Caption P{pi} uses first-person '{m_tp.group(0)}' (corpus rate: 0.0%). "
+                        "Write terse nominal titles and concise footnotes only (R19)."
+                    ),
+                })
+            m_tdisc = _INTERPRETIVE_SPECULATION_RE.search(para)
+            if m_tdisc:
+                issues.append({
+                    "rule": "table_caption_discussion_overflow",
+                    "severity": "HIGH",
+                    "section": "table_captions",
+                    "paragraph": pi,
+                    "token": m_tdisc.group(0),
+                    "advice": (
+                        f"Table Caption P{pi} contains Discussion/interpretive prose ('{m_tdisc.group(0)}'). "
+                        "Relocate interpretive text to Results/Discussion and keep captions self-contained (R19)."
+                    ),
+                })
+            if len(para.split()) > 110:
+                issues.append({
+                    "rule": "table_caption_word_bloat",
+                    "severity": "MED",
+                    "section": "table_captions",
+                    "paragraph": pi,
+                    "advice": (
+                        f"Table Caption P{pi} is {len(para.split())} words (target: 9–16w title + compact footnote definitions). "
+                        "Relocate extended commentary to Discussion (R19)."
+                    ),
+                })
 
     return issues

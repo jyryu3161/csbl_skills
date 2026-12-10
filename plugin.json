@@ -1,6 +1,6 @@
 {
   "name": "csbl-skills",
-  "version": "2.14.0",
+  "version": "2.15.0",
   "description": "CSBL (Soongsil University) commercial-grade cross-LLM skill suite, CLI (`csbl`), and 3-LLM Arena orchestration plugin for Claude Code, OpenAI Codex, and Antigravity (Gemini).",
   "homepage": "https://github.com/jyryu3161/csbl_skills",
   "license": "MIT",

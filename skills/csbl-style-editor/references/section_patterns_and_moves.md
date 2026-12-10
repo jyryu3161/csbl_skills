@@ -17,30 +17,39 @@ Full domestic (KCSE, KAMJE, Wordvice/Editage Korea), international (*Nature*, *S
 
 ---
 
-## 0.5. Cross-Section Role Separation & Zero Copy-Paste Invariant (`R19`)
+## 0.5. Cross-Section Role Separation & Zero Copy-Paste Invariant (`R19` — All 8 Sections)
 
-Every IMRaD section serves a **distinct communicative altitude and reader task**. Across **267 published Research papers** in the CSBL 377-paper corpus, near-verbatim sentence overlap (`sim >= 0.80`) between the Abstract and body sections is virtually zero (**Abstract↔Methods `0.0%`**, **Abstract↔Results `0.8%`**, **Abstract↔Discussion `1.9%`**, **Abstract↔Conclusion `2.7%`**, **Abstract↔Introduction `5.2%`**; **Intro↔Discussion `1.5%`**, **Intro↔Conclusion `2.3%`**).
+Every IMRaD section — including **Figure Legends** and **Table Captions** — serves a **distinct communicative altitude and reader task**. Across **287 published Research papers** (`122 Core 5-Prof` + `165 Tier-1/Aligned`) in the CSBL 377-paper corpus, cross-section near-verbatim sentence duplication (`sim >= 0.80`) is strictly rare:
+- **Abstract ↔ Body**: `Abstract↔Methods` **0.0%**, `Abstract↔Results` **0.8%**, `Abstract↔Discussion` **1.9%**, `Abstract↔Conclusion` **2.7%**, `Abstract↔Introduction` **5.2%**.
+- **Body ↔ Body & Legends**: `Discussion↔Conclusion` (true separate Conclusions) **3.6%**, `Results↔Conclusion` **4.5%**, `Figure Legends↔Discussion` **1.9%**, `Table Captions` first-person `we/our` **0.0%** (`0/159`), `Core 5-Prof Methods` median `we/our` **0.0%** (`0/111` result/ablation leaks).
 
-**Hard Rule (`R19`, enforced deterministically by `audit_manuscript_style.py --strict` and `adversarial_95_workflow.py`)**:
-- **NEVER copy-paste sentences verbatim (or near-verbatim, `sim >= 0.78` / `>= 14` contiguous identical words) from Introduction, Methods, Results, Discussion, or Conclusion into the Abstract (or recycle sentences across Intro ↔ Discussion/Conclusion).**
-- Even when two sections discuss the **same core fact or number**, each section MUST re-express it at its own functional altitude:
+**Hard Rule (`R19`, enforced deterministically across ALL 8 sections by `audit_manuscript_style.py --strict` and `adversarial_95_workflow.py`)**:
+- **NEVER copy-paste sentences verbatim (or near-verbatim) across ANY section pair** (`Abstract ↔ {Intro, Methods, Results, Discussion, Conclusion}` at `sim >= 0.78`; `Conclusion ↔ {Intro, Results, Discussion}` at `sim >= 0.82`; `Discussion ↔ {Intro, Results}` and `Methods ↔ Results` at `sim >= 0.85`; `Figure Legends ↔ Discussion` at `sim >= 0.80`; `Table Captions ↔ {Results, Discussion}` at `sim >= 0.82`).
+- Even when two sections discuss the **same core fact, dataset, or number**, each section MUST express it at its own functional altitude:
 
-| Section | Core Reader Question | Altitude & Granularity | Strictly Belongs Here | Strictly Forbidden Here |
+| Section | Core Reader Question | Altitude, Voice & Granularity | Strictly Belongs Here | Strictly Forbidden Here (`R19` Guards) |
 |---|---|---|---|---|
-| **Abstract** | *"Should I read this paper, and what is the headline story?"* | **Executive synthesis** (median 8 sentences, ~180–265 w; self-contained) | Broad stakes (1s) → gap (1s) → conceptual approach (1–2s) → synthesized headline metrics & key validation (3–4s) → field-level implication (1s) | Pasted sentences from Intro/Results/Conclusion; citations `[1]`; `(Fig. 1)`/`(Table 1)` callouts; optimizer/learning-rate/seed minutiae |
-| **Introduction** | *"Why is this unsolved, where did prior work stop, and what did we design?"* | **Cited literature funnel → study blueprint** (4–6 paras; final para = 5 sents) | Cited background, fundamental bottleneck, technical lineage, exact confounding/unresolved gap, **single** final `Here, we...` design walkthrough + `(Fig. 1)` | Any current-study numerical outcomes, ablation winners, external-set drops, Methods parameter specs, >1 overview paragraph, pasted Abstract sentences |
-| **Materials & Methods** | *"How can I reproduce every step exactly?"* | **Procedural protocol** (past passive, `we < 2%`) | Datasets, exclusions, splits, equations (present tense), hyperparameters, software versions, statistical tests | Result leaks, ablation winners, interpretive claims |
-| **Results** | *"What exactly did each experiment/ablation show?"* | **Evidence-by-evidence quantitative report** (4-move paras) | `To [verb]..., we...` openers, exact metrics ± SD, `compared with`/`respectively`, `(Fig. X)`/`(Table X)`, negative/unfavorable controls, narrow in-scope takeaways | Broad literature review, speculative mechanisms, redundant end-of-Results summary |
-| **Discussion** | *"Why did it happen, how does it compare with literature, and what are the limits?"* | **Causal interpretation & context** (5-move arc) | Opening qualitative synthesis (different wording from Abstract/Results), mechanistic explanations, non-combative literature comparison, limitations paired with concrete remedies | Re-tabulating all Results decimals verbatim, pasting Abstract sentences, pre-conclusion mini-summaries |
-| **Conclusion** | *"What is the durable take-home lesson for the field?"* | **Conceptual takeaway** (~95–140 w, 4–5 sents) | High-level conceptual advance, main methodological principle, key boundary condition, forward-looking utility (`Taken together, ...`) | Re-listing ≥5 raw decimal metrics, pasting Abstract Move 5 or Intro closing paragraph verbatim |
+| **1. Abstract** | *"Should I read this paper, and what is the headline story?"* | **Executive synthesis** (median 8 sents, ~180–265 w; self-contained) | Broad stakes (1s) → bottleneck (1s) → `Here, we...` pivot (1s) → conceptual design (1s) → synthesized headline metrics & key validation (2–3s) → field takeaway (1s) | Pasted body sentences; `[1]` citations; `(Fig. 1)`/`(Table 1)` callouts; optimizer/learning-rate/seed minutiae |
+| **2. Introduction** | *"Why is this unsolved, where did prior work stop, and what did we design?"* | **Cited literature funnel → study blueprint** (4–6 paras; P_final = 5 sents) | Cited background, core bottleneck, technical lineage, exact unresolved gap, **strictly ONE** final `Here, we...` design walkthrough + `(Fig. 1)` | Any current-study outcomes, ablation winners, external-set drops, Methods parameter specs, >1 overview para, pasted Abstract prose |
+| **3. Materials & Methods** | *"How can I reproduce every step exactly?"* | **Procedural protocol** (impersonal past passive, `Core we median = 0.0%`, target `<2%`; present tense for equations only) | Datasets & exclusions, splits, equations, model architecture/hyperparameters, software versions, statistical tests & significance cutoffs | First-person bloat (`we/our > 15%`), benchmark/ablation winners, interpretive Discussion prose (`One possible explanation`, `Taken together`, `future work`), pasted Results sentences |
+| **4. Results** | *"What exactly did each experiment or ablation show?"* | **Evidence-by-evidence quantitative report** (4-move paras; active past tense; parenthetical callouts `99.7%`) | `To [verb]..., we...` openers, exact metrics ± SD, `compared with`/`respectively`, parenthetical `(Fig. X)`/`(Table X)`, negative/unfavorable controls, narrow in-scope takeaways | Grammatical-subject figure callouts (`Figure 1 shows...`), granular Methods dumps (`Adam optimizer`, `learning rate`, `batch size`, `PyTorch 2.x`), broad Discussion/Limitations speculation, redundant end-of-Results summary |
+| **5. Discussion** | *"Why did it happen, how does it compare with literature, and what are the limits?"* | **Causal interpretation & literature context** (5-move arc; median 5 paras) | Opening qualitative synthesis (distinct wording from Abstract/Results), mechanistic explanations, non-combative literature comparison, explicit limitations paired with concrete remedies | Re-tabulating raw `±` decimals verbatim (`>=6` `±` values), pasting Results/Abstract sentences, granular Methods dumps, pre-Conclusion mini-summaries |
+| **6. Conclusion** | *"What is the durable take-home lesson for the field?"* | **Conceptual takeaway** (~95–150 w, 4–5 crisp sents; never >260 w) | High-level conceptual advance, core methodological principle, key boundary condition, forward-looking utility (`Taken together, ...`) | Re-listing decimal metrics (`>=5–8` metrics), `(Fig. X)`/`(Table X)` callouts, introducing new citations, pasting Abstract/Discussion/Results sentences verbatim |
+| **7. Figure Legends** | *"How do I read every panel, symbol, and statistic without reading the body?"* | **Self-contained visual & statistical key** (mean 19.5 w/sent; present tense for encodings, past for sampling; **0% `we/our`**) | Concise nominal title, sequential panel keys (`a, b, ...`), axis/color/symbol definitions, exact `n`, error-bar/boxplot definitions, statistical test & exact *P*-value convention, abbreviations, Source Data note | First-person `we/our/us` (`0%` target), mechanistic Discussion overflow (`These findings suggest...`, `One possible explanation...`), training/software minutiae dumps, pasting Discussion prose |
+| **8. Table Captions** | *"What rows, columns, units, and highlights appear in this table?"* | **Terse nominal title + compact footnotes** (title 8–16 w; **0% `we/our`**; `<110 w` total) | Terse nominal title (`Table 1 \| ...`), bold/underline convention, concise unit/abbreviation/missing-value footnotes, exact `n` | First-person `we/our/us` (`0.0%` in 159-paper corpus), interpretive Discussion prose or sensitivity commentary (>110 w bloat), pasting Results/Discussion sentences |
 
-### Concrete ❌ Cut-and-Paste vs. ✅ Role-Distinct Rewrite Example
-- **❌ Pasted across sections (FAILS `R19`)**:
+### Concrete ❌ Cut-and-Paste vs. ✅ Role-Distinct Rewrite Examples Across Sections
+- **❌ Pasted across Abstract / Results / Discussion / Conclusion (FAILS `R19`)**:
   - *Abstract*: `"On the scaffold-split rat benchmark, our pre-trained D-MPNN achieved an R² of 0.379 compared with 0.312 for the from-scratch baseline."`
   - *Results*: `"On the scaffold-split rat benchmark, our pre-trained D-MPNN achieved an R² of 0.379 compared with 0.312 for the from-scratch baseline (Table 2)."`
-- **✅ Role-Distinct Altitude (PASSES `R19`)**:
-  - *Abstract (synthesizes across experiments cleanly)*: `"Across 3,299 compounds, multi-modal pre-training improved rat pharmacokinetic prediction over from-scratch models (R² = 0.379 compared with 0.312), although performance declined under external scaffold shift."`
-  - *Results (explicit experiment purpose + exact comparative table anchor)*: `"To isolate the contribution of pre-training, we compared each fine-tuned encoder with its from-scratch counterpart under identical scaffold splits (Table 2). The pre-trained D-MPNN yielded an R² of 0.379 ± 0.018 in rats, exceeding the from-scratch baseline (0.312 ± 0.021)."`
+  - *Conclusion*: `"On the scaffold-split rat benchmark, our pre-trained D-MPNN achieved an R² of 0.379 compared with 0.312 for the from-scratch baseline (Table 2)."`
+- **✅ Role-Distinct Altitude Across All Sections (PASSES `R19`)**:
+  - *Abstract (headline synthesis)*: `"Across 3,299 compounds, multi-modal pre-training improved rat pharmacokinetic prediction over from-scratch models (R² = 0.379 compared with 0.312), although performance declined under external scaffold shift."`
+  - *Methods (reproducible protocol, past passive)*: `"Each encoder was fine-tuned under identical five-fold Bemis–Murcko scaffold splits and evaluated by coefficient of determination (R²) and root-mean-square error."`
+  - *Results (experiment purpose + exact comparative table anchor)*: `"To isolate the contribution of pre-training, we compared each fine-tuned encoder with its from-scratch counterpart under identical scaffold splits (Table 2). The pre-trained D-MPNN yielded an R² of 0.379 ± 0.018 in rats, exceeding the from-scratch baseline (0.312 ± 0.021)."`
+  - *Discussion (mechanistic interpretation, no raw table dump)*: `"Pre-training conferred its largest advantage in the smaller rat dataset, consistent with representation transfer compensating for limited labeled chemical space."`
+  - *Conclusion (conceptual principle, zero raw decimal laundry list)*: `"Under a unified scaffold-split protocol, multi-modal pre-training consistently enhanced pharmacokinetic generalization when labeled coverage was sparse, while external scaffold shift remained the primary boundary condition."`
+  - *Figure Legend (objective panel & stat key, 0% `we/our`)*: `"Fig. 2 | Cross-model benchmark across species. a, Distribution of test R² across five scaffold-split folds for rat clearance (n = 1,420 compounds). Center lines, box limits, and whiskers denote median, interquartile range, and 1.5× IQR, respectively."`
 
 ---
 
@@ -94,70 +103,123 @@ Every background paragraph `P1..P(N-1)` follows a tight **3-part internal senten
 
 ---
 
-## 3. Materials and Methods (Reproducible Protocol Voice)
+## 3. Materials and Methods — Standardized Subsection & Sentence Blueprint (Impersonal Past Passive; `we < 2%`)
 
-- **Voice & Tense**: Overwhelmingly **past passive** (`was retrieved`, `were filtered`, `were transformed`, `was optimized`, `were calculated`; `we` < 2%) for everything performed; **present tense** solely for standing mathematical formulations (`The operator acts on H...`, `Softmax normalization converts these scores...`).
-- **One Procedural Step per Sentence**: Retrieval → filtering/exclusions → deduplication/aggregation → splitting → target transformation → architecture/pre-training → optimization → evaluation metrics → applicability-domain / statistical definitions.
-- **No Result Leaks**: Never reveal which subset or hyperparameter won inside Methods (unless explicitly noting a tuned setting cross-referenced to Supplementary Methods, e.g., `(detailed in Supplementary Methods 7)`).
-- **Define Every Term & Cite Every Corpus Before Results**: Define every structural/statistical metric (e.g., Bemis–Murcko scaffolds, Tanimoto coefficient $T_c$, ± SD definition) and cite every public dataset or software package at first mention in Methods.
-- **No Orphan 1-Sentence Paragraphs**: Merge fragmented 1–2 sentence sub-steps into coherent thematic paragraphs of 4–7 crisp sentences (mean 18–25 words/sentence).
+Materials and Methods provides an **unambiguous, reproducible recipe** so an independent lab can replicate every dataset filter, experiment, equation, and statistical test without guessing — **zero** benchmark outcomes, **zero** ablation winners, and **zero** Discussion speculation (`Core 5-Prof` benchmark: median `we/our = 0.0%`, `0.0%` result leaks).
 
----
+| Subsection / Paragraph Slot | Functional Role | Voice & Tense | Must Include / Distinct From Results | Corpus-Backed Templates |
+|---|---|---|---|---|
+| **M1 — Data / Strains / Materials Acquisition** | Identify every source, organism, cohort, or public database with versions & citations | **Past passive** (`was retrieved`, `were obtained`) | Exact accession/release date, inclusion & exclusion criteria, sample counts *before* modeling; cite every external resource at first mention | `[Dataset/Strains] were retrieved from [Source] (release [vX]) [ref]. Entries lacking [criterion] or failing [QC filter] were excluded, yielding [N] unique [items].` |
+| **M2 — Preprocessing, Deduplication & Splits** | Specify exact curation, normalization, and train/validation/test partitioning | **Past passive** | Deduplication rule, target transformation (e.g., $\log_{10}$), leakage-free split rule (scaffold/cluster/temporal), exact seed/fold count | `Duplicate records were aggregated by [median/mean]. Compounds were partitioned into [K]-fold [Bemis–Murcko scaffold] splits to prevent structural leakage.` |
+| **M3 — Model Architecture / Experimental Protocol** | Define mathematical formulation or wet-lab assay step-by-step (1 action/sent) | **Present tense** for standing equations; **past passive** for procedures | Formal definitions of operators/symbols, assay concentrations/temperatures/durations, exact hardware/software versions | `The message-passing operator updates node states as [Eq.]. All neural models were implemented in [PyTorch vX] and trained using [AdamW] with [learning rate / batch size].` |
+| **M4 — Baselines, Controls & Ablation Design** | Define *what* comparators and controls were run (**without** saying which won!) | **Past passive** | Equal-budget tuning protocol, control conditions, parameter search grid (cross-reference Supplementary Methods for full tables) | `To evaluate [component], [ablation variants] were trained under identical splits and hyperparameter budgets (Supplementary Methods S1).` |
+| **M5 — Evaluation Metrics, Applicability Domain & Statistics** | Define every metric, error bar (`mean ± SD`), similarity index, and hypothesis test | **Past passive** (execution) + **present tense** (definitions) | Explicit statistical test, multiple-testing correction, and pre-specified significance threshold (`p < 0.05 was considered statistically significant`) | `Predictive accuracy was assessed using [R²] and [RMSE] reported as mean ± SD across [K] folds. Pairwise differences were tested with [two-sided Wilcoxon signed-rank test]; p < 0.05 was considered statistically significant.` |
 
-## 4. Results (4-Move Narrative Arc per Paragraph)
-
-Across 3,700 Results sentences in the reference corpus, strong Results paragraphs follow a transparent 4-move progression:
-
-| Move | Role | Corpus-Backed Templates |
-|---|---|---|
-| **Move 1: Purpose / Sequence Opener** | State *why* an experiment, comparison, or control was run before giving numbers | `We first evaluated [X] on [dataset] (Table 1).` / `To select/examine/separate/test [question], we [action] (Table X).` / `Next, we repeated [analysis] on [subset].` |
-| **Move 2: Direct Quantitative Report** | Deliver primary numbers cleanly using `compared with` and `respectively` | `[Model A] achieved the highest [metric] ([val1] ± [sd1]).` / `Compared with [Baseline], [Model A] improved [metric] by [Δ1] in [Group 1] and [Δ2] in [Group 2].` / `[A], [B], and [C] achieved [metrics] of [x], [y], and [z], respectively.` |
-| **Move 3: Secondary Contrast / Negative Result** | Report unexpected, unfavorable, or metric-dependent outcomes openly in standalone sentences | `However, [advantage] did not persist on [external set].` / `Notably, adding [X] reduced [metric] from [a] to [b], even though [X] was the strongest standalone [component].` / `Notably, two findings did not favor [adopted model]. First, ... Second, ...` |
-| **Move 4: Understated Takeaway / Bridge** | Interpret strictly within scope (no broad speculation) and bridge to the next subsection | `These results indicate/suggest that [concise conclusion].` / `Thus, [X] accounted for [A], whereas [Y] contributed more strongly to [B].` / `[X] was therefore selected primarily for [reason].` |
-
-### Results Placement Rules
-- **Move quantitative sensitivity analyses into Results**: Any numerical analysis (e.g., boundary-clipping impact, subgroup exclusions, sensitivity correlations) belongs in Results, not buried in Limitations.
-- **Delete redundant end-of-Results mini-summaries**: Do not end Results with a paragraph that repeats the section's takeaways right before Discussion opens.
-- **Split >220-word overloaded paragraphs**: When a Results paragraph covers both primary cross-model rankings AND separate caveats/unfavorable findings, split into two crisp paragraphs (`Cross-model comparison` + `Unfavorable findings`).
+### Methods Role-Boundary Checklist (`R19`)
+- **Convert first-person bloat (`we/our > 5%`, HARD FAIL `> 15%`)** to crisp past passive (`We trained the model` → `The model was trained`).
+- **Delete result/ablation leaks** (`Model A achieved R² = 0.89 and outperformed all baselines` → move to Results; pre-specified statistical cutoffs like `p < 0.05 was considered statistically significant` are allowed!).
+- **Delete interpretive prose** (`One possible explanation...`, `Taken together,...`, `Future work should...` → move to Discussion).
+- **Merge orphan 1-sentence paragraphs** into coherent 4–7 sentence procedural blocks (mean 18–25 words/sentence) and do not copy-paste Methods sentences into Results.
 
 ---
 
-## 5. Discussion & Limitations (5-Move Interpretive Arc)
+## 4. Results — Standardized 4-Move Paragraph & Sentence Blueprint (Evidence-First Quantitative Report)
 
-Discussion interprets **what the results mean**, **why unexpected outcomes occurred**, **how they sit beside prior studies**, and **what limits their scope** — without re-tabulating every decimal already in Results.
+Across 3,700 Results sentences in the CSBL corpus, high-impact Results paragraphs report **experimental evidence in strict logical sequence** using active past tense, parenthetical visual anchors (`99.7%` in Core 5-Prof), and zero Methods parameter dumps or broad Discussion speculation.
 
-1. **Move 1 — Opening Synthesis (Paragraph 1)**: Open directly with `In this study, we investigated whether [core question], using [key design feature] to isolate [effect].` Summarize the central qualitative pattern and any asymmetry across groups/species.
-2. **Move 2 — Mechanistic / Methodological Interpretation (Paragraphs 2–3)**: Explain the most surprising or methodologically important findings using calm causal framing:
-   - `Notably, neither [A] nor [B] reliably indicated [outcome].`
-   - `One possible explanation for [effect] is that [mechanism/data property]...`
-   - `This result cautions against interpreting [X] as [Y] and confirms that [Z] is the more reliable criterion.`
-3. **Move 3 — Non-Combative Literature Context**:
-   - `Comparison with previously published [domain] studies places these results in context (Supplementary Text).`
-   - `On [scale], [our method] achieved slightly higher [metric] than [Author] et al. [ref]... In contrast, our model showed lower [metric] than [Author 2] et al. [ref], whose models additionally incorporate [extra input].`
-   - Always close with an explicit comparability caveat when datasets/splits differ.
-4. **Move 4 — Limitations & Concrete Next Steps**:
-   - Open plainly: `Several methodological limitations of this study should be noted. First, ... Second, ... Third, ...` (avoid apologetic filler like `"merit consideration"`).
-   - Pair each limitation with a concrete, actionable experimental or computational remedy: `These factors could be separated in future work by [specific experiment].` / `Whether [X] transfers effectively without [Y] remains to be investigated.`
-   - Relocate bloated interpretive footnotes out of Table captions into Discussion so Table captions stay concise and self-contained.
-5. **Delete Redundant Pre-Conclusion Mini-Summaries**: Never keep a summary paragraph at the end of Discussion right before a separate `Limitations` or `Conclusion` section.
+| Sentence Slot (per Paragraph) | Functional Role | Voice & Tense | Must Include / Distinct From Methods & Discussion | Corpus-Backed Templates |
+|---|---|---|---|---|
+| **S1 — Purpose / Experiment Opener (Move 1)** | State *why* this experiment, comparison, or control was run before giving numbers | **Active past** (`To [verb]..., we...`) | Links directly to the hypothesis/stage in Intro `P_final`; **never** open with `Figure X shows...` (`R19` HARD FAIL) | `We first evaluated [X] across [N datasets] (Table 1).` / `To isolate the effect of [factor], we compared [A] with [B] under identical [splits] (Fig. 2a).` |
+| **S2–S4 — Direct Quantitative Report (Move 2)** | Deliver primary outcomes with exact metrics ± SD and crisp parallel comparisons | **Past tense** (data observed) | Exact numbers with units, `compared with` (never loose `vs.`), `respectively`, parenthetical anchors `(Fig. 2b; Table 2)` | `[Model A] achieved the highest [metric] ([val1] ± [sd1]), exceeding [Baseline] ([val2] ± [sd2]; p = [val], Fig. 2b).` / `[A], [B], and [C] yielded [metrics] of [x], [y], and [z], respectively.` |
+| **S5 — Secondary Contrast / Negative Control (Move 3)** | Report unexpected, unfavorable, or boundary-condition outcomes transparently | **Past tense** | Standalone sentence(s) for negative/metric-dependent findings — never hide unfavorable controls in footnotes | `However, this advantage did not persist on the [external cohort] (Fig. 3c).` / `Notably, adding [X] reduced [metric] from [a] to [b], despite [X] performing strongly alone.` |
+| **S6 — Narrow In-Scope Takeaway / Bridge (Move 4)** | State only the direct empirical inference supported by this paragraph's data | **Present/past** (restrained) | Strictly **in-scope** takeaway; **zero** literature review, broad mechanistic speculation, or future-work prescriptions | `These results indicate that [X] drove [A], whereas [Y] primarily affected [B].` / `We next tested whether [this pattern] generalized to [external system].` |
+
+### Results Role-Boundary Checklist (`R19`)
+- **Zero grammatical-subject figure/table callouts** (`Figure 2 shows that...` / `Table 1 presents...` → lead with the scientific finding and anchor parenthetically `(Fig. 2)` / `(Table 1)`).
+- **Zero granular Methods dumps** (`AdamW optimizer`, `learning rate of 1e-4`, `batch size of 64`, `PyTorch 2.x`, `random seed 42` → relocate to Materials and Methods; mention only the high-level condition needed to interpret the comparison).
+- **Zero Discussion/Limitations overflow** (`One possible explanation...`, `Limitations of this study...`, `Future studies should...` → move to Discussion).
+- **Move quantitative sensitivity analyses into Results** (not buried in Discussion/Limitations or Table footnotes), split >220-word overloaded paragraphs cleanly, and **delete redundant end-of-Results mini-summaries** immediately preceding Discussion.
 
 ---
 
-## 6. Conclusion & Key Points
+## 5. Discussion & Limitations — Standardized 5-Move Paragraph Blueprint (Causal Interpretation & Context)
 
-### Conclusion (~95–140 words; 4–5 crisp sentences; NO raw metric laundry list)
-- **Sentence 1**: `In this study, we developed [artifact/framework] via [method] for [goal].`
-- **Sentence 2**: Qualitative statement of primary gain and where it was clearest (`Under a unified evaluation protocol, this [approach] improved [outcome] over [baseline], with the clearest gains in [group].`).
-- **Sentence 3**: Core methodological lesson (`Notably, [counterintuitive finding], demonstrating that [general principle].`).
-- **Sentence 4**: Key boundary condition / caveat (`Because [limitation/drop], [prospective validation / domain assessment] remain necessary before deploying [approach] for [use case].`).
-- **Sentence 5**: Grounded forward-looking close (`Taken together, this framework offers a reproducible basis for [broader task].`).
+Discussion answers **why the observed patterns occurred**, **how they compare with published studies**, and **what limits their generalization** — without re-tabulating every `±` decimal already printed in Results or copying sentences verbatim from Abstract/Results (`corpus median = 5 paragraphs`).
 
-### Key Points (Journal Highlight Bullets, e.g., 3–5 numbered items for *Briefings in Bioinformatics*)
+| Paragraph Slot | Functional Role | Voice & Tense | Must Include / Distinct From Results & Conclusion | Corpus-Backed Templates |
+|---|---|---|---|---|
+| **D1 — Opening Qualitative Synthesis (Move 1)** | Answer the central research question directly at qualitative synthesis altitude | **Active past → present** | Re-express the core pattern in **fresh wording** (distinct from Abstract S5 & Results); state major asymmetries across groups/conditions without dumping raw `±` tables | `In this study, we investigated whether [core question] under a unified [design]. Across [scope], [approach] consistently improved [outcome], although gains varied substantially across [regimes].` |
+| **D2–D3 — Mechanistic & Methodological Interpretation (Move 2)** | Explain *why* primary and unexpected/negative findings occurred | **Calm hedged present/past** | Grounded causal/biophysical/statistical explanations for surprises (especially negative results); zero hype or overclaiming | `Notably, neither [A] nor [B] reliably predicted [outcome]. One possible explanation is that [mechanism/data property]... This finding cautions against interpreting [X] as [Y].` |
+| **D4 — Non-Combative Literature Context (Move 3)** | Place findings fairly beside prior studies with explicit comparability caveats | **Past (prior work) / present (principles)** | Balanced, non-adversarial comparisons (`achieved higher/lower ... than Author et al. [ref]`) + explicit statement of dataset/split differences | `Comparison with previously published [domain] models places these findings in context [refs]. On [benchmark], our framework yielded comparable [metric] to [Author] et al. [ref], whereas differences in [input features/split] preclude direct comparison.` |
+| **D5 — Explicit Limitations & Actionable Remedies (Move 4)** | Declare core methodological boundaries and pair each with a concrete next step | **Plain, non-apologetic** (`should be noted`, never `"merit consideration"`) | Numbered `First, ... Second, ... Third, ...` limitations, each paired with a specific experimental or computational path forward | `Several methodological limitations of this study should be noted. First, [constraint A]; these factors could be separated in future work by [specific experiment]. Second, whether [X] transfers to [Y] remains to be evaluated.` |
+| **D_end (ONLY if NO separate Conclusion)** | Brief field-level wrap-up when the journal merges Discussion + Conclusion | **Present** | **DELETE** if a separate `Conclusion` section follows (`R19` flags redundant pre-Conclusion mini-summaries!) | `Taken together, these findings establish [principle] and provide practical guidance for [field].` |
+
+### Discussion Role-Boundary Checklist (`R19`)
+- **Never copy-paste Results or Abstract sentences verbatim** (`sim < 0.85` vs Results, `< 0.78` vs Abstract).
+- **Never dump raw `±` tables (`>=6` `±` values)** or **Methods hyperparameters** (`Adam`, `learning rate`, `PyTorch`) inside Discussion.
+- **Always include explicit Limitations + concrete future steps** (unless a dedicated `Limitations` section exists).
+- **Never repeat a concluding mini-summary at the end of Discussion** when a separate `Conclusion` section follows.
+
+---
+
+## 6. Conclusion & Key Points — Standardized Sentence-by-Sentence Blueprint (~95–150 Words; Zero Metric Laundry List)
+
+Conclusion synthesizes the **durable conceptual take-home lesson** for the field in **1 crisp paragraph (4–5 sentences; ~95–150 words; max 260 w)** — distinct in wording from Abstract Move 5 and Discussion D1, with **zero `(Fig. X)`/`(Table X)` callouts**, **zero new citations**, and **zero raw decimal laundry lists** (`corpus Discussion↔Conclusion overlap = 3.6%`).
+
+| Sentence Slot | Functional Role | Target Length | Must Include / Distinct From Abstract & Results | Corpus-Backed Templates |
+|---|---|---:|---|---|
+| **C1 — High-Level Contribution** | Restate what was established at conceptual altitude | 16–24 w | Fresh phrasing (do **not** paste Abstract S3 or Intro P_final S1 verbatim) | `In this study, we established [framework/resource] integrating [A] and [B] for [objective].` |
+| **C2 — Primary Qualitative Advance** | Summarize where and how the approach succeeded without re-tabulating decimals | 18–26 w | Qualitative scope & contrast (**avoid** listing `>=5` decimal/percent metrics) | `Under a unified evaluation protocol, this strategy improved [outcome] over [baselines], with the clearest gains in [regime].` |
+| **C3 — Core Methodological / Biological Principle** | Distill the single most generalizable insight from ablations or mechanisms | 18–26 w | Elevated from specific benchmark numbers to a transferable principle | `Notably, [key mechanistic/ablation insight], demonstrating that [generalizable principle].` |
+| **C4 — Governing Boundary Condition** | State the essential scope limit honestly before deployment | 18–26 w | Connects directly to Discussion Limitations without re-enumerating every caveat | `Because performance remains sensitive to [boundary condition], [prospective validation / applicability assessment] remains essential prior to [deployment].` |
+| **C5 — Durable Field Utility** | Close calmly on practical/scientific reusability (zero hype) | 15–22 w | Distinct wording from Abstract S8 (`Taken together, ...`) | `Taken together, this framework provides a reproducible foundation for [broader field task].` |
+
+### Key Points (Journal Highlight Bullets, e.g., 3–5 items for *Briefings in Bioinformatics*)
 - 30–50 words per bullet, zero em-dashes, one cohesive sentence per bullet, covering: (1) core methodological design, (2) main internal benchmark gain, (3) key ablation/mechanistic insight, (4) external/prospective validation & applicability domain.
 
+### Conclusion Role-Boundary Checklist (`R19`)
+- **Zero `(Fig. X)`/`(Table X)` callouts** (`R19` HARD FAIL).
+- **Zero raw metric laundry lists** (`>=8` decimal/percent metrics = `R19` HARD FAIL; `5–7` = `MED`).
+- **Zero new citations** and **zero verbatim copy-paste** from Abstract, Introduction, Results, or Discussion.
+
 ---
 
-## 7. 1-Page Prose Cover Letter (No Numbered Lists)
+## 7. Figure Legends — Standardized 4-Slot Blueprint *(267-Paper Benchmark: Mean 19.5 w/sent; 0% `we/our`)*
+
+A Figure Legend must let a reader **decode every panel, visual encoding, sample size, and statistical test completely independently of the main text** — with **0% first-person `we/our/us`**, **0% Discussion interpretation**, and **0% Methods training-recipe dumps**.
+
+| Legend Slot | Functional Role | Voice & Tense | Must Include / Distinct From Body | Corpus-Backed Templates |
+|---|---|---|---|---|
+| **F1 — Concise Bold Title** | Name the figure's overall subject or primary visual comparison in one nominal line | **Nominal phrase** (8–18 w; zero `we/our`) | Journal punctuation (`Fig. 1 \| ...` for *Nature* family; `Figure 1.` for *PNAS*/general); never paste a multi-clause Discussion claim | `Fig. 1 \| Architecture of [Model] and cross-species predictive performance.` |
+| **F2 — Sequential Panel Keys (`a, b, ...` / `(A), (B), ...`)** | Describe what each panel displays, its axes, colors, lines, and symbols | **Present tense** for encodings; **past tense** only for a sampling step | Strict match to journal panel labeling; compact semicolons for color/symbol legends (`red, FDA; blue, EMA`); **zero** `we/our` | `a, Schematic of [pipeline]. b, Test R² across [K] scaffold folds. Colored points represent [groups]; dashed horizontal lines indicate [baseline].` |
+| **F3 — Sample Sizes, Error Bars & Statistical Definitions** | Satisfy *Nature*-portfolio Reporting Summary completeness in 1–2 crisp sentences | **Present tense** (impersonal) | Exact `n` (biological vs technical replicates), exact boxplot/error-bar/ribbon definitions, exact statistical test & two-sided/adjusted *P* convention | `Center lines, box limits, whiskers, and points represent median, quartiles, 1.5× IQR, and outliers, respectively (n = 5 folds). Statistical significance was assessed using two-sided Wilcoxon signed-rank tests (*P < 0.05; **P < 0.01).` |
+| **F4 — Abbreviations & Source Data Close** | Define panel-only acronyms and link Source Data cleanly | **Telegraphic key** | Define every non-standard acronym used in the figure; close with `Source data are provided as a Source data file.` when required | `Abbreviations: AD, applicability domain; IQR, interquartile range. Source data are provided as a Source data file.` |
+
+### Figure Legend Role-Boundary Checklist (`R19`)
+- **0% first-person (`we/our/us`)** (`R19` HARD FAIL — Core 5-Prof `95.8%` zero first-person).
+- **Zero Discussion overflow** (`One possible explanation...`, `These findings suggest...`, `Taken together...`, `Future work...` → `R19` HARD FAIL; move interpretation to Results/Discussion).
+- **Zero Methods hyperparameter dumps** (`Adam optimizer`, `learning rate`, `batch size`, `PyTorch`) and **zero verbatim copy-paste from Discussion**.
+
+---
+
+## 8. Table Captions — Standardized 3-Slot Blueprint *(159-Paper Benchmark: Title 8–16 w; 0.0% `we/our`)*
+
+A Table Caption provides a **terse nominal title** plus **compact, strictly factual footnotes** so every column, unit, boldface convention, and missing-value marker is immediately unambiguous (**0.0% `we/our` across 159 corpus papers**; total length `< 110 words`).
+
+| Caption Slot | Functional Role | Target Length & Voice | Must Include / Distinct From Body | Corpus-Backed Templates |
+|---|---|---|---|---|
+| **T1 — Terse Nominal Title** | Identify exactly what metric/comparison and cohort the table tabulates | 8–16 w; **nominal phrase** (0% `we/our`) | Exact scope/split/dataset; journal header syntax (`Table 1 \| ...` or `Table 1. ...`) | `Table 1 \| Benchmark performance of candidate evaluators on the held-out scaffold test split.` |
+| **T2 — Column & Highlighting Key (Optional)** | Explain bold/underline conventions, units, and metric formats | 1–2 crisp sents (present tense) | Define `mean ± SD`, best/second-best styling, arrows (`↑`/`↓`), and exact `n` | `Values denote mean ± SD across five independent folds (n = 888 compounds). Bold and underlined entries indicate best and second-best scores per column, respectively.` |
+| **T3 — Compact Footnotes Only** | Define abbreviations, dashes (`—`), and footnote superscripts (`a, b`) | Short factual list (`< 110 w` total caption) | Strictly definitions & missing-data notes — **relocate** any interpretive commentary or sensitivity discussion into Results/Discussion | `aExcluded due to missing assay metadata. –, not applicable. Abbreviations: AUROC, area under the receiver operating characteristic curve; RMSE, root-mean-square error.` |
+
+### Table Caption Role-Boundary Checklist (`R19`)
+- **0% first-person (`we/our/us`)** (`R19` HARD FAIL — `0/159 = 0.0%` in corpus).
+- **Zero Discussion/interpretive overflow** (`R19` HARD FAIL) and **zero >110-word footnote bloat** (`MED`).
+- **Zero verbatim copy-paste from Results or Discussion**.
+
+---
+
+## 9. 1-Page Prose Cover Letter (No Numbered Lists)
 
 Editors skim Cover Letters in 30–45 seconds. Fit cleanly on **1 single US Letter / A4 page** using **4 cohesive prose paragraphs** (~300–350 words total body; **zero numbered or bulleted lists `1. 2. 3.`**, **zero em-dashes**):
 
@@ -166,29 +228,3 @@ Editors skim Cover Letters in 30–45 seconds. Fit cleanly on **1 single US Lett
 3. **Paragraph 3 — Key Methodological Insight, Validation & Journal Fit (3 sentences, ~95–110 w)**: `Notably, [counterintuitive/ablation finding]...` → external/prospective validation + practical caveat → `Taken together, this reproducible protocol offers practical guidance for [journal readership/scope].`
 4. **Paragraph 4 — Standard Declarations & Closing (5–6 short sentences, ~85–100 w)**: Originality & exclusivity; all authors' approval; ethics / animal or human compliance; conflict of interest; data & code availability (noting any proprietary restriction transparently); generative AI editing disclosure if applicable; `Thank you for your time and consideration.`
 5. **Signature Block**: `Sincerely,` followed by corresponding author(s). For dual co-corresponding authors, use a **2-column borderless table** (`9.5 pt` bold name + `8.5 pt` affiliation/contact, generous center gutter) so the entire letter fits effortlessly on **Page 1** with zero orphan line wraps.
-
----
-
-## 8. Figure Legends & Table Captions *(Empirical Benchmarks: 342 Legends / 51 Captions)*
-
-### Figure Legends (Median 16 w / Mean 19.5 w per sentence; 0% `we/our`; 0 em-dashes)
-Every main Figure legend follows a clean **4-part self-contained template** matching *Nature Communications*, *Nature Biotechnology*, *PNAS*, and *Genome Biology*:
-
-1. **Concise Bold Title Sentence (1 nominal phrase, 8–18 words, zero results claims unless journal-specific):**
-   - `Fig. 1 | Architecture of [Model] and prediction performance across [task].` (*Nature* family uses `|` or `.`; *PNAS* uses `.`)
-2. **Sequential Panel Descriptions (`a,` / `(A)` matching exact journal convention):**
-   - Open each panel with a compact nominal label (`a, Network architecture of DeepECtransformer.`), followed by 1–3 short **present-tense** descriptive sentences (`Each data point represents...`, `Colored cells indicate...`, `Dashed lines denote...`).
-   - Switch to **past tense** only when noting a specific sampling/experimental step (`Sequences were subsampled across d = 3–9.`).
-3. **Explicit Visual & Statistical Definitions (Mandatory for *Nature*-portfolio Reporting Summary compliance):**
-   - Always define boxplots/error bars/ribbons cleanly in one sentence:
-     `Center lines, box limits, whiskers, and points represent median, upper and lower quartiles, 1.5× interquartile range, and outliers, respectively.`
-     `Error bars and shaded ribbons indicate the minimum–maximum range across n = 3 independent runs.`
-   - Always state exact sample sizes (`n = 10,000 sequences per condition`, `n = 888 per model`) and color/symbol keys using clean semicolons (`red, FDA only; blue, EMA only; orange, both`).
-4. **Abbreviation Key & Source Data Close (No Discussion Overflow):**
-   - List panel-specific abbreviations concisely (`Abbreviations: ...`) and close with `Source data are provided as a Source data file.` when applicable.
-   - **Never** embed mechanistic interpretation or multi-sentence Discussion takeaways inside a Figure legend—keep legends strictly descriptive and self-contained.
-
-### Table Captions (Median 11 w / Mean 11.4 w; 0% `we/our`; 0 em-dashes)
-1. **Title Line (1 nominal phrase, 8–16 words):** `Table 1 | Classification performance of candidate viability evaluators on the held-out AAV9 test split.`
-2. **Short Column/Highlighting Key (1–2 crisp sentences, optional):** Define metrics/abbreviations and bold/underline conventions (`Bold values indicate the best performance in each column.`).
-3. **Strict Footnote Hygiene:** Keep table footnotes short (symbol definitions, `n`, missing-value notes). Relocate interpretive prose or sensitivity-analysis discussions out of Table footnotes into Results or Discussion.

@@ -1,6 +1,6 @@
 {
   "name": "csbl-skills",
-  "version": "2.14.0",
+  "version": "2.15.0",
   "interface": {
     "displayName": "CSBL Skills Suite"
   },

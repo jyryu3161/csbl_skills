@@ -38,7 +38,9 @@ SECTION_PATTERNS = [
     ("discussion", re.compile(r"^(?:#+\s*)?(?:\d+\.?\s*)?discussion\b", re.I)),
     ("conclusion", re.compile(r"^(?:#+\s*)?(?:\d+\.?\s*)?conclusions?\b", re.I)),
     ("keypoints", re.compile(r"^(?:#+\s*)?key\s+points?\b", re.I)),
-    ("backmatter", re.compile(r"^(?:#+\s*)?(?:author\s+contributions?|funding|conflict\s+of\s+interest|ethics\s+approval|data\s+and\s+code\s+availability|acknowledg?ments?|author\s+biographies?|figure\s+legends?)\b", re.I)),
+    ("figure_legends", re.compile(r"^(?:#+\s*)?(?:supplementary\s+)?figure\s+legends?\b", re.I)),
+    ("table_captions", re.compile(r"^(?:#+\s*)?(?:supplementary\s+)?table\s+(?:captions?|legends?)\b", re.I)),
+    ("backmatter", re.compile(r"^(?:#+\s*)?(?:author\s+contributions?|funding|conflict\s+of\s+interest|ethics\s+approval|data\s+and\s+code\s+availability|acknowledg?ments?|author\s+biographies?)\b", re.I)),
     ("references", re.compile(r"^(?:#+\s*)?(?:supplementary\s+)?references?\b", re.I)),
 ]
 
@@ -112,6 +114,8 @@ def classify_sections(paras):
         "discussion": [],
         "conclusion": [],
         "keypoints": [],
+        "figure_legends": [],
+        "table_captions": [],
         "backmatter": [],
         "references": [],
     }
@@ -273,7 +277,7 @@ def main():
         print("\n=== PER-SECTION STYLOMETRICS ===")
         print(f"  {'Section':14s} | {'Paras':>5s} | {'Words':>5s} | {'Mean':>5s} | {'Med':>5s} | {'Max':>4s} | {'Em':>3s} | {'Semi':>4s} | {'We%':>5s} | {'(Fig):Subj':>10s}")
         print("  " + "-" * 86)
-        prose_keys = ["abstract", "intro", "methods", "results", "discussion", "conclusion", "keypoints"]
+        prose_keys = ["abstract", "intro", "methods", "results", "discussion", "conclusion", "figure_legends", "table_captions", "keypoints"]
         if sum(len(buckets[k]) for k in prose_keys) == 0:
             prose_blocks = {"body": [p for p in paras if p.strip() != "—"]}
             prose_keys = ["body"]

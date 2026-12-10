@@ -42,7 +42,7 @@ import exemplar_loader  # noqa: E402
 import style_rules  # noqa: E402
 
 BANNED_AI_RE = style_rules.BANNED_AI_RE
-WE_RE = re.compile(r"\b(we|our|us)\b", re.I)
+WE_RE = style_rules._FIRST_PERSON_RE
 NUM_RE = re.compile(r"(?<![A-Za-z_])(?:\d+(?:[.,]\d+)?%?(?:\s*[–-]\s*\d+(?:[.,]\d+)?%?)?)(?![A-Za-z_])")
 CITE_RE = re.compile(r"(\^\{[0-9,\-–]+\}|\[\d+(?:[,\s–\-]+\d+)*\])")
 CALLOUT_RE = re.compile(r"\b((?:Supplementary\s+)?(?:Figs?\.|Figures?|Tables?|Methods|Text|Data)\s*S?\d+[a-z]?)\b")
@@ -61,21 +61,45 @@ SECTION_ROLE_CONTRACTS = {
         "STRICTLY ONE closing paragraph ('Here, we...' / 'In this study, we...', ~5 sents: Aim+(Fig. 1) -> Positioning -> Linear stages -> Validation question). "
         "ZERO leaked current-study results/metrics/ablation winners, ZERO Methods parameter minutiae, and ZERO sentences copied verbatim from Abstract."
     ),
+    "intro": (
+        "INTRODUCTION PARAGRAPH & SENTENCE-ROLE CONTRACT (R19, 4-6 para funnel): "
+        "Each P1..P(N-1) follows Topic Sentence -> Cited Evidence/Contrast -> Gap/Bridge. "
+        "STRICTLY ONE closing paragraph ('Here, we...' / 'In this study, we...', ~5 sents: Aim+(Fig. 1) -> Positioning -> Linear stages -> Validation question). "
+        "ZERO leaked current-study results/metrics/ablation winners, ZERO Methods parameter minutiae, and ZERO sentences copied verbatim from Abstract."
+    ),
     "methods": (
-        "METHODS ROLE CONTRACT: Reproducible procedural protocol in past passive voice (0% we/our/us; present tense only for invariant equations); "
-        "zero leaked ablation winners or interpretive claims."
+        "MATERIALS & METHODS ROLE CONTRACT (R19, M1-M5 reproducible protocol): "
+        "M1 Data/Materials acquisition -> M2 Preprocessing/deduplication/splits -> M3 Architecture/assay protocol (present tense for equations only) -> "
+        "M4 Baselines/ablation design -> M5 Evaluation metrics & statistics. STRICT impersonal past passive (0% we/our/us); "
+        "ZERO leaked benchmark/ablation winners, ZERO Discussion speculation, and ZERO verbatim copy-paste from Results."
     ),
     "results": (
-        "RESULTS ROLE CONTRACT: 4-move paragraphs (To [verb]..., we... purpose opener -> direct quantitative comparison with compared with/respectively + "
-        "parenthetical (Fig. X)/(Table X) -> open negative/control contrast -> narrow in-scope takeaway); distinct wording from Abstract."
+        "RESULTS ROLE CONTRACT (R19, 4-move quantitative report): "
+        "S1 purpose/experiment opener ('To [verb]..., we...') -> S2-S4 exact metrics +/- SD using 'compared with'/'respectively' and parenthetical (Fig. X)/(Table X) -> "
+        "S5 transparent negative/control contrast -> S6 narrow in-scope takeaway/bridge. ZERO grammatical-subject callouts ('Figure 1 shows...'), "
+        "ZERO granular Methods dumps (Adam/LR/batch size/PyTorch/seed), ZERO broad Discussion/Limitations speculation, and ZERO redundant end-of-Results summary."
     ),
     "discussion": (
-        "DISCUSSION ROLE CONTRACT: Open with qualitative synthesis (distinct wording from Abstract/Results), calm causal interpretation, "
-        "non-combative literature context, and concrete limitations paired with actionable future steps; zero raw metric laundry lists."
+        "DISCUSSION ROLE CONTRACT (R19, 5-move causal interpretation & context): "
+        "D1 opening qualitative synthesis (distinct wording from Abstract/Results) -> D2-D3 mechanistic explanations of surprises/negatives -> "
+        "D4 non-combative literature comparison with comparability caveats -> D5 explicit limitations paired with concrete remedies. "
+        "ZERO raw +/- metric table dumps, ZERO Methods parameter dumps, ZERO pre-Conclusion mini-summaries, and ZERO copy-paste from Abstract/Results."
     ),
     "conclusion": (
-        "CONCLUSION ROLE CONTRACT: Concise conceptual synthesis (~95-140w, 4-5 sents) closing with 'Taken together, ...'; "
-        "zero raw decimal metric laundry lists and zero sentences pasted verbatim from Abstract or Introduction."
+        "CONCLUSION ROLE CONTRACT (R19, C1-C5 conceptual takeaway, ~95-150w): "
+        "C1 high-level contribution -> C2 qualitative advance -> C3 generalizable principle -> C4 governing boundary condition -> C5 grounded field utility ('Taken together, ...'). "
+        "ZERO (Fig. X)/(Table X) callouts, ZERO decimal metric laundry lists, ZERO new citations, and ZERO verbatim copy-paste from Abstract, Results, or Discussion."
+    ),
+    "figure_legends": (
+        "FIGURE LEGENDS ROLE CONTRACT (R19, F1-F4 self-contained visual & stat key): "
+        "F1 concise bold nominal title -> F2 sequential panel keys (present tense for encodings; past only for sampling) -> "
+        "F3 exact sample size n, boxplot/error-bar definitions, statistical test & P-value convention -> F4 abbreviations & Source Data note. "
+        "ZERO first-person we/our/us, ZERO Discussion interpretation overflow, ZERO Methods hyperparameter dumps, and ZERO copy-paste from Discussion."
+    ),
+    "table_captions": (
+        "TABLE CAPTIONS ROLE CONTRACT (R19, T1-T3 terse title + compact footnotes): "
+        "T1 terse nominal title (8-16w) -> T2 concise column/highlighting key & exact n -> T3 compact symbol/abbreviation footnotes (<110w total). "
+        "ZERO first-person we/our/us, ZERO Discussion/interpretive overflow, and ZERO copy-paste from Results or Discussion."
     ),
 }
 
@@ -257,8 +281,8 @@ def check_fidelity(orig_paras, new_paras, section, abs_min, abs_max, max_exp_pct
         if we_hits:
             errors.append(f"First-person pronoun(s) forbidden in {section}: {we_hits}")
 
-    # R19 Section-role boundary gates (Abstract citations/callouts; Intro multiple pivots/result leaks)
-    if section in ("abstract", "intro", "introduction"):
+    # R19 Section-role boundary gates across ALL 8 manuscript sections
+    if section in ("abstract", "intro", "introduction", "methods", "results", "discussion", "conclusion", "figure_legends", "table_captions"):
         for ri in style_rules.audit_section_roles({section: [strip_markup(p) for p in new_paras]}):
             if ri["severity"] == "HIGH":
                 errors.append(f"R19 section-role violation ({ri['rule']}): {ri['advice']}")
@@ -513,44 +537,68 @@ exemplars_by_id = {u["id"]: load_exemplars(cfg["exemplar_dir"], cfg["genre_track
 aligned_units = await parallel(units, lambda u: run_unit_loop(u, exemplars_by_id[u["id"]], cfg))
 
 if not cfg["audit_only"]:
-    # Phase 1.5: Cross-Section Anti-Copy-Paste De-Duplication Pass (R19)
+    # Phase 1.5: Symmetric Cross-Section Anti-Copy-Paste De-Duplication Pass across ALL 8 sections (R19)
     sec_map_pre = {}
+    unit_spans = {}  # unit_id -> (canonical_sec, start_1idx, end_1idx)
+    sec_alias = {"introduction": "intro"}
     for ur in aligned_units:
-        sec_map_pre.setdefault(ur["section"], []).extend([strip_markup(p) for p in ur["final_paragraphs"]])
-    pre_overlaps = [h for h in style_rules.find_cross_section_verbatim_overlap(sec_map_pre) if h["severity"] == "HIGH" and h["source_section"] == "abstract"]
+        csec = sec_alias.get(ur["section"], ur["section"])
+        cur_list = sec_map_pre.setdefault(csec, [])
+        s_idx = len(cur_list) + 1
+        cur_list.extend([strip_markup(p) for p in ur["final_paragraphs"]])
+        unit_spans[ur["id"]] = (csec, s_idx, len(cur_list))
+
+    pre_overlaps = [h for h in style_rules.find_cross_section_verbatim_overlap(sec_map_pre) if h["severity"] == "HIGH"]
     if pre_overlaps:
-        phase("Phase 1.5: Cross-Section Anti-Copy-Paste Abstract Re-Synthesis (R19)")
+        phase("Phase 1.5: Cross-Section Anti-Copy-Paste Re-Synthesis Across Colliding Sections (R19)")
         for ur in aligned_units:
-            if ur["section"] != "abstract":
+            csec, s_idx, e_idx = unit_spans[ur["id"]]
+            u_colls = [
+                h for h in pre_overlaps
+                if h["source_section"] == csec and s_idx <= h["source_para"] <= e_idx
+            ]
+            if not u_colls:
                 continue
             coll_lines = "\n".join(
-                f"- Abstract P{h['source_para']} copies {h['target_section']} P{h['target_para']} (sim={h['similarity']:.2f}, {h['contiguous_words']}w): "
-                f"ABSTRACT='{h['source_excerpt']}' vs BODY='{h['target_excerpt']}'"
-                for h in pre_overlaps
+                f"- {csec} local P{h['source_para'] - s_idx + 1} copies {h['target_section']} P{h['target_para']} "
+                f"(sim={h['similarity']:.2f}, {h['contiguous_words']}w): "
+                f"SOURCE='{h['source_excerpt']}' vs TARGET='{h['target_excerpt']}'"
+                for h in u_colls
             )
-            dedup_prompt = f"""Rewrite ONLY the colliding sentence(s) in this Abstract so they express the exact same scientific facts at high-altitude Abstract synthesis level with ZERO verbatim/near-verbatim overlap against body sections (R19).
+            word_budget = (
+                f"word budget {cfg['abstract_min_words']}-{cfg['abstract_max_words']}w"
+                if csec == "abstract"
+                else "preserve concise word budget within section limit"
+            )
+            dedup_prompt = f"""Rewrite ONLY the colliding sentence(s) in `{ur['id']}` (`{ur['section']}`) so they express the exact same scientific facts at `{ur['section']}`-appropriate functional altitude with ZERO verbatim/near-verbatim copy-paste against other sections (R19).
 
 COLLIDING SENTENCES TO RE-SYNTHESIZE:
 {coll_lines}
 
-CURRENT ABSTRACT PARAGRAPHS (keep EXACT paragraph count = {len(ur['final_paragraphs'])}, word budget {cfg['abstract_min_words']}-{cfg['abstract_max_words']}w, preserve EVERY number and scientific fact):
+CURRENT PARAGRAPHS (keep EXACT paragraph count = {len(ur['final_paragraphs'])}, {word_budget}, preserve EVERY number, citation, callout, and scientific fact):
 {json.dumps(ur['final_paragraphs'], indent=2, ensure_ascii=False)}
 
-{SECTION_ROLE_CONTRACTS['abstract']}"""
-            d_res = await agent(dedup_prompt, schema=REVISER_SCHEMA, role=f"R19 Abstract De-Dup {ur['id']}")
+{SECTION_ROLE_CONTRACTS.get(ur['section'], SECTION_ROLE_CONTRACTS.get(csec, ''))}"""
+            d_res = await agent(dedup_prompt, schema=REVISER_SCHEMA, role=f"R19 De-Dup {ur['id']}")
             cand = d_res["paragraphs"]
             errs = check_fidelity(
-                ur["orig_paragraphs"], cand, "abstract",
+                ur["orig_paragraphs"], cand, ur["section"],
                 cfg["abstract_min_words"], cfg["abstract_max_words"], cfg["max_unit_expansion_pct"],
                 min_retention=0.0,
             )
-            test_map = dict(sec_map_pre)
-            test_map["abstract"] = [strip_markup(p) for p in cand]
-            rem_high = [h for h in style_rules.find_cross_section_verbatim_overlap(test_map) if h["severity"] == "HIGH" and h["source_section"] == "abstract"]
-            if not errs and len(rem_high) < len(pre_overlaps):
+            if errs:
+                continue
+            test_map = {k: list(v) for k, v in sec_map_pre.items()}
+            test_map[csec][s_idx - 1:e_idx] = [strip_markup(p) for p in cand]
+            rem_u = [
+                h for h in style_rules.find_cross_section_verbatim_overlap(test_map)
+                if h["severity"] == "HIGH" and h["source_section"] == csec and s_idx <= h["source_para"] <= e_idx
+            ]
+            if len(rem_u) < len(u_colls):
                 ur["final_paragraphs"] = cand
                 ur["r19_dedup_applied"] = True
-                log(f"[{ur['id']}] R19 Abstract de-duplication reduced HIGH overlaps: {len(pre_overlaps)} -> {len(rem_high)}")
+                sec_map_pre = test_map
+                log(f"[{ur['id']}] R19 {csec} de-duplication reduced HIGH overlaps: {len(u_colls)} -> {len(rem_u)}")
 
     phase("Phase 2: Final Zero-Memory Semantic-Drift & Cohesion Audit")
     drift_reports = await parallel(aligned_units, audit_semantic_drift)

@@ -617,6 +617,165 @@ class TestStyleGuardsRealMistakes(unittest.TestCase):
             )
             self.assertEqual(r_good.returncode, 0, f"Expected role-distinct manuscript to PASS --strict:\n{r_good.stdout}\n{r_good.stderr}")
 
+    def test_r19_all_8_sections_role_boundaries_and_cross_copy_paste(self) -> None:
+        """Proof test for expanded R19 across ALL 8 sections: Methods, Results, Discussion,
+        Conclusion, Figure Legends, and Table Captions role guards + symmetric cross-section overlap."""
+        res_dup_sent = (
+            "The fine-tuned molecular graph encoder improved rat clearance accuracy across five scaffold folds "
+            "with consistent gains over every baseline architecture."
+        )
+        disc_dup_sent = (
+            "Representation transfer compensated for limited chemical coverage in the rodent cohort while "
+            "scaffold shift governed out-of-distribution generalization across external compounds."
+        )
+        bad_all8 = {
+            "methods": [
+                "We retrieved 3,299 compounds from public databases. We filtered duplicate structures and trained our model on five folds. "
+                "Our fine-tuned model achieved an R² = 0.89 and outperformed all baselines. "
+                "One possible explanation is that pre-training improves generalization; future work should explore larger datasets."
+            ],
+            "results": [
+                "Figure 2 shows that the fine-tuned encoder improved rat clearance prediction across scaffolds. "
+                "Models were trained using the AdamW optimizer with a learning rate of 1e-4 and batch size of 64 in PyTorch 2.1. "
+                + res_dup_sent
+            ],
+            "discussion": [
+                res_dup_sent + " Training used the AdamW optimizer with a learning rate of 1e-4. " + disc_dup_sent
+            ],
+            "conclusion": [
+                disc_dup_sent + " Summary metrics were 0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87, and 0.88 (Figure 2)."
+            ],
+            "figure_legends": [
+                "Fig. 2 | Benchmark comparison. a, We evaluated our pre-trained encoder across scaffolds. "
+                "These findings suggest that transfer learning drives performance. " + disc_dup_sent
+            ],
+            "table_captions": [
+                "Table 1 | Summary of our benchmark metrics. One possible explanation for the variance is scaffold sparsity."
+            ],
+        }
+
+        role_issues = style_rules.audit_section_roles(bad_all8)
+        high_rules = {(r["section"], r["rule"]) for r in role_issues if r["severity"] == "HIGH"}
+        for expected in [
+            ("methods", "methods_first_person_bloat"),
+            ("methods", "methods_result_or_ablation_leak"),
+            ("methods", "methods_interpretive_speculation"),
+            ("results", "results_subject_figure_callout"),
+            ("results", "results_methods_procedural_dump"),
+            ("discussion", "discussion_methods_procedural_dump"),
+            ("conclusion", "conclusion_metric_laundry_list"),
+            ("conclusion", "conclusion_fig_table_callout"),
+            ("figure_legends", "figure_legend_first_person"),
+            ("figure_legends", "figure_legend_discussion_overflow"),
+            ("table_captions", "table_caption_first_person"),
+            ("table_captions", "table_caption_discussion_overflow"),
+        ]:
+            self.assertIn(expected, high_rules, f"Missing expected HIGH R19 role failure: {expected}; got {sorted(high_rules)}")
+
+        ov = style_rules.find_cross_section_verbatim_overlap(bad_all8)
+        high_pairs = {(h["source_section"], h["target_section"]) for h in ov if h["severity"] == "HIGH"}
+        self.assertIn(("discussion", "results"), high_pairs)
+        self.assertIn(("conclusion", "discussion"), high_pairs)
+        self.assertIn(("figure_legends", "discussion"), high_pairs)
+
+        # Safe edge cases MUST NOT false-positive: statistical cutoff in Methods, 'US FDA' / '10 us' in Figure Legends
+        safe_edge = {
+            "methods": [
+                "Pairwise differences were evaluated using two-sided Wilcoxon signed-rank tests, and p < 0.05 was considered statistically significant."
+            ],
+            "figure_legends": [
+                "Fig. 1 | Approval overlap between US FDA and EMA cohorts sampled over 10 us pulse intervals (n = 500 compounds)."
+            ],
+            "table_captions": [
+                "Table 1 | Predictive accuracy of US FDA reference compounds across five scaffold folds (n = 500)."
+            ],
+        }
+        self.assertEqual(
+            [r for r in style_rules.audit_section_roles(safe_edge) if r["severity"] == "HIGH"],
+            [],
+            f"Unexpected false positive on safe Methods cutoff or 'US'/'10 us': {style_rules.audit_section_roles(safe_edge)}",
+        )
+
+        # Complete, clean 8-section manuscript MUST PASS audit_manuscript_style.py --strict with 0 errors
+        clean_full_md = "\n\n".join([
+            "# Abstract",
+            (
+                "Preclinical drug attrition frequently reflects unfavorable in vivo pharmacokinetics. "
+                "However, limited experimental measurements across animal species restrict standard predictive models. "
+                "Here, we present a multi-modal pre-training strategy integrating molecular graphs with bioassay profiles. "
+                "Across 3,299 compounds, representation transfer improved rat clearance accuracy over from-scratch models (R² = 0.38 compared with 0.31). "
+                "Notably, chemical scaffold shift reduced external generalization, defining clear applicability boundaries. "
+                "Taken together, this framework establishes a reproducible basis for early preclinical prioritization."
+            ),
+            "# Introduction",
+            (
+                "Estimating systemic clearance before animal dosing reduces late-stage attrition during preclinical development [1]. "
+                "Conventional structure-property predictors rely on modest labeled cohorts and degrade on novel chemical series [2]. "
+                "Previous deep-learning models reported an AUROC of 0.81 on narrow in vitro panels [3], whereas whole-animal disposition remains challenging."
+            ),
+            (
+                "Here, we systematically evaluate multi-modal pre-training for rodent pharmacokinetic prediction under a harmonized scaffold-split design (Figure 1). "
+                "First, we assemble curated intravenous clearance records across rats and mice. "
+                "Second, we compare single-task and multi-task pre-training regimes against matched from-scratch baselines. "
+                "Finally, we probe temporal and structural shifts to map practical deployment limits."
+            ),
+            "# Materials and Methods",
+            (
+                "Public pharmacokinetic records were retrieved from ChEMBL and filtered to remove duplicate salts and missing dosing routes [4]. "
+                "Compounds were partitioned into five Bemis-Murcko scaffold folds to prevent structural leakage between training and test sets. "
+                "Message-passing neural networks were implemented in PyTorch 2.1 and trained with the AdamW optimizer at a learning rate of 1e-4 and batch size of 64. "
+                "Predictive performance was quantified by coefficient of determination (R²) and root-mean-square error across folds. "
+                "Pairwise differences were assessed using two-sided Wilcoxon signed-rank tests, and p < 0.05 was considered statistically significant."
+            ),
+            "# Results",
+            (
+                "To isolate the contribution of bioassay pre-training, we compared fine-tuned graph encoders against matched from-scratch counterparts across identical scaffold folds (Table 1). "
+                "In rats, the fine-tuned encoder yielded an R² of 0.38 ± 0.02 compared with 0.31 ± 0.02 for the baseline trained from scratch (Fig. 2a). "
+                "However, predictive accuracy declined on chemically distant external compounds, where scaffold similarity fell below 0.30 (Fig. 2b). "
+                "These outcomes indicate that pre-training primarily strengthens interpolation within densely sampled chemical space."
+            ),
+            "# Discussion",
+            (
+                "In this study, we examined whether auxiliary bioassay representations enhance whole-animal clearance prediction under controlled scaffold splits. "
+                "Gains were clearest in the sparser rat cohort, where transfer from large-scale in vitro assays mitigated label scarcity."
+            ),
+            (
+                "One possible explanation for the external drop is that novel scaffolds introduce metabolic soft spots absent from pre-training panels. "
+                "Comparison with prior pharmacokinetic benchmarks [3] shows comparable internal accuracy, although differences in dataset curation preclude direct ranking."
+            ),
+            (
+                "Several methodological limitations of this study should be noted. "
+                "First, assay heterogeneity across literature sources introduces residual noise that future work should resolve using prospective standardized measurements."
+            ),
+            "# Conclusion",
+            (
+                "In this study, we established a controlled transfer-learning protocol for rodent pharmacokinetic modeling. "
+                "Multi-modal pre-training consistently strengthened generalization when labeled in vivo coverage was limited. "
+                "Because unfamiliar scaffolds still constrain reliability, applicability domain checks remain essential prior to prospective screening. "
+                "Taken together, these principles offer practical guidance for deploying molecular foundation models in drug discovery."
+            ),
+            "# Figure Legends",
+            (
+                "Fig. 2 | Cross-model clearance accuracy across scaffold splits. "
+                "a, Test R² distributions across five independent folds (n = 3,299 compounds). "
+                "b, Prediction error stratified by maximum Tanimoto similarity to the training set. "
+                "Center lines, box limits, and whiskers represent median, interquartile range, and 1.5x interquartile range, respectively."
+            ),
+            "# Table Captions",
+            (
+                "Table 1 | Cross-validation accuracy of pre-trained and from-scratch graph encoders on rat intravenous clearance. "
+                "Values denote mean ± SD across five scaffold folds (n = 3,299 compounds). Bold entries indicate the highest score per column."
+            ),
+        ])
+        with tempfile.TemporaryDirectory() as td:
+            f8 = Path(td) / "clean_all8.md"
+            f8.write_text(clean_full_md, encoding="utf-8")
+            r8 = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(f8), "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(r8.returncode, 0, f"Expected clean full 8-section manuscript to PASS --strict:\n{r8.stdout}\n{r8.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
