@@ -300,19 +300,35 @@ def main():
                 hard_errors.append(f"Section '{k}' contains {em} em-dash(es)")
             if k == "methods" and we_pct > 10.0:
                 warnings.append(f"Methods uses first-person we/our in {we_pct:.1f}% of sentences (corpus benchmark: <2%)")
-            if k == "intro":
-                pivot_paras = [
-                    i + 1
-                    for i, p in enumerate(plist)
-                    if re.match(r"^(?:Here,\s+we|In\s+this\s+study,\s+we|In\s+this\s+work,\s+we|Overall,)", p)
-                ]
-                if len(pivot_paras) > 1:
-                    warnings.append(f"Introduction has {len(pivot_paras)} study-pivot/summary paragraphs (paras {pivot_paras}); keep ONLY the final paragraph")
-                elif pivot_paras and pivot_paras[0] != len(plist):
-                    warnings.append(f"Introduction study-pivot appears at para {pivot_paras[0]} of {len(plist)} (should be the final paragraph only)")
-                for i, p in enumerate(plist, 1):
-                    if re.search(r"\b(?:achieved|reached|outperformed|reduced\s+\w+\s+to|R²\s*=|AUC\s*=|p\s*[<≤=])\b", p):
-                        warnings.append(f"Possible result leak in Intro P{i}: {p[:110]}...")
+
+        # Cross-Section Anti-Copy-Paste & IMRaD Section-Role Boundary Audit (R19)
+        overlaps = style_rules.find_cross_section_verbatim_overlap(prose_blocks)
+        role_issues = style_rules.audit_section_roles(prose_blocks)
+        if overlaps or role_issues:
+            print("\n=== CROSS-SECTION ANTI-COPY-PASTE & SECTION-ROLE AUDIT (R19) ===")
+            for h in overlaps:
+                msg = (
+                    f"[R19:{h['rule']}] {h['source_section']} P{h['source_para']} <-> "
+                    f"{h['target_section']} P{h['target_para']} (sim={h['similarity']:.2f}, contig={h['contiguous_words']}w): "
+                    f"{h['advice']} | {h['source_section']}: '{h['source_excerpt'][:85]}...'"
+                )
+                if h["severity"] == "HIGH":
+                    print("  [FLAG]", msg)
+                    hard_errors.append(msg)
+                else:
+                    print("  [WARN]", msg)
+                    warnings.append(msg)
+            for ri in role_issues:
+                msg = f"[R19:{ri['rule']}] ({ri['section']}) {ri['advice']}"
+                if ri["severity"] == "HIGH":
+                    print("  [FLAG]", msg)
+                    hard_errors.append(msg)
+                else:
+                    print("  [WARN]", msg)
+                    warnings.append(msg)
+        else:
+            print("\n=== CROSS-SECTION ANTI-COPY-PASTE & SECTION-ROLE AUDIT (R19) ===")
+            print("  [OK] 0 verbatim Abstract<->Body overlaps and 0 IMRaD section-role boundary violations!")
 
     # Scan all prose blocks using Single Source of Truth (style_rules.py)
     print("\n=== DICTION, POSSESSIVE, TELEGRAPHIC, MARKUP & PUNCTUATION DIAGNOSTICS ===")

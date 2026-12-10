@@ -880,3 +880,290 @@ def check_title_abstract_alignment(title: str, abstract: str, journal: str = "")
         "issues": issues,
         "passed": not any(i["severity"] == "HIGH" for i in issues),
     }
+
+
+# ---------------------------------------------------------------------------
+# 11. Cross-Section Anti-Copy-Paste & IMRaD Section-Role Boundary Guards (R19)
+#     Empirically grounded in 267 published Research papers from the 377-paper
+#     CSBL corpus (Abstract vs Methods 0.0%, Results 0.8%, Discussion 1.9%,
+#     Conclusion 2.7%, Intro 5.2% verbatim overlap). Prevents cut-and-paste
+#     abstracts and enforces strict sentence/paragraph role boundaries.
+# ---------------------------------------------------------------------------
+_ABBREV_DOT_RE = re.compile(r"\b(et\s+al|Fig|Figs|Eq|Eqs|Ref|Refs|Tab|Dr|Prof|No|nos|vs|e\.g|i\.e|etc|Vol|v\d)\.", re.I)
+_INLINE_MARKUP_RE = re.compile(r"\*\*\*([^*]+)\*\*\*|\*\*([^*]+)\*\*|\*([^*]+)\*|\^\{([^}]+)\}|_\{([^}]+)\}")
+_CALLOUT_PAREN_RE = re.compile(r"\((?:Supplementary\s+)?(?:Figs?\.?|Figures?|Tables?|Methods?|Text|Data)[^)]*\)", re.I)
+_BRACKET_CITE_RE = re.compile(r"\[\d+(?:[,\s–\-]+\d+)*\]")
+_ABSTRACT_FIG_CALLOUT_RE = re.compile(r"\((?:Supplementary\s+)?(?:Fig(?:ure)?s?\.?|Tables?)\s*S?\d+[A-Za-z]?(?:[,\s–\-]+[^)]*)?\)", re.I)
+_ABSTRACT_PROC_MINUTIAE_RE = re.compile(
+    r"\b(?:AdamW?\s+optimizer|learning\s+rate\s+of\s+[\de.\-]+|batch\s+size\s+of\s+\d+|"
+    r"random\s+seed\s+\d+|PyTorch\s+\d|TensorFlow\s+\d|Python\s+3\.\d+|"
+    r"https?://github\.com/\S+|hyperparameter\s+grid)\b",
+    re.I,
+)
+_INTRO_PIVOT_OPENER_RE = re.compile(
+    r"^(?:Here,\s+we|In\s+this\s+(?:study|work|paper|article),\s+we)\b",
+    re.I,
+)
+_INTRO_OVERVIEW_CUE_RE = re.compile(
+    r"\b(?:here,\s*(?:we|a|an|the)|in\s+this\s+(?:study|work|paper|article),\s*(?:we|a|an|the|[A-Z])|"
+    r"this\s+(?:study|work|paper)\s+(?:presents?|reports?|develops?|proposes?|introduces?|investigates?|evaluates?|addresses?|describes?|examines?|compares?|aims?)|"
+    r"we\s+(?:present|report|develop(?:ed)?|propose(?:d)?|introduce(?:d)?|"
+    r"investigate(?:d)?|evaluate(?:d)?|systematically|construct(?:ed)?|engineer(?:ed)?|aim|design(?:ed)?|"
+    r"show(?:ed)?|demonstrat(?:e[sd]?|ing)|find|found|identif(?:y|ied)|analy[sz](?:e[sd]?)|"
+    r"examin(?:e[sd]?)|compar(?:e[sd]?)|characteriz(?:e[sd]?)|us(?:e[sd]?)|appl(?:y|ied)|"
+    r"buil[dt]|creat(?:e[sd]?)|generat(?:e[sd]?)|perform(?:ed)?|conduct(?:ed)?|"
+    r"elucidat(?:e[sd]?)|reveal(?:ed)?|establish(?:ed)?|explor(?:e[sd]?)))\b",
+    re.I,
+)
+_INTRO_OWN_STUDY_RE = re.compile(
+    r"\b(?:we|our|this\s+(?:study|work|paper|framework|model|method|pipeline|approach)|"
+    r"the\s+(?:proposed|developed)\s+(?:model|method|framework|pipeline|approach|tool))\b",
+    re.I,
+)
+_INTRO_RESULT_LEAK_RE = re.compile(
+    r"(?:\b(?:achieved|outperformed|exceeded|surpassed|selected\s+by\s+ablation|"
+    r"reduced\s+\w+(?:\s+\w+)?\s+from\s+\d+(?:\.\d+)?%?\s+to\s+\d+(?:\.\d+)?%?|"
+    r"improved\s+\w+(?:\s+\w+)?\s+(?:by|from)\s+\d+(?:\.\d+)?%?)\b"
+    r"|(?:R[²2]|AUROC|AUC|AUPRC|RMSE|MAE|F1)\s*(?:=|of)\s*0?\.\d+"
+    r"|\b[pP]\s*[<≤=]\s*0\.\d+)",
+)
+_DECIMAL_METRIC_RE = re.compile(r"\b(?:\d+\.\d+%?|\d{1,3}(?:,\d{3})*%)\b")
+
+
+def split_clean_sentences(text: str, min_words: int = 5) -> list[str]:
+    """Split prose into clean sentences while protecting common scientific abbreviations."""
+    s = re.sub(r"\s+", " ", (text or "").strip())
+    if not s:
+        return []
+    safe = _ABBREV_DOT_RE.sub(lambda m: m.group(0)[:-1] + "<DOT>", s)
+    raw = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9(\[])", safe)
+    return [r.replace("<DOT>", ".").strip() for r in raw if len(r.split()) >= min_words]
+
+
+def _normalize_sentence_tokens(sent: str) -> list[str]:
+    s = _INLINE_MARKUP_RE.sub(lambda m: next(g for g in m.groups() if g is not None), sent)
+    s = _BRACKET_CITE_RE.sub(" ", s)
+    s = AUTHOR_YEAR_CITE_RE.sub(" ", s)
+    s = _CALLOUT_PAREN_RE.sub(" ", s)
+    return re.findall(r"[a-z0-9]+", s.lower())
+
+
+def find_cross_section_verbatim_overlap(
+    sections: dict[str, list[str]],
+    high_sim_threshold: float = 0.78,
+    warn_sim_threshold: float = 0.68,
+    min_words: int = 10,
+) -> list[dict]:
+    """Detect verbatim or near-verbatim sentence copy-paste across IMRaD sections (R19).
+
+    Checks:
+      - Abstract vs. Introduction, Methods, Results, Discussion, Conclusion
+        (HIGH if sim >= 0.78 OR contiguous verbatim match >= 14 words with Jaccard >= 0.55;
+         MED if 0.68 <= sim < 0.78)
+      - Introduction vs. Discussion / Conclusion (MED if sim >= 0.80)
+    """
+    norm_sec: dict[str, list[tuple[int, str, list[str]]]] = {}
+    alias_map = {"introduction": "intro", "materials and methods": "methods", "conclusions": "conclusion"}
+    for raw_k, plist in (sections or {}).items():
+        k = alias_map.get(raw_k.lower(), raw_k.lower())
+        entries = norm_sec.setdefault(k, [])
+        for pi, para in enumerate(plist or [], 1):
+            for s in split_clean_sentences(para, min_words=min_words):
+                toks = _normalize_sentence_tokens(s)
+                if len(toks) >= min_words:
+                    entries.append((pi, s, toks))
+
+    hits: list[dict] = []
+    pair_specs = [
+        ("abstract", "intro", True),
+        ("abstract", "methods", True),
+        ("abstract", "results", True),
+        ("abstract", "discussion", True),
+        ("abstract", "conclusion", True),
+        ("intro", "discussion", False),
+        ("intro", "conclusion", False),
+    ]
+
+    for sec_a, sec_b, is_abs_pair in pair_specs:
+        list_a = norm_sec.get(sec_a, [])
+        list_b = norm_sec.get(sec_b, [])
+        if not list_a or not list_b:
+            continue
+        for pa_idx, sa, ta in list_a:
+            set_a = set(ta)
+            best_hit = None
+            for pb_idx, sb, tb in list_b:
+                set_b = set(tb)
+                inter = len(set_a & set_b)
+                if inter < 6:
+                    continue
+                jacc = inter / max(1, len(set_a | set_b))
+                if jacc < 0.42:
+                    continue
+                sm = difflib.SequenceMatcher(None, ta, tb)
+                sim = sm.ratio()
+                longest = sm.find_longest_match(0, len(ta), 0, len(tb)).size
+
+                sev = ""
+                if is_abs_pair:
+                    if sim >= high_sim_threshold or (longest >= 14 and jacc >= 0.55):
+                        sev = "HIGH"
+                    elif sim >= warn_sim_threshold:
+                        sev = "MED"
+                else:
+                    if sim >= 0.80 or (longest >= 16 and jacc >= 0.60):
+                        sev = "MED"
+
+                if sev and (best_hit is None or sim > best_hit["similarity"]):
+                    best_hit = {
+                        "rule": "cross_section_verbatim_overlap",
+                        "severity": sev,
+                        "source_section": sec_a,
+                        "source_para": pa_idx,
+                        "target_section": sec_b,
+                        "target_para": pb_idx,
+                        "similarity": round(sim, 3),
+                        "contiguous_words": longest,
+                        "source_excerpt": sa[:150],
+                        "target_excerpt": sb[:150],
+                        "advice": (
+                            f"Rewrite {sec_a} P{pa_idx} at {sec_a}-appropriate synthesis altitude instead of "
+                            f"copying {sec_b} P{pb_idx} verbatim (sim={sim:.2f}, contiguous={longest}w; R19)."
+                        ),
+                    }
+            if best_hit:
+                hits.append(best_hit)
+
+    hits.sort(key=lambda h: (0 if h["severity"] == "HIGH" else 1, -h["similarity"]))
+    return hits
+
+
+def audit_section_roles(sections: dict[str, list[str]]) -> list[dict]:
+    """Audit section-specific IMRaD functional boundaries (Abstract, Introduction, Conclusion; R19)."""
+    alias_map = {"introduction": "intro", "materials and methods": "methods", "conclusions": "conclusion"}
+    norm_sec: dict[str, list[str]] = {}
+    for raw_k, plist in (sections or {}).items():
+        k = alias_map.get(raw_k.lower(), raw_k.lower())
+        norm_sec.setdefault(k, []).extend(plist or [])
+
+    issues: list[dict] = []
+
+    # 1. Abstract Role Boundaries
+    abs_paras = norm_sec.get("abstract", [])
+    if abs_paras:
+        abs_text = " ".join(abs_paras)
+        abs_words = len(abs_text.split())
+        if _BRACKET_CITE_RE.search(abs_text) or AUTHOR_YEAR_CITE_RE.search(abs_text):
+            issues.append({
+                "rule": "abstract_citation_leak",
+                "severity": "HIGH",
+                "section": "abstract",
+                "advice": "Remove references/citations from the Abstract; an Abstract must stand alone without bibliography entries (R19).",
+            })
+        m_fig = _ABSTRACT_FIG_CALLOUT_RE.search(abs_text)
+        if m_fig:
+            issues.append({
+                "rule": "abstract_fig_table_callout",
+                "severity": "HIGH",
+                "section": "abstract",
+                "token": m_fig.group(0),
+                "advice": f"Remove figure/table callout '{m_fig.group(0)}' from the Abstract; Abstracts must be self-contained (R19).",
+            })
+        m_proc = _ABSTRACT_PROC_MINUTIAE_RE.search(abs_text)
+        if m_proc:
+            issues.append({
+                "rule": "abstract_procedural_minutiae",
+                "severity": "MED",
+                "section": "abstract",
+                "token": m_proc.group(0),
+                "advice": f"Move granular implementation detail '{m_proc.group(0)}' out of the Abstract into Materials and Methods (R19).",
+            })
+        if abs_words >= 90 and not _INTRO_OVERVIEW_CUE_RE.search(abs_text):
+            issues.append({
+                "rule": "abstract_missing_study_pivot",
+                "severity": "MED",
+                "section": "abstract",
+                "advice": "Add an explicit Move-3 study pivot ('Here, we...' / 'In this study, we...' / 'We developed...') around sentence 3 of the Abstract (R19).",
+            })
+
+    # 2. Introduction Role Boundaries (Funnel + Strictly ONE Closing Overview + Zero Result Leaks)
+    intro_paras = norm_sec.get("intro", [])
+    if intro_paras:
+        pivot_indices = [
+            i + 1 for i, p in enumerate(intro_paras) if _INTRO_PIVOT_OPENER_RE.match(p.strip())
+        ]
+        if len(pivot_indices) > 1:
+            issues.append({
+                "rule": "intro_multiple_pivot_paragraphs",
+                "severity": "HIGH",
+                "section": "intro",
+                "advice": (
+                    f"Introduction has {len(pivot_indices)} study-overview/summary paragraphs (P{pivot_indices}); "
+                    "collapse into STRICTLY ONE final paragraph ('Here, we...' / 'In this study, we...') with zero results (R19)."
+                ),
+            })
+        elif len(pivot_indices) == 1 and pivot_indices[0] != len(intro_paras):
+            issues.append({
+                "rule": "intro_misplaced_pivot_paragraph",
+                "severity": "HIGH",
+                "section": "intro",
+                "advice": (
+                    f"Introduction study-overview paragraph appears at P{pivot_indices[0]} of {len(intro_paras)}; "
+                    "keep background/gaps in P1..P(N-1) and place the single 'Here, we...' overview strictly as the final paragraph (R19)."
+                ),
+            })
+        elif len(intro_paras) >= 3 and not _INTRO_OVERVIEW_CUE_RE.search(intro_paras[-1]):
+            issues.append({
+                "rule": "intro_missing_final_overview",
+                "severity": "MED",
+                "section": "intro",
+                "advice": "Close Introduction with a dedicated final study-overview paragraph ('Here, we...' / 'In this study, we...') stating aims and design stages (R19).",
+            })
+
+        # Detect leaked current-study results in Introduction (never flagging cited prior-work benchmarks)
+        for pi, para in enumerate(intro_paras, 1):
+            is_final = (pi == len(intro_paras))
+            for s in split_clean_sentences(para, min_words=6):
+                if not _INTRO_RESULT_LEAK_RE.search(s):
+                    continue
+                has_citation = bool(_BRACKET_CITE_RE.search(s) or AUTHOR_YEAR_CITE_RE.search(s))
+                has_own = bool(_INTRO_OWN_STUDY_RE.search(s))
+                if (is_final or has_own) and not has_citation:
+                    issues.append({
+                        "rule": "intro_result_leak",
+                        "severity": "HIGH",
+                        "section": "intro",
+                        "paragraph": pi,
+                        "excerpt": s[:140],
+                        "advice": (
+                            f"Introduction P{pi} leaks current-study results/metrics ('{s[:90]}...'). "
+                            "Keep Introduction strictly to background, gap, and study design; move outcomes to Results (R19)."
+                        ),
+                    })
+                elif not has_citation:
+                    issues.append({
+                        "rule": "intro_possible_result_leak",
+                        "severity": "MED",
+                        "section": "intro",
+                        "paragraph": pi,
+                        "excerpt": s[:140],
+                        "advice": f"Verify Intro P{pi} sentence is cited prior work, not an uncited leak of current-study results: '{s[:90]}...'",
+                    })
+
+    # 3. Conclusion Role Boundary (Conceptual synthesis, not a raw metric laundry list)
+    conc_paras = norm_sec.get("conclusion", [])
+    if conc_paras:
+        conc_text = " ".join(conc_paras)
+        dec_metrics = _DECIMAL_METRIC_RE.findall(conc_text)
+        if len(dec_metrics) >= 5:
+            issues.append({
+                "rule": "conclusion_metric_laundry_list",
+                "severity": "MED",
+                "section": "conclusion",
+                "advice": (
+                    f"Conclusion lists {len(dec_metrics)} decimal/percentage metrics ({dec_metrics[:6]}); "
+                    "keep Conclusion at qualitative synthesis altitude (~95–140w) without re-tabulating Results decimals (R19)."
+                ),
+            })
+
+    return issues

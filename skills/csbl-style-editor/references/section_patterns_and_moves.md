@@ -17,45 +17,80 @@ Full domestic (KCSE, KAMJE, Wordvice/Editage Korea), international (*Nature*, *S
 
 ---
 
-## 1. Abstract (5-Move Linear Arc; ~180–265 Words)
+## 0.5. Cross-Section Role Separation & Zero Copy-Paste Invariant (`R19`)
 
-Keep the Abstract linear, self-contained, and scannable (8–12 sentences; mean 21–25 words/sentence; 0 em-dashes; 0 semicolons).
+Every IMRaD section serves a **distinct communicative altitude and reader task**. Across **267 published Research papers** in the CSBL 377-paper corpus, near-verbatim sentence overlap (`sim >= 0.80`) between the Abstract and body sections is virtually zero (**Abstract↔Methods `0.0%`**, **Abstract↔Results `0.8%`**, **Abstract↔Discussion `1.9%`**, **Abstract↔Conclusion `2.7%`**, **Abstract↔Introduction `5.2%`**; **Intro↔Discussion `1.5%`**, **Intro↔Conclusion `2.3%`**).
 
-| Move | Role | Length | Signature Templates |
-|---|---|---|---|
-| **Move 1: Problem / Motivation** | Establish broad importance of the target problem or system | 1 sentence (12–22 w) | `[X] constrains/determines [Y].` / `[X] is an important [class] with broad applications in [Y].` |
-| **Move 2: Specific Bottleneck** | State why current approaches fall short *(optional if merged into Move 1)* | 1 sentence | `However, current [approaches] face the challenges of [A] and [B].` / `Although [X] is well established, [Y] remains largely unexplored.` |
-| **Move 3: Explicit Study Pivot** | Name the study objective and core approach clearly | 1–2 sentences | `In this study, we investigated whether [X] improves [Y] through [approach].` / `Here, we report/present a [framework] combining [A] and [B] to [goal].` |
-| **Move 4: Method Steps + Key Quantitative Results** | Walk chronologically through design, primary metrics, critical control/ablation, and validation | 4–6 short sentences (18–28 w each) | `First/Initially, [N components] were [verb] using [method].` → `Subsequently, [selected subset] was integrated to [task].` → `On [dataset], [model] achieved [metric], exceeding [baseline 1] and [baseline 2].` → `Notably, [unexpected/ablation result].` → `In external validation on [dataset], [metric] decreased to [X], although [relative finding].` |
-| **Move 5: Grounded Takeaway** | State methodological or practical significance without hype | 1 sentence | `These findings highlight the importance of [X] for [Y] and indicate [practical implication/caveat].` / `The [strategy] developed here will be useful for [broad application].` |
+**Hard Rule (`R19`, enforced deterministically by `audit_manuscript_style.py --strict` and `adversarial_95_workflow.py`)**:
+- **NEVER copy-paste sentences verbatim (or near-verbatim, `sim >= 0.78` / `>= 14` contiguous identical words) from Introduction, Methods, Results, Discussion, or Conclusion into the Abstract (or recycle sentences across Intro ↔ Discussion/Conclusion).**
+- Even when two sections discuss the **same core fact or number**, each section MUST re-express it at its own functional altitude:
 
-**Common Abstract Defects to Fix**
-- Stacking dataset size + split design + 3 comparators + secondary species into one 60-word sentence → split into two crisp 25-word sentences.
+| Section | Core Reader Question | Altitude & Granularity | Strictly Belongs Here | Strictly Forbidden Here |
+|---|---|---|---|---|
+| **Abstract** | *"Should I read this paper, and what is the headline story?"* | **Executive synthesis** (median 8 sentences, ~180–265 w; self-contained) | Broad stakes (1s) → gap (1s) → conceptual approach (1–2s) → synthesized headline metrics & key validation (3–4s) → field-level implication (1s) | Pasted sentences from Intro/Results/Conclusion; citations `[1]`; `(Fig. 1)`/`(Table 1)` callouts; optimizer/learning-rate/seed minutiae |
+| **Introduction** | *"Why is this unsolved, where did prior work stop, and what did we design?"* | **Cited literature funnel → study blueprint** (4–6 paras; final para = 5 sents) | Cited background, fundamental bottleneck, technical lineage, exact confounding/unresolved gap, **single** final `Here, we...` design walkthrough + `(Fig. 1)` | Any current-study numerical outcomes, ablation winners, external-set drops, Methods parameter specs, >1 overview paragraph, pasted Abstract sentences |
+| **Materials & Methods** | *"How can I reproduce every step exactly?"* | **Procedural protocol** (past passive, `we < 2%`) | Datasets, exclusions, splits, equations (present tense), hyperparameters, software versions, statistical tests | Result leaks, ablation winners, interpretive claims |
+| **Results** | *"What exactly did each experiment/ablation show?"* | **Evidence-by-evidence quantitative report** (4-move paras) | `To [verb]..., we...` openers, exact metrics ± SD, `compared with`/`respectively`, `(Fig. X)`/`(Table X)`, negative/unfavorable controls, narrow in-scope takeaways | Broad literature review, speculative mechanisms, redundant end-of-Results summary |
+| **Discussion** | *"Why did it happen, how does it compare with literature, and what are the limits?"* | **Causal interpretation & context** (5-move arc) | Opening qualitative synthesis (different wording from Abstract/Results), mechanistic explanations, non-combative literature comparison, limitations paired with concrete remedies | Re-tabulating all Results decimals verbatim, pasting Abstract sentences, pre-conclusion mini-summaries |
+| **Conclusion** | *"What is the durable take-home lesson for the field?"* | **Conceptual takeaway** (~95–140 w, 4–5 sents) | High-level conceptual advance, main methodological principle, key boundary condition, forward-looking utility (`Taken together, ...`) | Re-listing ≥5 raw decimal metrics, pasting Abstract Move 5 or Intro closing paragraph verbatim |
+
+### Concrete ❌ Cut-and-Paste vs. ✅ Role-Distinct Rewrite Example
+- **❌ Pasted across sections (FAILS `R19`)**:
+  - *Abstract*: `"On the scaffold-split rat benchmark, our pre-trained D-MPNN achieved an R² of 0.379 compared with 0.312 for the from-scratch baseline."`
+  - *Results*: `"On the scaffold-split rat benchmark, our pre-trained D-MPNN achieved an R² of 0.379 compared with 0.312 for the from-scratch baseline (Table 2)."`
+- **✅ Role-Distinct Altitude (PASSES `R19`)**:
+  - *Abstract (synthesizes across experiments cleanly)*: `"Across 3,299 compounds, multi-modal pre-training improved rat pharmacokinetic prediction over from-scratch models (R² = 0.379 compared with 0.312), although performance declined under external scaffold shift."`
+  - *Results (explicit experiment purpose + exact comparative table anchor)*: `"To isolate the contribution of pre-training, we compared each fine-tuned encoder with its from-scratch counterpart under identical scaffold splits (Table 2). The pre-trained D-MPNN yielded an R² of 0.379 ± 0.018 in rats, exceeding the from-scratch baseline (0.312 ± 0.021)."`
+
+---
+
+## 1. Abstract — Standardized Sentence-by-Sentence Blueprint (Empirical Median: 8 Sentences; ~180–265 Words)
+
+Keep the Abstract linear, self-contained, and scannable (**7–10 sentences** [corpus median 8.0, IQR 7–9]; mean **21–25 words/sentence**; **0 em-dashes**; **0 citations**; **0 `(Fig. X)`/`(Table X)` callouts**; **0 sentences copied from the body**).
+
+| Sentence Slot | Functional Role | Target Length | Must Include / Distinct From Body | Corpus-Backed Sentence Templates |
+|---|---|---:|---|---|
+| **S1 — Broad Context / Stakes** | Anchor the field and real-world/biological stakes in one crisp stroke | 14–22 w | **Broader & tighter than Intro P1** — zero citations, zero historical review | `[Phenomenon/X] is a critical determinant of [outcome/Y].` / `[X] has emerged as an important [class/strategy] for [application].` |
+| **S2 — Specific Bottleneck / Gap** | Name the exact technical or biological bottleneck blocking progress | 16–24 w | **Distills Intro P2–P4 into 1 sharp contrast** — no listing individual prior papers | `However, current [approaches] are limited by [bottleneck A] and [bottleneck B].` / `Although [X] has been widely studied, [Y] remains poorly characterized.` |
+| **S3 — Explicit Study Pivot** *(corpus median: S3, rel. pos 0.40)* | Announce the study objective and core methodological concept | 18–26 w | **Higher conceptual altitude than Intro P_final** — state *what* and *why*, not a step-by-step stage list | `Here, we present/report [Framework/Method], a [approach] that integrates [A] and [B] to [goal].` / `In this study, we investigated whether [X] improves [Y] across [scope].` |
+| **S4 — Conceptual Study Design** | State data scale, core architecture, or experimental system at bird's-eye level | 18–26 w | **Never paste Methods minutiae** (no optimizer, batch size, learning rate, seed, or software versions) | `Using [N compounds/strains/datasets], we [core design action] under a unified [evaluation/screening] strategy.` |
+| **S5 — Primary Headline Result** | Deliver the single strongest quantitative comparison cleanly | 18–28 w | **Synthesized headline metric**, not a verbatim Results sentence or full table dump | `[Model/Strategy] improved [primary metric] compared with [key baselines] ([X] compared with [Y]).` / `Engineered [organism] produced [titer] of [product], representing a [N]-fold increase.` |
+| **S6 — Decisive Ablation / Mechanistic Contrast** | Highlight the key secondary insight, unexpected control, or mechanistic driver | 18–26 w | **Selects the single most informative nuance** from Results (not every sub-analysis) | `Notably, [unexpected/ablation finding], indicating that [core factor] drove [effect].` / `Furthermore, [secondary mechanism/validation] revealed [finding].` |
+| **S7 — Generalization / External Validation / Caveat** *(optional if 7–8s)* | State external/prospective validation or critical boundary condition transparently | 16–25 w | **Honest scope anchor** matching Title & Discussion limitations | `In external validation on [dataset/system], [metric/trend], although [relative advantage/caveat].` |
+| **S8 — Field-Level Takeaway** | Close with grounded scientific or practical significance (zero hype) | 16–24 w | **Distinct wording from Conclusion** — concise utility/principle statement | `These findings highlight the importance of [X] for [Y] and provide a reproducible basis for [application].` / `Taken together, [framework/resource] will be useful for [broader field].` |
+
+**Common Abstract Defects to Fix (Checked Deterministically by `R19`)**
+- Copying sentences verbatim from Introduction, Results, or Conclusion → **re-synthesize** at Abstract altitude (`sim < 0.78`, `< 14` contiguous identical words).
+- Including `[1]` citations, `(Figure 1)`/`(Table 1)` pointers, or Methods minutiae (`Adam optimizer`, `learning rate`, `batch size`, `Python 3.x`, `GitHub URL`) → delete or relocate to Methods/Results.
+- Stacking dataset size + split design + 3 comparators + secondary species into one 60-word sentence → split into crisp S4 + S5 + S6 (~22–26 w each).
 - Using ambiguous back-references (`both comparators`, `the former`) instead of naming the exact baseline/encoder clearly.
 - Exceeding page 1 together with Title + Authors + Keywords in standard journal manuscripts.
 
 ---
 
-## 2. Introduction (4–6 Paragraph Funnel; Strict Zero-Result-Leak Rule)
+## 2. Introduction — Standardized Paragraph & Sentence-by-Sentence Blueprint (4–6 Paras; Zero Result Leaks)
 
-The Introduction answers **why this problem matters**, **what prior work achieved and where it stops**, and **what this study sets out to do** — **never** what results were obtained.
+The Introduction answers **why this problem matters**, **what prior work achieved and where it stops**, and **what this study sets out to do** — **never** what results were obtained, and **never** recycling Abstract sentences verbatim.
 
-### Standard Funnel Structure
-1. **Paragraph 1 — Broad Importance & Framing**: Clinical, biological, technological, or industrial stakes of `[PROBLEM]`; contrast the dominant paradigm (`[Approach A] predicts/produces X [ref]. In contrast, [Approach B] aims to...`).
-2. **Paragraph 2 — Core Bottleneck**: Identify the fundamental constraint (e.g., label scarcity, low yield, structural shift, computational cost) using short declarative sentences. Avoid inserting your own dataset counts or preprocessing choices here.
-3. **Paragraph 3 — Technical Lineage & Unresolved Gap 1**: Review prior methodological strategies (`A widely used strategy for addressing [bottleneck] is...`, `Various [methods] have also been developed, including A [ref], B [ref], and C [ref]. However, these approaches have primarily focused on [X] rather than [Y].`).
-4. **Paragraph 4 — Adjacent Evidence & Unresolved Gap 2** *(optional in 4–5 para Intros)*: Synthesize closely related literature motivating your specific design choice (`Evidence for [X] was reported by [Author] et al. [ref]...`). Close cleanly with a declarative gap sentence: `As a result, [specific approach] remains largely unexplored.`
-5. **Paragraph 5 — Direct Prior Work in the Target Domain**: Survey prior papers targeting the same problem (`Several studies have applied [X] to [Y].`) and isolate the exact confounding or methodological gap (`However, each study evaluates [X] under a distinct [protocol]. Consequently, reported performance differences may confound [A] with [B].`).
-6. **Final Paragraph (ONLY ONE) — `"Here, we..."` or `"In this study, we..."` Study Overview**:
-   - **Rule**: Exactly **one** closing paragraph announces the current study. Never allow 2–4 trailing paragraphs that summarize findings, ablation winners, or external-validation conclusions.
-   - **Sentence 1 (Aim + Overview Figure)**: `Here, we systematically evaluate [X] for [Y] under a unified [protocol] (Figure 1).` OR `In this study, we developed [X] to address [Y] (Figure 1).`
-   - **Sentence 2 (Scope/Positioning, optional)**: `Rather than proposing [unclaimed novelty], we [core design contribution] across [N] stages.`
-   - **Sentences 3–5 (Linear Stage Walkthrough)**: `First, [Stage 1].` → `Second, [Stage 2].` → `Third, [Stage 3].`
-   - **Closing Sentence (Validation Goal — NO RESULTS)**: `Finally, we perform [ablation/validation] on [dataset] to examine/test whether [research question].`
+### Paragraph-by-Paragraph Funnel & Internal Sentence Anatomy
+Every background paragraph `P1..P(N-1)` follows a tight **3-part internal sentence cadence**:
+- **Sentence 1 (Topic Sentence)**: Declares the exact funnel layer of that paragraph (zero dangling throat-clearing).
+- **Sentences 2–4 (Cited Evidence & Structural Contrast)**: Synthesizes prior studies cleanly (`[Approach A] predicts/produces X [ref]. In contrast, [Approach B] aims to...`; cite real references verified via `csbl ref-check`).
+- **Closing Sentence (Bottleneck / Bridge Sentence)**: Isolates the exact unresolved gap that logically compels the next paragraph.
 
-### Zero-Result-Leak Checklist for Introduction
-- **Remove** any mention of which candidate won the ablation (`the pair selected by ablation`), final numerical metrics (`R² = 0.379`), which candidate degraded performance (`adding X reduced accuracy`), or whether external performance dropped.
-- **Move** any premature dataset preprocessing details or parameter counts to Materials and Methods.
+| Paragraph | Funnel Layer | Internal Sentence-by-Sentence Role | What to Exclude |
+|---|---|---|---|
+| **P1 — Broad Importance & Paradigm Context** *(3–5 sents)* | Wide clinical, biological, or industrial stakes | **S1** domain importance → **S2–S3** dominant paradigm & why it matters [refs] → **S4** transition to the central technical challenge | Generic textbook clichés; pasting Abstract S1 verbatim; mentioning your own tool/dataset |
+| **P2 — Core Bottleneck** *(3–5 sents)* | Fundamental scientific or data constraint | **S1** core bottleneck (e.g., label scarcity, low titer, distribution shift) → **S2–S3** mechanistic reasons why standard methods struggle [refs] → **S4** consequence for downstream utility | Your own sample counts, preprocessing parameters, or experimental outcomes |
+| **P3 — Technical Lineage & Unresolved Gap 1** *(4–6 sents)* | Prior methodological families & where they stop | **S1** widely used strategy class (`A widely used strategy for addressing [bottleneck] is...`) → **S2–S4** grouped survey of representative prior approaches (`including A [ref], B [ref], and C [ref]`) → **S5** sharp limitation (`However, these approaches have primarily focused on [X] rather than [Y].`) | Paper-by-paper chronological laundry lists (`Smith did X. Lee did Y. Kim did Z.`); pedantic `"Throughout this study, 'X' denotes..."` meta-definitions (`R18`) |
+| **P4 — Direct Prior Work & Exact Unresolved Gap 2** *(4–5 sents; split into P4+P5 if 5–6 para Intro)* | Closest competing/adjacent studies & confounding gap | **S1** adjacent motivating evidence (`Evidence for [X] was reported by... [ref]`) → **S2–S3** direct prior studies in the target task (`Several studies have applied [X] to [Y] [refs]`) → **S4–S5** exact unresolved methodological gap (`However, each study evaluates [X] under a distinct [protocol]. Consequently, [specific question] remains unresolved.`) | Combative tone against prior authors; premature claims of superiority |
+| **P_final (STRICTLY ONE!) — Study Design Overview** *(median 5 sents; corpus median = 5.0)* | Blueprint of the current study ONLY (**ZERO results**) | **S1 (Aim + Overview Anchor)**: `Here, we systematically evaluate/developed [X] for [Y] under a unified [protocol] (Figure 1).` *(re-framed at design altitude — NOT pasted from Abstract S3!)*<br>**S2 (Scope/Positioning)**: `Rather than proposing [unclaimed novelty], we [core design contribution] across [N] stages.`<br>**S3–S4 (Linear Stage Walkthrough)**: `First, [Stage 1]. Second, [Stage 2]. Third, [Stage 3].`<br>**S5 (Validation Objective — NO OUTCOMES)**: `Finally, we perform [ablation/external validation] on [dataset] to test whether [research question].` | **ANY numerical result** (`R² = 0.379`, `p < 0.001`, `outperformed`), **ANY ablation winner** (`the pair selected by ablation`), **ANY external-validation drop**, or **a 2nd overview/summary paragraph** (`R19` HARD ERROR!) |
+
+### Zero-Result-Leak & Anti-Copy-Paste Checklist for Introduction (`R19`)
+- **Remove** any mention of which candidate won the ablation (`the pair selected by ablation`), final numerical metrics (`R² = 0.379`, `AUROC = 0.91`, `p < 0.001`), which candidate degraded performance (`adding X reduced accuracy`), or whether external performance dropped (citing prior work's published metrics *with* a citation `[12]` is fine; reporting your own study's outcomes is forbidden).
+- **Collapse** any 2nd/3rd trailing overview paragraph into strictly ONE final `Here, we...` / `In this study, we...` paragraph.
+- **Move** any premature dataset preprocessing details, hyperparameter values, or pedantic terminology definitions (`R18`) to Materials and Methods.
+- **Rewrite** any sentence matching the Abstract (`sim >= 0.78`) so Introduction provides cited background & study-design architecture rather than echoing Abstract prose.
 
 ---
 

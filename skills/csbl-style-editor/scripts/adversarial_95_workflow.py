@@ -47,6 +47,38 @@ NUM_RE = re.compile(r"(?<![A-Za-z_])(?:\d+(?:[.,]\d+)?%?(?:\s*[–-]\s*\d+(?:[.,
 CITE_RE = re.compile(r"(\^\{[0-9,\-–]+\}|\[\d+(?:[,\s–\-]+\d+)*\])")
 CALLOUT_RE = re.compile(r"\b((?:Supplementary\s+)?(?:Figs?\.|Figures?|Tables?|Methods|Text|Data)\s*S?\d+[a-z]?)\b")
 
+SECTION_ROLE_CONTRACTS = {
+    "abstract": (
+        "ABSTRACT SENTENCE-ROLE CONTRACT (R19, median 8 sents / 5-move executive synthesis): "
+        "S1 broad stakes -> S2 specific bottleneck -> S3 explicit study pivot ('Here, we...' / 'In this study, we...') -> "
+        "S4 conceptual design (NO optimizer/LR/seed/software minutiae) -> S5-S6 synthesized headline metrics & key ablation -> "
+        "S7 validation/caveat -> S8 field takeaway. ZERO citations, ZERO (Fig./Table) callouts, and ZERO verbatim/near-verbatim "
+        "sentences copied from Introduction, Methods, Results, Discussion, or Conclusion."
+    ),
+    "introduction": (
+        "INTRODUCTION PARAGRAPH & SENTENCE-ROLE CONTRACT (R19, 4-6 para funnel): "
+        "Each P1..P(N-1) follows Topic Sentence -> Cited Evidence/Contrast -> Gap/Bridge. "
+        "STRICTLY ONE closing paragraph ('Here, we...' / 'In this study, we...', ~5 sents: Aim+(Fig. 1) -> Positioning -> Linear stages -> Validation question). "
+        "ZERO leaked current-study results/metrics/ablation winners, ZERO Methods parameter minutiae, and ZERO sentences copied verbatim from Abstract."
+    ),
+    "methods": (
+        "METHODS ROLE CONTRACT: Reproducible procedural protocol in past passive voice (0% we/our/us; present tense only for invariant equations); "
+        "zero leaked ablation winners or interpretive claims."
+    ),
+    "results": (
+        "RESULTS ROLE CONTRACT: 4-move paragraphs (To [verb]..., we... purpose opener -> direct quantitative comparison with compared with/respectively + "
+        "parenthetical (Fig. X)/(Table X) -> open negative/control contrast -> narrow in-scope takeaway); distinct wording from Abstract."
+    ),
+    "discussion": (
+        "DISCUSSION ROLE CONTRACT: Open with qualitative synthesis (distinct wording from Abstract/Results), calm causal interpretation, "
+        "non-combative literature context, and concrete limitations paired with actionable future steps; zero raw metric laundry lists."
+    ),
+    "conclusion": (
+        "CONCLUSION ROLE CONTRACT: Concise conceptual synthesis (~95-140w, 4-5 sents) closing with 'Taken together, ...'; "
+        "zero raw decimal metric laundry lists and zero sentences pasted verbatim from Abstract or Introduction."
+    ),
+}
+
 JUDGE_3AXIS_SCHEMA = {
     "type": "object",
     "properties": {
@@ -225,6 +257,12 @@ def check_fidelity(orig_paras, new_paras, section, abs_min, abs_max, max_exp_pct
         if we_hits:
             errors.append(f"First-person pronoun(s) forbidden in {section}: {we_hits}")
 
+    # R19 Section-role boundary gates (Abstract citations/callouts; Intro multiple pivots/result leaks)
+    if section in ("abstract", "intro", "introduction"):
+        for ri in style_rules.audit_section_roles({section: [strip_markup(p) for p in new_paras]}):
+            if ri["severity"] == "HIGH":
+                errors.append(f"R19 section-role violation ({ri['rule']}): {ri['advice']}")
+
     orig_cites = sorted(CITE_RE.findall(orig_all))
     new_cites = sorted(CITE_RE.findall(new_all))
     if orig_cites != new_cites:
@@ -290,8 +328,10 @@ async def run_unit_loop(unit, exemplars, cfg):
             if cfg.get("light_touch")
             else ""
         )
+        role_contract = SECTION_ROLE_CONTRACTS.get(section, "")
+        role_block = f"\nSECTION FUNCTIONAL ROLE CONTRACT:\n{role_contract}\n" if role_contract else ""
         judge_prompt = f"""Perform a strict 3-AXIS evaluation of `{uid}` (`{section}`) at BOTH the unit level AND every individual paragraph (P1..P{len(cur_paras)}).
-
+{role_block}
 REFERENCE STYLE EXEMPLARS ({cfg['genre_track']} track, 377-paper CSBL style corpus):
 {ex_block}
 
@@ -372,8 +412,8 @@ PASS THRESHOLD: ALL THREE axes >= {cfg['target_score']} AND 0 flagged_sentences 
                 if cfg.get("light_touch")
                 else ""
             )
-            rev_prompt = f"""Revise `{uid}` (`{section}`) holistically—balancing sentence style, intra-paragraph logical flow/cohesion, and 100% meaning fidelity against the ORIGINAL anchor.
-
+            rev_prompt = f"""Revise `{uid}` (`{section}`) holistically—balancing sentence style, intra-paragraph logical flow/cohesion, section functional role, and 100% meaning fidelity against the ORIGINAL anchor.
+{role_block}
 REFERENCE STYLE EXEMPLARS ({cfg['genre_track']} track):
 {ex_block}
 
@@ -473,10 +513,57 @@ exemplars_by_id = {u["id"]: load_exemplars(cfg["exemplar_dir"], cfg["genre_track
 aligned_units = await parallel(units, lambda u: run_unit_loop(u, exemplars_by_id[u["id"]], cfg))
 
 if not cfg["audit_only"]:
+    # Phase 1.5: Cross-Section Anti-Copy-Paste De-Duplication Pass (R19)
+    sec_map_pre = {}
+    for ur in aligned_units:
+        sec_map_pre.setdefault(ur["section"], []).extend([strip_markup(p) for p in ur["final_paragraphs"]])
+    pre_overlaps = [h for h in style_rules.find_cross_section_verbatim_overlap(sec_map_pre) if h["severity"] == "HIGH" and h["source_section"] == "abstract"]
+    if pre_overlaps:
+        phase("Phase 1.5: Cross-Section Anti-Copy-Paste Abstract Re-Synthesis (R19)")
+        for ur in aligned_units:
+            if ur["section"] != "abstract":
+                continue
+            coll_lines = "\n".join(
+                f"- Abstract P{h['source_para']} copies {h['target_section']} P{h['target_para']} (sim={h['similarity']:.2f}, {h['contiguous_words']}w): "
+                f"ABSTRACT='{h['source_excerpt']}' vs BODY='{h['target_excerpt']}'"
+                for h in pre_overlaps
+            )
+            dedup_prompt = f"""Rewrite ONLY the colliding sentence(s) in this Abstract so they express the exact same scientific facts at high-altitude Abstract synthesis level with ZERO verbatim/near-verbatim overlap against body sections (R19).
+
+COLLIDING SENTENCES TO RE-SYNTHESIZE:
+{coll_lines}
+
+CURRENT ABSTRACT PARAGRAPHS (keep EXACT paragraph count = {len(ur['final_paragraphs'])}, word budget {cfg['abstract_min_words']}-{cfg['abstract_max_words']}w, preserve EVERY number and scientific fact):
+{json.dumps(ur['final_paragraphs'], indent=2, ensure_ascii=False)}
+
+{SECTION_ROLE_CONTRACTS['abstract']}"""
+            d_res = await agent(dedup_prompt, schema=REVISER_SCHEMA, role=f"R19 Abstract De-Dup {ur['id']}")
+            cand = d_res["paragraphs"]
+            errs = check_fidelity(
+                ur["orig_paragraphs"], cand, "abstract",
+                cfg["abstract_min_words"], cfg["abstract_max_words"], cfg["max_unit_expansion_pct"],
+                min_retention=0.0,
+            )
+            test_map = dict(sec_map_pre)
+            test_map["abstract"] = [strip_markup(p) for p in cand]
+            rem_high = [h for h in style_rules.find_cross_section_verbatim_overlap(test_map) if h["severity"] == "HIGH" and h["source_section"] == "abstract"]
+            if not errs and len(rem_high) < len(pre_overlaps):
+                ur["final_paragraphs"] = cand
+                ur["r19_dedup_applied"] = True
+                log(f"[{ur['id']}] R19 Abstract de-duplication reduced HIGH overlaps: {len(pre_overlaps)} -> {len(rem_high)}")
+
     phase("Phase 2: Final Zero-Memory Semantic-Drift & Cohesion Audit")
     drift_reports = await parallel(aligned_units, audit_semantic_drift)
     for ur, dr in zip(aligned_units, drift_reports):
         ur["semantic_drift_audit"] = dr
+
+sec_map_final = {}
+for ur in aligned_units:
+    sec_map_final.setdefault(ur["section"], []).extend([strip_markup(p) for p in ur["final_paragraphs"]])
+final_overlaps = style_rules.find_cross_section_verbatim_overlap(sec_map_final)
+final_role_issues = style_rules.audit_section_roles(sec_map_final)
+r19_overlap_high = [h for h in final_overlaps if h["severity"] == "HIGH"]
+r19_role_high = [r for r in final_role_issues if r["severity"] == "HIGH"]
 
 main_words = sum(
     len(strip_markup(p).split())
@@ -497,6 +584,11 @@ summary = {
     "mean_composite_score": round(sum(u["best_scores"]["composite"] for u in aligned_units) / n_u, 1),
     "main_text_body_words": main_words,
     "within_main_text_limit": main_words <= cfg["max_main_text_words"],
+    "r19_cross_section_overlap_high": len(r19_overlap_high),
+    "r19_section_role_high": len(r19_role_high),
+    "r19_passed": (len(r19_overlap_high) == 0 and len(r19_role_high) == 0),
+    "r19_overlap_details": final_overlaps,
+    "r19_section_role_details": final_role_issues,
 }
 
 Path(cfg["output_json"]).write_text(json.dumps({"summary": summary, "units": aligned_units}, indent=2, ensure_ascii=False), encoding="utf-8")

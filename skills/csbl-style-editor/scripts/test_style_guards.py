@@ -522,6 +522,101 @@ class TestStyleGuardsRealMistakes(unittest.TestCase):
             self.assertTrue((out_dir / "title_abstract_benchmark.md").is_file())
             self.assertTrue((out_dir / "title_abstract_benchmark.json").is_file())
 
+    def test_r19_cross_section_verbatim_overlap_and_section_role_guards(self) -> None:
+        """Proof test for R19: catches Abstract<->Body verbatim copy-paste, Abstract citations/callouts,
+        multiple Intro pivot paragraphs, and Intro result leaks while passing role-distinct manuscripts."""
+        pasted_sent = (
+            "On the scaffold-split rat benchmark, our pre-trained graph neural network improved "
+            "pharmacokinetic prediction across 3,299 small-molecule compounds with clear gains over baselines."
+        )
+        bad_sections = {
+            "abstract": [
+                "Accurate pharmacokinetic prediction constrains early preclinical drug discovery. "
+                + pasted_sent
+                + " These trends are illustrated (Figure 1) and discussed previously [1].",
+            ],
+            "intro": [
+                "Preclinical drug attrition frequently arises from poor in vivo pharmacokinetic profiles [1]. "
+                "Previous models achieved an AUROC of 0.81 across small proprietary cohorts [2].",
+                "Here, we present a multi-modal pre-training framework for pharmacokinetic prediction.",
+                "In this study, we evaluated our model and achieved an R² = 0.41 and outperformed all baselines (p < 0.001).",
+            ],
+            "results": [
+                pasted_sent + " Additional subgroup comparisons are summarized in the tables.",
+            ],
+        }
+
+        ov = style_rules.find_cross_section_verbatim_overlap(bad_sections)
+        high_ov = [h for h in ov if h["severity"] == "HIGH"]
+        self.assertTrue(high_ov, "Expected HIGH cross-section verbatim overlap between Abstract and Results")
+        self.assertEqual(high_ov[0]["source_section"], "abstract")
+        self.assertEqual(high_ov[0]["target_section"], "results")
+
+        role_issues = style_rules.audit_section_roles(bad_sections)
+        high_roles = {r["rule"] for r in role_issues if r["severity"] == "HIGH"}
+        self.assertIn("abstract_citation_leak", high_roles)
+        self.assertIn("abstract_fig_table_callout", high_roles)
+        self.assertIn("intro_multiple_pivot_paragraphs", high_roles)
+        self.assertIn("intro_result_leak", high_roles)
+
+        # Well-structured manuscript with distinct section altitudes MUST PASS --strict with 0 errors
+        good_md = "\n\n".join([
+            "# Abstract",
+            (
+                "Preclinical drug attrition frequently reflects unfavorable in vivo pharmacokinetics. "
+                "However, data scarcity across animal species limits conventional predictive models. "
+                "Here, we present a multi-modal transfer-learning strategy integrating molecular graphs and bioassay profiles. "
+                "Across 3,299 compounds, pre-training raised rat clearance accuracy from 0.31 to 0.38 compared with training from scratch. "
+                "Notably, chemical scaffold shift narrowed external generalization, highlighting applicability domain boundaries. "
+                "Taken together, this framework offers a reproducible basis for preclinical pharmacokinetic prioritization."
+            ),
+            "# Introduction",
+            (
+                "Determining in vivo disposition properties early in development reduces costly late-stage clinical failures [1]. "
+                "Traditional quantitative structure-property models rely on modest experimental panels and struggle on novel chemotypes [2]. "
+                "Earlier neural networks achieved an AUROC of 0.81 on narrow in vitro endpoints [3], yet whole-animal extrapolation remains difficult."
+            ),
+            (
+                "Here, we systematically examine multi-modal pre-training for rodent pharmacokinetic prediction under a unified scaffold-split protocol (Figure 1). "
+                "First, we curate harmonized intravenous clearance datasets across rats and mice. "
+                "Second, we compare single-modality and multi-modal pre-training objectives against from-scratch encoders. "
+                "Finally, we test external generalization under temporal and scaffold shifts to define practical deployment limits."
+            ),
+            "# Results",
+            (
+                "To isolate the effect of auxiliary bioassay pre-training, we compared fine-tuned graph encoders with matched from-scratch models under identical scaffold splits (Table 1). "
+                "In rats, the fine-tuned encoder yielded an R² of 0.38 ± 0.02 compared with 0.31 ± 0.02 for the from-scratch baseline."
+            ),
+        ])
+        bad_md = "\n\n".join([
+            "# Abstract",
+            bad_sections["abstract"][0],
+            "# Introduction",
+            "\n\n".join(bad_sections["intro"]),
+            "# Results",
+            bad_sections["results"][0],
+        ])
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            good_f = tdp / "good.md"
+            bad_f = tdp / "bad.md"
+            good_f.write_text(good_md, encoding="utf-8")
+            bad_f.write_text(bad_md, encoding="utf-8")
+
+            r_bad = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(bad_f), "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(r_bad.returncode, 0, "Expected R19 violations to FAIL --strict")
+            self.assertIn("cross_section_verbatim_overlap", r_bad.stdout)
+            self.assertIn("intro_result_leak", r_bad.stdout)
+
+            r_good = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(good_f), "--strict"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(r_good.returncode, 0, f"Expected role-distinct manuscript to PASS --strict:\n{r_good.stdout}\n{r_good.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
