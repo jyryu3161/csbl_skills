@@ -29,6 +29,10 @@ LEGACY_OPENAI_IMAGE_RE = re.compile(
     r"""(?:OPENAI_IMAGE_MODEL\s*=\s*|["'])(?:gpt-image-1(?:\.\d+)?(?:-mini)?|chatgpt-image-latest|dall-e-[23])(?:["']|\b)""",
     re.I,
 )
+LEGACY_GEMINI_IMAGE_RE = re.compile(
+    r"""(?:GEMINI_IMAGE_MODEL\s*=\s*|["'])(?:imagen-[23](?:\.\d+)?(?:-generate-\d+|-fast-generate-\d+)?|gemini-2(?:\.\d+)?-flash(?:-exp)?-image(?:-generation)?)(?:["']|\b)""",
+    re.I,
+)
 
 
 def main() -> int:
@@ -127,6 +131,16 @@ def main() -> int:
             errors.append(
                 f"Deprecated OpenAI image model ID in {p.relative_to(REPO)} -> "
                 "Fix: set `OPENAI_IMAGE_MODEL=auto` (`gpt-image-2.6-sunburst` / `gpt-image-2.6-flare`) via `scripts/image_asset_gen.py` (`csbl image`)."
+            )
+        if (
+            p.name not in ("CHANGELOG.md", "image_asset_gen.py", "test_correct_engine.py", "RULE_ENFORCEMENT_TABLE.md")
+            and p.suffix.lower() in {".py", ".example", ".md"}
+            and p.name != ".env"
+            and LEGACY_GEMINI_IMAGE_RE.search(txt)
+        ):
+            errors.append(
+                f"Deprecated Gemini image model ID in {p.relative_to(REPO)} -> "
+                "Fix: set `GEMINI_IMAGE_MODEL=auto` (`gemini-nano-banana-3` / Nano Banana 3) via `scripts/image_asset_gen.py` (`csbl image`)."
             )
 
     # 4. Run bundled behavioral guard tests (EN manuscript + KO report + reference existence + pstack /correct)

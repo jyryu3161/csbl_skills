@@ -56,15 +56,18 @@ npm install -g kordoc
 
 ---
 
-## Step 3 — Configure `.env` (`OPENAI_API_KEY` for Image Gen & Empirically Tuned Effort Defaults)
+## Step 3 — Configure `.env` (Gemini Nano Banana 3 Default for Image Gen & Empirically Tuned Effort Defaults)
 
-`bash install.sh` automatically copies `.env.example` → `.env` (git-ignored). Open `.env` to add your **`OPENAI_API_KEY`** if you want AI-generated biomedical illustrations, or to override model/effort defaults:
+`bash install.sh` automatically copies `.env.example` → `.env` (git-ignored). Inside Antigravity(`agy`), the built-in `image-generator` subagent uses **Gemini Nano Banana 3** automatically with no API key. For CLI/API image generation (`csbl image`), add **`GEMINI_API_KEY`** (primary default) or **`OPENAI_API_KEY`** (GPT Image 2.6+ fallback):
 ```dotenv
-# Required ONLY for hybrid 3D biomedical PNG illustrations (`scripts/image_asset_gen.py` / `csbl image`)
-# `OPENAI_IMAGE_MODEL=auto` always resolves the latest GPT Image 2.6+ model via `/v1/models`:
-#   - `sunburst` -> `gpt-image-2.6-sunburst` (default: high detail, scientific fidelity, edit consistency)
-#   - `flare`    -> `gpt-image-2.6-flare` (fast prototyping & bulk generation)
+# Image generation (`scripts/image_asset_gen.py` / `csbl image`) — Gemini Nano Banana 3 Default
+# `CSBL_IMAGE_PROVIDER=auto` prefers Gemini Nano Banana 3 first (`GEMINI_IMAGE_MODEL=auto` -> `gemini-nano-banana-3` / `flash`),
+# falling back to OpenAI GPT Image 2.6+ (`OPENAI_IMAGE_MODEL=auto` -> `gpt-image-2.6-sunburst` / `flare`).
 # (Pure vector SVG schematics, matplotlib plots, HWPX/PPTX, HTML, and paper editing work without API keys!)
+CSBL_IMAGE_PROVIDER=auto
+GEMINI_API_KEY=AIza...
+GEMINI_IMAGE_MODEL=auto
+GEMINI_IMAGE_TIER=pro
 OPENAI_API_KEY=sk-proj-...
 OPENAI_IMAGE_MODEL=auto
 OPENAI_IMAGE_TIER=sunburst
@@ -83,12 +86,12 @@ CSBL_DEFAULT_ROUNDS=2                     # 1, 2, or 3 refinement rounds
 CSBL_DEFAULT_TARGET_SCORE=95.0            # Peer-2 blind score pass gate
 ```
 
-Test OpenAI image generation once your `OPENAI_API_KEY` is saved in `.env`:
+Test Gemini Nano Banana 3 image generation (with automatic flood-fill transparent matting) once `.env` is configured:
 ```bash
 csbl image --list-models
 csbl image \
-  --prompt "Clean scientific flat-3D human hepatocyte spheroid cross-section, transparent background, no text" \
-  --out /tmp/test_organoid.png --tier sunburst --transparent
+  --prompt "Clean scientific semi-flat 3D microfluidic chip with dual channels, pure white background, no text" \
+  --out /tmp/test_chip.png --tier pro --transparent
 ```
 
 ---

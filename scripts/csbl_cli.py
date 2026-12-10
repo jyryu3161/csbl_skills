@@ -11,7 +11,7 @@ Commands:
   csbl research          Compile a verified domain evidence fact-sheet (facts.md) before drafting
   csbl guard             Run zero-LLM deterministic EN+KO mechanical pre-guard (verbs, redundancy, structure, --parity)
   csbl ref-check         Verify real existence & metadata fidelity of references (Crossref, PubMed, OpenAlex, DataCite, arXiv)
-  csbl image             Generate scientific illustrations using the latest OpenAI GPT Image 2.6+ (`auto`: Sunburst/Flare) or Gemini
+  csbl image             Generate scientific illustrations via Gemini Nano Banana 3+ (default: pro/flash) or OpenAI GPT Image 2.6+
   csbl template-check    Render & audit structural + side-by-side visual fidelity against a reference report template
   csbl run               End-to-end pipeline: (Research) -> Single/3-LLM Compare (--resume) -> Goldfish Refine -> Distill
   csbl compare           Run a skill identically across Claude, Codex, and Gemini and pick Peer-2 winner
@@ -117,6 +117,8 @@ def cmd_image(args) -> int:
     cmd = [
         sys.executable, str(SCRIPTS_DIR / "image_asset_gen.py"),
         "--provider", args.provider,
+        "--aspect-ratio", args.aspect_ratio,
+        "--image-size", args.image_size,
         "--size", args.size,
         "--output-format", args.output_format,
     ]
@@ -178,11 +180,14 @@ def cmd_setup(args) -> int:
         mode = input("Default execution mode [single/compare] (default: single): ").strip() or "single"
         rounds = input("Default refinement rounds [1/2/3] (default: 2): ").strip() or "2"
         target = input("Default Peer-2 target score [90/93/95] (default: 95.0): ").strip() or "95.0"
-        openai_k = input("Optional OPENAI_API_KEY (press Enter to skip): ").strip()
+        gemini_k = input("Optional GEMINI_API_KEY for Nano Banana 3 CLI (press Enter to skip): ").strip()
+        openai_k = input("Optional OPENAI_API_KEY fallback (press Enter to skip): ").strip()
         txt = env_p.read_text(encoding="utf-8")
         txt = re.sub(r"^CSBL_DEFAULT_MODE=.*$", f"CSBL_DEFAULT_MODE={mode}", txt, flags=re.M)
         txt = re.sub(r"^CSBL_DEFAULT_ROUNDS=.*$", f"CSBL_DEFAULT_ROUNDS={rounds}", txt, flags=re.M)
         txt = re.sub(r"^CSBL_DEFAULT_TARGET_SCORE=.*$", f"CSBL_DEFAULT_TARGET_SCORE={target}", txt, flags=re.M)
+        if gemini_k:
+            txt = re.sub(r"^GEMINI_API_KEY=.*$", f"GEMINI_API_KEY={gemini_k}", txt, flags=re.M)
         if openai_k:
             txt = re.sub(r"^OPENAI_API_KEY=.*$", f"OPENAI_API_KEY={openai_k}", txt, flags=re.M)
         env_p.write_text(txt, encoding="utf-8")
@@ -490,10 +495,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_refc.add_argument("--json", action="store_true")
     p_refc.set_defaults(func=cmd_ref_check)
 
-    p_img = sub.add_parser("image", help="Generate biomedical illustrations via latest OpenAI GPT Image 2.6+ (Sunburst/Flare) or Gemini")
-    p_img.add_argument("--provider", choices=["auto", "openai", "gemini"], default="auto")
-    p_img.add_argument("--model", default=None, help="Override image model (default: OPENAI_IMAGE_MODEL=auto -> latest 2.6+)")
-    p_img.add_argument("--tier", choices=["sunburst", "flare"], default=None, help="`sunburst` (flagship detail, default) or `flare` (fast)")
+    p_img = sub.add_parser("image", help="Generate biomedical illustrations via Gemini Nano Banana 3+ (default) or OpenAI GPT Image 2.6+")
+    p_img.add_argument("--provider", choices=["auto", "gemini", "openai"], default="auto")
+    p_img.add_argument("--model", default=None, help="Override image model (default: GEMINI_IMAGE_MODEL=auto -> Nano Banana 3+)")
+    p_img.add_argument("--tier", choices=["pro", "flash", "sunburst", "flare"], default=None, help="Gemini: `pro` (gemini-nano-banana-3, default) / `flash`; OpenAI: `sunburst` / `flare`")
+    p_img.add_argument("--aspect-ratio", default="4:3", help="Gemini aspect ratio (default: 4:3)")
+    p_img.add_argument("--image-size", choices=["1K", "2K", "4K", "8K"], default="2K", help="Gemini Nano Banana 3 resolution (default: 2K)")
     p_img.add_argument("--quality", choices=["", "auto", "low", "medium", "high"], default="")
     p_img.add_argument("--complexity", choices=["", "low", "medium", "high"], default="")
     p_img.add_argument("--output-format", choices=["png", "svg", "webp", "jpeg", "gif"], default="png")
@@ -504,7 +511,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_img.add_argument("--transparent", action="store_true")
     p_img.add_argument("--opaque", action="store_true")
     p_img.add_argument("--allow-legacy", action="store_true")
-    p_img.add_argument("--list-models", action="store_true", help="Print resolved latest OpenAI GPT Image models")
+    p_img.add_argument("--list-models", action="store_true", help="Print resolved latest Gemini Nano Banana 3+ and OpenAI GPT Image models")
     p_img.set_defaults(func=cmd_image)
 
     p_tpl = sub.add_parser("template-check", help="Render & audit structural + side-by-side visual fidelity against a reference template")

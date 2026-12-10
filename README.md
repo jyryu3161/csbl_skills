@@ -100,25 +100,28 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
 ### OpenAI Image API Key (`.env`) 설정 안내
 
 > [!IMPORTANT]
-> **제안서·국가사업계획서에 AI 3D 바이오메디컬 일러스트(오가노이드·간세포·수용체 등 투명 PNG)를 생성해 SVG에 합성하려면 `.env`에 `OPENAI_API_KEY`를 반드시 입력해야 합니다.**  
+> **제안서·국가사업계획서에 AI 3D 과학·바이오 일러스트(투명 PNG)를 생성해 SVG에 합성할 때는 Gemini Nano Banana 3가 기본입니다(Antigravity 내장 `image-generator`는 별도 키 불필요; CLI `csbl image`는 `.env`의 `GEMINI_API_KEY` 우선, `OPENAI_API_KEY` 보조 폴백).**  
 > *(반면, 순수 벡터 SVG 도식, Nature Genetics 데이터 그래프, HWPX/PPTX 보고서·발표, Interactive HTML, 논문 번역·교정, RFP 분석, 심사평은 로컬 로그인된 Claude·Codex·Antigravity CLI만으로 **API 키 없이도 100% 동작**합니다.)*
 
 1. 저장소 루트에서 `.env` 파일을 생성(또는 `install.sh`가 자동 생성한 `.env` 열기):
    ```bash
    cp .env.example .env   # .env는 .gitignore에 등록되어 GitHub에 절대 업로드되지 않습니다
    ```
-2. `.env`에 OpenAI 키 및 모델·Effort 기본값을 설정:
+2. `.env`에 이미지 생성 기본값(**Gemini Nano Banana 3 기본**, OpenAI GPT Image 2.6+ 폴백) 및 모델·Effort 기본값을 설정 *(Antigravity 내장 `image-generator`는 별도 키 없이 Nano Banana 3 직접 실행)*:
    ```dotenv
-   # [이미지 생성 필수] 3D 바이오 일러스트 PNG/SVG 생성 (`csbl image` / `scripts/image_asset_gen.py`)
-   # `auto` 설정 시 OpenAI `/v1/models`에서 항상 최신 GPT Image 2.6+ 모델을 자동 탐색합니다
-   # (현재 최신: `gpt-image-2.6-sunburst`[고정밀 기본] / `gpt-image-2.6-flare`[고속 초안], 구형 1.x 자동 업그레이드)
-   OPENAI_API_KEY=sk-proj-여기에_본인_키_입력
+   # [이미지 생성 기본값] Gemini Nano Banana 3+ 우선 (`csbl image` / `scripts/image_asset_gen.py`)
+   # `CSBL_IMAGE_PROVIDER=auto` -> Gemini Nano Banana 3 (`pro`: `gemini-nano-banana-3` / `flash`: `gemini-3.1-flash-image-preview`) 우선,
+   # GEMINI_API_KEY 미설정 또는 `--provider openai` 지정 시 OpenAI GPT Image 2.6+ (`sunburst`/`flare`) 폴백
+   CSBL_IMAGE_PROVIDER=auto
+   GEMINI_API_KEY=여기에_본인_키_입력
+   GEMINI_IMAGE_MODEL=auto
+   GEMINI_IMAGE_TIER=pro                     # `pro`(고정밀 기본) 또는 `flash`(고속 초안)
+   OPENAI_API_KEY=
    OPENAI_IMAGE_MODEL=auto
-   OPENAI_IMAGE_TIER=sunburst                # `sunburst`(고정밀·일관성 기본) 또는 `flare`(고속 초안)
+   OPENAI_IMAGE_TIER=sunburst
 
-   # [선택] Gemini 이미지 생성 / 직접 API 호출 시에만 입력 (일반 CLI 사용 시 비워둬도 됨)
+   # [선택] 직접 API 호출 시에만 입력 (일반 CLI 사용 시 비워둬도 됨)
    ANTHROPIC_API_KEY=
-   GEMINI_API_KEY=
 
    # [60셀 벤치마크 검증 권장 기본값] 3개 모델 모두 5개 분야 평균 최고점 = `medium`
    CSBL_CLAUDE_MODEL=sonnet                  # 바이오·독성 주제 Opus 오탐 차단 방지
@@ -134,12 +137,12 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
    # [선택] 타 프로젝트 세션에서 `csbl sync --push` 시 공개 저장소 유출을 차단할 비공개 키워드(쉼표 구분)
    CSBL_PRIVATE_BLOCKLIST=
    ```
-3. OpenAI 이미지 생성 연동 및 최신 모델 자동 탐색 테스트:
+3. Gemini Nano Banana 3 이미지 생성 연동 및 자동 탐색 테스트:
    ```bash
    csbl image --list-models
    csbl image \
-     --prompt "Clean scientific flat-3D human hepatocyte spheroid cross-section, transparent background, no text" \
-     --out /tmp/test_organoid.png --tier sunburst --transparent
+     --prompt "Clean scientific semi-flat 3D microfluidic chip with dual channels, pure white background, no text" \
+     --out /tmp/test_chip.png --tier pro --transparent
    ```
 
 ---
@@ -174,7 +177,7 @@ csbl doctor && csbl verify --strict    # Verify Python, rendering tools, Korean 
 | [`csbl-grant-rfp-analyzer`](skills/csbl-grant-rfp-analyzer/SKILL.md) | `auto` | 과기정통부·식약처·연구재단 공고문/RFP 해부(Go/No-Go, 배점 공략표, KPI 추적표, 연차별 예산·컨소시엄, Red-Team 방어 Top 5) | *"이 식약처 공고문 RFP 분석해서 수주 전략서 만들어줘"* | `rfp_analysis.md` |
 | [`csbl-grant-narrative-writer`](skills/csbl-grant-narrative-writer/SKILL.md) | `auto` | RFP 배점표 1:1 매핑과 탈-AI 문체로 국가 R&D 과제제안서 본문(필요성·동향비교·창의성·연차별 전략·Plan B·8열 KPI·도식 연동) 집필 | *"식약처 AI-NAMs 과제제안서 본문 배점표 맞춰 작성해줘"* | `proposal_narrative.md` |
 | [`csbl-gov-proposal-kit`](skills/csbl-gov-proposal-kit/SKILL.md) | `auto` | 국가 재정지원사업(BK21·특성화)·교과목/연구개발 보고서용 **Exact-Fit v3.2 150 mm 0 px 도식**(10종 컴포넌트·19종 AI/바이오 벡터 아이콘·Anti-AI-Slop·PIL 0 px 감사·HWPX `ls=100%` 6태그 밀착 삽입) + 개조식 A4 HWPX + BK21 PPTX 동시 제작 | *"국가사업·교과목 보고서 도식을 150mm 여백 0px Exact-Fit v3.2로 그려서 HWPX·PPTX에 넣어줘"* | `*.svg`, `*.png` (2100 px), `*.hwpx`, `*.pptx`, `content.json` |
-| [`csbl-proposal-figures`](skills/csbl-proposal-figures/SKILL.md) | `auto` | 식약처·신진·중견 개인/공동연구 제안서용 **16:9 와이드(`2240×1260 px`, 379 dpi)** 추후 글자 수정 가능한 벡터 도식(PIL 0 px 여백·Anti-AI-Slop 감사 + 선택적 OpenAI 일러스트 합성) | *"AI NAMs 과제 연구개념도 16:9 제안서 그림으로 그려줘"* | `*.svg` (`<text>`+`aria-label`), `*.png`, `build_fig.py` |
+| [`csbl-proposal-figures`](skills/csbl-proposal-figures/SKILL.md) | `auto` | 국가·민간 R&D 과제 제안서용 **Gemini Nano Banana 3 기본 하이브리드 편집가능 SVG+PNG** (`nb3_figure_tools.py` flood-fill 투명화·Chrome `getBBox()` 0-overflow 감사·4분할 확대 크롭·2-테마 색채 통일·6단계 고가독성 폰트·16:9 `svg_figure_kit.py` 겸용) | *"과제 제안서 연구개요도를 Nano Banana 3 일러스트와 편집가능 SVG로 만들어줘"* | `*.svg` (`<text>`+`aria-label`), `*.png`, `build_fig.py` |
 | [`csbl-patent-disclosure`](skills/csbl-patent-disclosure/SKILL.md) | `auto` | AI·바이오 연구성과의 산학협력단·변리사 제출용 직무발명신고서(종래기술 한계, 정량 실시예, 독립항/종속항 청구항 초안, 도면 부호, 선공개 리스크) | *"이 모델 특허 직무발명신고서랑 청구항 초안 써줘"* | `invention_disclosure.md` |
 
 ### 4. 결과보고서 · 의사결정 분석 · 출판급 그래프 · 바이오 파이프라인 (4)

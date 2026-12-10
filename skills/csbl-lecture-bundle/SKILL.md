@@ -42,7 +42,7 @@ PDF 교재 챕터, Markdown 원자료, 또는 기존 `.pptx` 발표자료로부�
 | **교재·논문 원그림** | `scripts/extract_source.py --extract-figures` (`pdfimages`) | 원본 300 dpi PNG + 출처 각주 |
 | **아키텍처·흐름도·시퀀스·상태도·스윔레인·계층도 (54종)** | **`diagram-design`** 또는 **`svg-diagram`** (CJK 친화 기술 SVG) | 편집 가능 `.svg` + 고해상도 `.png` → **`diagram-review`** (`PASS` 필수) |
 | **정량 데이터 그래프·확률 곡선·분포·벤치마크** | **`csbl-nature-plots`** (`ng_plot_kit.py` + `audit_plot.py`) | Python 직접 작도 `300–600 dpi PNG` + 편집 가능 `.svg` (모사 곡선 시 `(예시/모사)` 명시) |
-| **교재 스타일 개념 일러스트 (비트맵 삽화)** | **`csbl image`** (`OPENAI_IMAGE_MODEL=auto`, GPT Image 2.6+ `sunburst`/`flare`) 또는 **`imagegen`** / 내장 **`image-generator`** | 교재 톤 통일 PNG → PIL 여백 트림 + 픽셀 시각 검수 |
+| **교재 스타일 개념 일러스트 (비트맵 삽화)** | **Gemini Nano Banana 3 기본**: 내장 **`image-generator`** (`nb3_figure_tools.py matte`) 또는 **`csbl image`** (`GEMINI_IMAGE_MODEL=auto` `pro`/`flash`; OpenAI GPT Image 2.6+ 폴백) | 순백 무텍스트 생성 → flood-fill 투명화·여백 트림 + 픽셀 시각 검수 |
 | **기존 이미지·스크린샷의 편집 가능 PPTX 도형 복원** | **`csbl-image-to-pptx`** | 픽셀 좌표 실측 네이티브 PowerPoint 도형 복원 |
 
 6. **Ponytail 클린 코드 Colab (`.ipynb`)**: `references/ponytail_colab_style.md`와 `scripts/colab_nb_kit.py`를 따른다. 과잉 추상화·불필요한 래퍼 클래스 없이 표준 라이브러리 우선 5~20줄 함수로 작성하며, 원리 체감용 짧은 직관 실험 + 교재 원본 코드 + 학생 `TODO`/자가 점검(`assert`) + 선택형 API 호출 셀(`google.colab.userdata`/`os.environ`, 키 없이 CPU 100% 실행 통과)로 구성한다.

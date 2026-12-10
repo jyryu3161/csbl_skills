@@ -17,7 +17,7 @@ description: >-
 1. **사실·증빙·참고문헌 100% 실존 정합**: 제공된 사실표·CSV·JSON에 없는 수치·기관명·법령 시행일을 절대 지어내지 않으며, 수록하는 모든 참고문헌은 DOI·arXiv·PubMed·공식 URL 실접속(HTTP 200)으로 실존 여부를 100% 검증한다(허위·추정 문헌 절대 금지). 미달/부분달성 지표와 한계(caveat)를 숨기지 않고 명시한다.
 2. **PPTX ↔ HWPX 1:1 구조 일치**: 장 번호(`01`~`0N`), 핵심 수치, KPI 표, 삽입 그림 집합이 두 파일에서 완전히 일치해야 한다.
 3. **Nature Genetics 직접 그래프 필수 (`ng_plot_kit.py`)**:
-   - 모든 데이터 그래프는 원자료 CSV/JSON에서 Python matplotlib으로 직접 계산·작도한다(AI 이미지 생성 금지).
+   - 모든 데이터 그래프는 원자료 CSV/JSON에서 Python matplotlib으로 직접 계산·작도한다(AI 이미지 생성 금지). 단, 연구개념도·바이오 기전 모식도에 유기적 삽화가 필요할 때는 **`csbl-proposal-figures` v3.0**의 **Gemini Nano Banana 3 기본 하이브리드 방식**(내장 `image-generator` 또는 `csbl image` `GEMINI_IMAGE_MODEL=auto` → `nb3_figure_tools.py matte`·`bbox-audit`)을 사용한다.
    - `apply_ng_style()` 적용, 4패널(`a, b, c, d`) 또는 2~3패널 구성, 상·우 스파인 제거, Okabe-Ito 색맹안전 팔레트, 표본 수 `n`·*P*값·*R*²·오차막대 명시, 범례는 막대/데이터와 겹치지 않는 여백 배치, TeX 수식 위첨자(`$\mathrm{...}$`) 사용(글리프 경고 0), **300 dpi PNG + `svg.fonttype='none'` 편집가능 SVG 동시 저장**.
 4. **매체별 문체 분리 & 탈-AI (`csbl-korean-writing-style` v2.2 준수)**:
    - **HWPX**: 문서 전체를 학술 평서체(`~이다 / ~한다 / ~하였다`)로 통일 (`~임/~함` 혼용 0건).

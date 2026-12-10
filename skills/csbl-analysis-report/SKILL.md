@@ -41,7 +41,7 @@ description: >-
 ## 3. 패키징 및 시각화 규격 (3-LLM 범용)
 
 - **본문·표·캡션**: 한국어(영문 요청 시 영문). `csbl-korean-writing-style` v2.0(결과 우선 BLUF, 명사구 제목, 문어체 어미, 광의 고유어→협의 한자어, 구어체·의인화·군더더기 배제)을 준수하고 `csbl guard <파일> --apply`를 실행한다. **그림 내부 축·범례·주석**: 영문 권장(한글 폰트 깨짐 방지 및 저널 재활용 용이).
-- **직접 작도 원칙**: 모든 그래프는 원자료 CSV/JSON에서 `csbl-nature-plots` 규격(300 dpi PNG + 편집가능 SVG, Okabe-Ito 팔레트, 상·우 스파인 제거)으로 직접 생성한다.
+- **직접 작도 원칙**: 모든 정량 데이터 그래프는 원자료 CSV/JSON에서 `csbl-nature-plots` 규격(300 dpi PNG + 편집가능 SVG, Okabe-Ito 팔레트, 상·우 스파인 제거)으로 직접 생성한다. 개념 모식도·바이오 삽화가 필요한 경우에만 **`csbl-proposal-figures` v3.0**의 **Gemini Nano Banana 3 기본 하이브리드 파이프라인**(내장 `image-generator` 또는 `csbl image` → `nb3_figure_tools.py matte`·`bbox-audit`)을 사용한다.
 - **단일 자립형 HTML 필수**: 모든 `<img src="data:image/png;base64,...">`를 base64로 내장해 오프라인·이메일·웹브라우저 어디서나 그림이 깨지지 않게 배포한다(`localStorage`·외부 CDN 스크립트 금지).
 - **문체 규칙**: 이모지 금지, 작업 과정 나레이션("1차 분석에서는 ~를 해보았다") 금지, AI 상투어(`혁신적`, `획기적`, `극대화`, `압도적`)와 em-dash(`—`) 금지.
 - **참고 서식 지정 시 렌더링 검증**: 특정 HTML/PDF/HWPX/DOCX 보고서 서식을 참고하도록 요청받은 경우 반드시 `csbl template-check --template <서식> --output <생성파일> --render-dir ./_template_qa`로 양측을 렌더링해 나란히 비교 PNG를 시각 검수한다.

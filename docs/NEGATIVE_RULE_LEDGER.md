@@ -13,7 +13,7 @@ Used by `scripts/refine_loop.py` (**EGM Stateless Goldfish Triage**), `csbl-gold
 
 ## 2. Figures, Reports & Decks Rules
 5. **16:9 Widescreen Default (`csbl-proposal-figures`)**: `2240 × 1260 px` (379 dpi @ 150 mm) is intentional for dual reuse in A4 proposals and 16:9 selection decks. Do not flag as non-A4.
-6. **Zero-API Vector Default**: Pure Python SVG/matplotlib figures without raster AI images are intentional and preferred unless the user explicitly requested a hybrid biomedical illustration via `image_asset_gen.py`.
+6. **Zero-API Vector Default & Nano Banana 3 Hybrid**: Pure Python SVG/matplotlib figures without raster AI images are intentional and preferred unless the user requests a hybrid biomedical illustration; when AI illustrations are used, default to **Gemini Nano Banana 3** (`gemini-nano-banana-3` via built-in `image-generator` or `csbl image` / `image_asset_gen.py`, with OpenAI GPT Image 2.6+ as secondary fallback) and keep all text strictly in editable SVG `<text>` nodes.
 7. **Media-Split Korean Tone**: HWPX research reports use narrative academic prose (`~이다/~한다`); PPTX decks and government proposal bullets use concise nominal endings (`~임/~함`). Do not flag this intentional separation.
 8. **Pending Legislation Accuracy**: Never request changing `"국회 계류 중"` (pending bill) into `"시행 완료"` or mandatory regulation.
 

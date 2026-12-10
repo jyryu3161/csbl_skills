@@ -22,7 +22,7 @@ description: >-
    - **절대 금지어·슬롭 패턴**: `혁신적`, `획기적`, `패러다임 전환`, `게임 체인저`, `극대화`, `시너지`, `선도적`, `최고 수준`, `탁월한`, `고도화 체계`, `허브 역할`, `선제 설정`, `결집하는 이정표`, 비관용 압축 조어(`미마운트·비상속·무변경·비인덱스`), 비관용 AI·컨설팅 직역어(`실행 궤적·1:1 컨설팅·도구화 패턴·저장소 동결`), 이중 피동(`확인되지 않은 것으로 파악되었·되어지다`), 동일 어근 중복(`근거해 근거`), 본문 인라인 쪽수(`pp. XXX`), em-dash(`—`), en-dash(`–`).
    - **리듬·수치 절제 규율**: 한 문단 3연속 동일 어미 반복 분산, 연차별·Aim별 소절 껍데기 문형 복제 방지, 180자 3중 괄호 장문 분할, 산문 속 `×` 곱셈식 나열·초시계식 분 분할·자의적 과잉 수치화 지양, 문서·표 전체 연월 마침표(`YYYY.M.`) 일괄 통일.
    - 추상적 미사여구 대신 **구체적 메커니즘, 정량 목표치, 대조 베이스라인, 외부 검증 설계, 실패 시 대안(Plan B)**으로 설득한다.
-5. **도식·표 연동 지시어**: 본문 중 16:9 제안서 도식이 들어갈 위치마다 `[Figure N 삽입: csbl-proposal-figures — 핵심 메시지, 좌→우 흐름, 강조 KPI]` 블록을 배치해 후속 그림·발표자료(`csbl-project-deck`) 제작과 1:1 연결한다.
+5. **도식·표 연동 지시어**: 본문 중 제안서 도식이 들어갈 위치마다 `[Figure N 삽입: csbl-proposal-figures v3.0 (Gemini Nano Banana 3 하이브리드 SVG+PNG) — 핵심 메시지, 좌→우 흐름, 강조 KPI]` 블록을 배치하고, 도식 내 모든 용어·지표를 본문과 1:1 일치시켜 후속 그림·발표자료(`csbl-project-deck`) 제작과 연결한다.
 
 ## 2. 필수 출력 구조 (`proposal_narrative.md`)
 
@@ -66,4 +66,4 @@ description: >-
 1. **도메인 지식·최신 자료 조사**: 최신 규제(FDA/OECD/식약처)·경쟁 논문·국내외 동향을 선행 조사해 `facts.md`를 먼저 확정할지 확인.
 2. **실행 엔진 선택**: 단독 실행(`single`) vs Claude·Codex·Gemini 3-LLM 비교(`csbl run --mode compare`, 기본 `medium` effort).
 3. **반복 라운드 & 목표 점수**: 1회 초안 vs 2–3라운드 Goldfish Triage 자동 고도화(`csbl refine --max-rounds 3 --target 95.0`).
-4. **후속 연계**: 확정된 본문의 `[Figure 1~3]`은 `csbl-proposal-figures`(16:9 SVG+PNG), 발표자료는 `csbl-project-deck`(모던 네이비 PPTX)으로 즉시 연결한다.
+4. **후속 연계**: 확정된 본문의 `[Figure 1~3]`은 `csbl-proposal-figures` v3.0(Gemini Nano Banana 3 하이브리드 SVG+PNG), 발표자료는 `csbl-project-deck`(모던 네이비 PPTX)으로 즉시 연결한다.

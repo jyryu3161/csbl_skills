@@ -77,6 +77,6 @@ python3 <skill_dir>/scripts/deck_quality_gate.py <output_en.pptx> \
 
 - **Keynote Hang Safety**: Never create `notes_slide` XML via `python-pptx` (checked as `D6 HIGH`).
 - **Real Reference Verification (`csbl ref-check`)**: Whenever slides cite papers, DOIs, PMIDs, or arXiv preprints, verify real existence and author/year/title fidelity via `csbl ref-check <output_en.pptx>` (`verdict == PASS`).
-- **Specialist Visual & Equation Routing**: Use `diagram-design` / `svg-diagram` + `diagram-review` (`PASS`) for architecture/flow diagrams, `csbl-nature-plots` for quantitative charts, `csbl-lecture-bundle/scripts/latex_math_kit.py` for native OMML equations, and `csbl image` (`OPENAI_IMAGE_MODEL=auto`, GPT Image 2.6+ `sunburst`/`flare`) for raster scientific illustrations.
+- **Specialist Visual & Equation Routing**: Use `diagram-design` / `svg-diagram` + `diagram-review` (`PASS`) for architecture/flow diagrams, `csbl-proposal-figures` v3.0 for hybrid biomedical overview schematics, `csbl-nature-plots` for quantitative charts, `csbl-lecture-bundle/scripts/latex_math_kit.py` for native OMML equations, and **Gemini Nano Banana 3 by default** (built-in `image-generator` subagent + `nb3_figure_tools.py matte`, or `csbl image` with `GEMINI_IMAGE_MODEL=auto` `pro`/`flash`; OpenAI GPT Image 2.6+ fallback) for raster scientific illustrations.
 - **Full Design & Rubric Reference**: See `references/design_and_editability_spec.md`.
 - **Self-Test Suite**: `python3 <skill_dir>/scripts/test_editability_guards.py` verifies `D7` anti-stacking & `L1–L4` style guards.

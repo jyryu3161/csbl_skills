@@ -40,7 +40,7 @@ def main() -> int:
     print("\n[2] Optional Python Packages (DOCX Track Changes / Direct Image API)")
     for mod, pkg, why in [
         ("docx", "python-docx", "Clean+Tracked DOCX manuscript builds"),
-        ("openai", "openai", "Hybrid biomedical PNG generation via OPENAI_API_KEY"),
+        ("openai", "openai", "Optional OpenAI GPT Image 2.6+ fallback (default: Gemini Nano Banana 3 via stdlib)"),
     ]:
         try:
             __import__(mod)

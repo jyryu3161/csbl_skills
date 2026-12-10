@@ -21,7 +21,7 @@ description: >-
 
 ## v2.1 품질 게이트 (종료 전 필수)
 - **빌더 선택**: 연차/단계/최종평가 및 성과보고회는 `scripts/csbl_report_deck.py`(`NavyReportDeck`: 단일 20색 네이비 팔레트, 5단계 폰트 `44/26/17/14/12 pt`, `<a:ea>` NanumSquare_ac XML 지정, 그림자·발표자 노트 제거로 Keynote 멈춤 방지)를 우선 사용한다(기존 `pptx_navy_kit.py` 호환 유지).
-- **전문 도식·수식·이미지 위임**: 구조도/흐름도는 `diagram-design` 또는 `svg-diagram` + `diagram-review`(`PASS`), 정량 차트는 `csbl-nature-plots`, LaTeX 수식은 `csbl-lecture-bundle/scripts/latex_math_kit.py`(네이티브 OMML), 3D 바이오 삽화는 `csbl image`(`OPENAI_IMAGE_MODEL=auto`, GPT Image 2.6+)로 위임한다.
+- **전문 도식·수식·이미지 위임**: 구조도/흐름도는 `diagram-design` 또는 `svg-diagram` + `diagram-review`(`PASS`), 제안서형 하이브리드 개념도는 `csbl-proposal-figures` v3.0, 정량 차트는 `csbl-nature-plots`, LaTeX 수식은 `csbl-lecture-bundle/scripts/latex_math_kit.py`(네이티브 OMML), 3D 바이오 삽화는 **Gemini Nano Banana 3 기본**(Antigravity 내장 `image-generator` + `nb3_figure_tools.py matte`, CLI `csbl image` `GEMINI_IMAGE_MODEL=auto` `pro`/`flash`, OpenAI GPT Image 2.6+ 폴백)으로 위임한다.
 - 모든 본문 슬라이드: 한 줄 결론형 개조식 헤드메시지(`~임/~함/~음/~됨`, 62자 이내), AI 상투어·줄표(`—`) 0건.
 - 모든 수치는 사실표·CSV·JSON과 100% 일치 (미제정 법률 시행일·없는 수치 창작 금지).
 - 슬라이드 본문·각주에 선행 논문·DOI·PMID·공식 출처 URL을 인용한 경우 반드시 `csbl ref-check <deck.pptx> --check-urls`로 실존 및 서지 일치(`verdict == PASS`)를 확인한다.

@@ -167,6 +167,78 @@ class TestCorrectEngine(unittest.TestCase):
         self.assertIsNone(vm.LEGACY_OPENAI_IMAGE_RE.search("OPENAI_IMAGE_MODEL=auto\nOPENAI_IMAGE_TIER=sunburst\n"))
         self.assertIsNone(vm.LEGACY_OPENAI_IMAGE_RE.search('model = "gpt-image-2.6-sunburst"'))
 
+    def test_r14_gemini_nano_banana_3_default_and_flood_matte(self) -> None:
+        """Proof test for R14 (Nano Banana 3 default): Gemini-first provider, /v1beta/models auto-discovery,
+        legacy imagen-3 upgrade, CI lint guard, and flood-fill matting preserving opaque white interiors."""
+        import numpy as np
+        from PIL import Image
+        import image_asset_gen as iag  # noqa: E402
+        import verify_manifests as vm  # noqa: E402
+
+        nb3_dir = REPO_ROOT / "skills" / "csbl-proposal-figures" / "scripts"
+        if str(nb3_dir) not in sys.path:
+            sys.path.insert(0, str(nb3_dir))
+        import nb3_figure_tools as nb3  # noqa: E402
+
+        # 1. Default provider prefers Gemini Nano Banana 3 first when both keys exist (or neither exists)
+        self.assertEqual(iag.resolve_default_provider("auto", gemini_key="g", openai_key="o", env_provider="auto"), "gemini")
+        self.assertEqual(iag.resolve_default_provider("auto", gemini_key="", openai_key="", env_provider="auto"), "gemini")
+        self.assertEqual(iag.resolve_default_provider("auto", gemini_key="", openai_key="o", env_provider="auto"), "openai")
+        self.assertEqual(iag.resolve_default_provider("openai", gemini_key="g", openai_key="o", env_provider="auto"), "openai")
+
+        # 2. Live /v1beta/models discovery prioritizes `gemini-nano-banana-3` over older preview IDs, and scales to 4+
+        fake_g_nb3 = lambda _k: [
+            "models/imagen-3.0-generate-002",
+            "models/gemini-2.0-flash-exp-image-generation",
+            "models/gemini-3-pro-image-preview",
+            "models/gemini-3.1-flash-image-preview",
+            "models/gemini-nano-banana-3",
+        ]
+        g_nb3 = iag.resolve_gemini_image_model(requested_model="auto", tier="pro", api_key="k", fetch_models_fn=fake_g_nb3)
+        self.assertEqual(g_nb3["model"], "gemini-nano-banana-3")
+        self.assertEqual(g_nb3["source"], "live_models_api")
+
+        g_fl = iag.resolve_gemini_image_model(requested_model="auto", tier="flash", api_key="k", fetch_models_fn=fake_g_nb3)
+        self.assertEqual(g_fl["model"], "gemini-3.1-flash-image-preview")
+
+        fake_g_v4 = lambda _k: [
+            "models/gemini-nano-banana-3",
+            "models/gemini-4-pro-image-preview",
+        ]
+        g_v4 = iag.resolve_gemini_image_model(requested_model="auto", tier="pro", api_key="k", fetch_models_fn=fake_g_v4)
+        self.assertEqual(g_v4["model"], "gemini-4-pro-image-preview")
+
+        # 3. Curated offline fallback uses official `gemini-nano-banana-3` & upgrades legacy imagen-3
+        fb_pro = iag.resolve_gemini_image_model(requested_model="auto", tier="pro", api_key="")
+        fb_fl = iag.resolve_gemini_image_model(requested_model="auto", tier="flash", api_key="")
+        self.assertEqual(fb_pro["model"], "gemini-nano-banana-3")
+        self.assertEqual(fb_fl["model"], "gemini-3.1-flash-image-preview")
+
+        upg = iag.resolve_gemini_image_model(requested_model="imagen-3.0-generate-002", tier="pro", api_key="")
+        self.assertEqual(upg["model"], "gemini-nano-banana-3")
+        self.assertEqual(upg["upgraded_from"], "imagen-3.0-generate-002")
+
+        # 4. CI lint guard catches legacy imagen-3 & passes Nano Banana 3 auto
+        self.assertIsNotNone(vm.LEGACY_GEMINI_IMAGE_RE.search("GEMINI_IMAGE_MODEL=imagen-3.0-generate-002\n"))
+        self.assertIsNone(vm.LEGACY_GEMINI_IMAGE_RE.search("GEMINI_IMAGE_MODEL=auto\nGEMINI_IMAGE_TIER=pro\n"))
+
+        # 5. Flood-fill matte removes exterior #FFFFFF background while keeping enclosed white interiors opaque!
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "ring.png"
+            dst = Path(td) / "ring_matted.png"
+            arr = np.full((80, 80, 3), 255, dtype=np.uint8)
+            # Draw a closed blue box (20..60) with a pure white interior (30..50)
+            arr[20:60, 20:60] = [26, 79, 130]
+            arr[30:50, 30:50] = [255, 255, 255]
+            Image.fromarray(arr).save(src)
+            res = nb3.flood_matte_rgba(src, dst, pad=4)
+            self.assertTrue(res["transparent_outer_border"])
+            out_arr = np.array(Image.open(dst).convert("RGBA"))
+            # Outer corner is alpha==0, enclosed white center is still alpha==255!
+            self.assertEqual(int(out_arr[0, 0, 3]), 0)
+            cy, cx = out_arr.shape[0] // 2, out_arr.shape[1] // 2
+            self.assertEqual(int(out_arr[cy, cx, 3]), 255)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -60,7 +60,7 @@ description: >-
   1. 각 LLM에 동일한 `facts.md`와 프롬프트를 주어 `new_topic.py` → `content.json` → `build_*.py`를 독립 실행하거나, 저장소 루트의 `python3 scripts/run_3llm_compare.py --skill csbl-gov-proposal-kit ...`을 사용한다.
   2. `scripts/judge.py`는 `.env`의 `CSBL_CLAUDE_MODEL`, `CSBL_GEMINI_CLI`, `CSBL_GEMINI_JUDGE_MODEL`을 자동 로드하므로 세 도구에서 완전히 동일한 채점 파이프라인이 동작한다.
   3. 지금 쓰는 도구가 평가자 중 하나면 그 판정만으로 통과시키지 않고 반드시 타 LLM 평가자(Peer-2)와 함께 95점 이상을 확인한다.
-  4. 래스터 일러스트가 필요한 경우에만 `.env`에 `OPENAI_API_KEY`를 설정하고 저장소 루트의 `scripts/image_asset_gen.py`로 투명 PNG 에셋을 생성해 SVG에 합성한다.
+  4. 래스터 바이오 일러스트가 필요한 경우 **Gemini Nano Banana 3**를 기본으로 사용한다(Antigravity에서는 내장 `image-generator` 서브에이전트 + `csbl-proposal-figures/scripts/nb3_figure_tools.py matte`, CLI에서는 `csbl image` / `scripts/image_asset_gen.py` `GEMINI_IMAGE_MODEL=auto` `pro`/`flash`, OpenAI GPT Image 2.6+은 폴백). 텍스트는 일러스트에 넣지 않고 SVG 벡터로만 조판한다.
 - 전체 설치는 저장소 루트의 `bash install.sh` 한 번으로 Claude Code(`~/.claude/skills`), Codex(`~/.codex/skills`, `~/.agents/skills`), Antigravity(`~/.gemini/config/skills`)에 동일 연결된다.
 
 ## 참고 서식 파일 제공 시 필수 렌더링 충실도 검증 게이트
